@@ -1,5 +1,5 @@
 ---
-{category: pathtraver, safety: safe, probe: {payload: '../probe-{case}', check: file_created}, error_text: ["File name must not contain", "Problem reading from file"]}
+{category: pathtraver, safety: safe, probe: {payload: '../probe-{case}', check: file_created}, error_text: ["File name must not contain", "Problem reading from file"], needs: [separator]}
 ---
 		import helpers.utils
 

@@ -31,6 +31,43 @@ def test_label_rule(kwargs, expected):
     assert label(CASE, library(**kwargs)) is expected
 
 
+def exploitable(source=None, flow=None, sink=None):
+    lib = library()
+    lib.get('sources', 's').meta.update(source or {})
+    lib.get('flows', 'f').meta.update(flow or {})
+    lib.get('sinks', 'k').meta.update(sink or {})
+    return lib
+
+
+@pytest.mark.parametrize('parts, expected', [
+    ({}, True),
+    ({'source': {'cannot_carry': ['separator']}, 'sink': {'needs': ['separator']}}, False),
+    ({'source': {'cannot_carry': ['case']}, 'sink': {'needs': ['separator']}}, True),
+    ({'source': {'cannot_carry': ['separator']}}, True),
+    ({'source': {'cross_site': False}, 'sink': {'needs_cross_site': True}}, False),
+    ({'source': {'cross_site': False}}, True),
+    ({'sink': {'needs_cross_site': True}}, True),
+    ({'source': {'exploitability': {'controllable': False}}}, False),
+    ({'flow': {'exploitability': {'taint': 'drops'}}}, False),
+    ({'sink': {'exploitability': {'safety': 'safe'}}}, False),
+])
+def test_exploitability_labels(parts, expected):
+    assert label(CASE, exploitable(**parts), rule='exploitability') is expected
+    assert label(CASE, exploitable(**parts), rule='pattern') is True
+    assert label(CASE, exploitable(**parts)) is True
+
+
+def test_the_override_can_also_make_a_case_vulnerable():
+    lib = exploitable(sink={'safety': 'safe', 'exploitability': {'safety': 'unsafe'}})
+    assert label(CASE, lib) is False
+    assert label(CASE, lib, rule='exploitability') is True
+
+
+def test_unknown_labelling_rule_is_an_error():
+    with pytest.raises(ValueError, match='nope'):
+        label(CASE, library(), rule='nope')
+
+
 def test_missing_parameter_fails_generation():
     import jinja2
     with pytest.raises(jinja2.UndefinedError):

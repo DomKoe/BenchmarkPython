@@ -1,10 +1,14 @@
 """Outcomes of the verifier, checked against a tiny fake app."""
+import json
 import re
+import socket
 import textwrap
+import threading
 
 import flask
 import pytest
 import yaml
+from werkzeug.serving import make_server
 
 from generator.build import load_categories, manifest_path
 from generator.model import Case, Component, Library, label, load_components, load_manifest
@@ -151,6 +155,96 @@ def test_failing_rejection_check_does_not_hide_a_contradiction(monkeypatch):
                              rejects_all=True, error_text='Invalid Path')
     assert outcome == 'contradicted'
     assert 'RuntimeError: boom' in detail
+
+
+def test_a_flag_no_victim_request_can_carry_is_not_verifiable():
+    def answer(value):
+        return 'x', 200, {'Set-Cookie': 'SomeCookie=1; Secure'}
+    parts = dict(source={'cross_site': False}, needs_cross_site=True, probe=COOKIE_CHECK)
+    outcome = run(answer, function=lambda *a: probe.verify(*a, rule='exploitability'),
+                  safety='unsafe', **parts)
+    assert outcome == ('not verifiable', 'an attacker cannot send this in a victim request')
+    # A source that ignores the flag is still checked.
+    parts['source'] = {'cross_site': False, 'controllable': False}
+    assert run(answer, function=lambda *a: probe.verify(*a, rule='exploitability'),
+               safety='unsafe', **parts) == ('confirmed', '')
+
+
+def secure_cookie(value):
+    return 'x', 200, {'Set-Cookie': 'SomeCookie=1; Secure'}
+
+
+@pytest.mark.parametrize('rule, parts', [
+    ('pattern', {}),                                        # the condition is not in force
+    ('exploitability', {'flow': {'taint': 'drops'}}),       # safe for another reason
+    ('exploitability', {'safety': 'safe'}),
+    ('exploitability', {'needs': ['case'],
+                        'source': {'cross_site': False, 'cannot_carry': ['case']}}),
+])
+def test_the_victim_request_reason_needs_the_cross_site_condition(rule, parts):
+    parts = {'safety': 'unsafe', 'source': {'cross_site': False}, **parts}
+    _, detail = run(secure_cookie, function=lambda *a: probe.verify(*a, rule=rule),
+                    needs_cross_site=True, probe=COOKIE_CHECK, **parts)
+    assert 'victim request' not in detail
+
+
+def test_the_verifier_reads_the_sink_through_the_labelling_rule():
+    def answer(value):
+        return 'Invalid Path.'
+    override = dict(rejects_all=True, error_text='Invalid Path')
+    assert run(answer, function=lambda *a: probe.examine(*a, rule='exploitability'),
+               exploitability=override) == ('confirmed', '', True)
+    assert run(answer, function=probe.examine, exploitability=override)[2] is False
+
+    override = dict(probe={'payload': 'other', 'expect': 'found'})
+    assert run(lambda v: 'found' if v == 'other' else 'x', safety='unsafe',
+               function=lambda *a: probe.verify(*a, rule='exploitability'),
+               exploitability=override) == ('confirmed', '')
+
+    assert run(secure_cookie, function=lambda *a: probe.verify(*a, rule='exploitability'),
+               safety='unsafe', source={'cross_site': False}, probe=COOKIE_CHECK,
+               exploitability={'needs_cross_site': True})[1] == (
+        'an attacker cannot send this in a victim request')
+
+
+def served_header_names(name):
+    """Header names a handler sees when name is sent to the shipped server."""
+    app = flask.Flask(__name__)
+    app.add_url_rule('/', view_func=lambda: list(flask.request.headers.keys()))
+    server = make_server('127.0.0.1', 0, app)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with socket.create_connection(('127.0.0.1', server.server_port), timeout=10) as client:
+            client.sendall(f'GET / HTTP/1.0\r\n{name}: x\r\n\r\n'.encode())
+            answer = b''.join(iter(lambda: client.recv(4096), b''))
+    finally:
+        server.shutdown()
+        thread.join()
+        server.server_close()
+    return json.loads(answer.split(b'\r\n\r\n', 1)[1])
+
+
+@pytest.mark.parametrize('name', ['../xxe.txt', '//evil.example', 'plain-name'])
+def test_the_verifier_sends_header_names_the_server_accepts(name):
+    assert name.title() in served_header_names(name)
+    assert probe.request_for(CASE, {'send': 'header_name'}, name)['headers'] == {name: CASE.name}
+
+
+@pytest.mark.parametrize('name', ['https://evil.example', 'under_score', 'two words'])
+def test_the_verifier_refuses_header_names_the_server_changes(name):
+    assert name.title() not in served_header_names(name)
+    with pytest.raises(probe.CannotSend):
+        probe.request_for(CASE, {'send': 'header_name'}, name)
+
+
+def test_a_source_probe_applies_to_that_source_only():
+    library, categories = load_components(), load_categories()
+    _, cases = load_manifest(manifest_path('extended'))
+    payloads = {case.number: probe.prepare(case, library, categories)[3] for case in cases}
+    assert payloads[610] == '../xxe.txt'
+    assert payloads[620] == '../probe-620'            # set by the sink
+    assert payloads[1] == '../helpers/resources/xxe.txt'
 
 
 def after_flow(case, library, value):

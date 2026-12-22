@@ -84,15 +84,58 @@ def load_manifest(path):
     return release, cases
 
 
-def label(case, library):
+LABEL_RULES = ('pattern', 'exploitability')
+
+
+def meta(library, kind, name, rule='pattern'):
+    """A component's header; its 'exploitability' part applies only under that rule."""
+    if rule not in LABEL_RULES:
+        raise ValueError(f'unknown labelling rule {rule!r}')
+    header = library.get(kind, name).meta
+    if rule == 'exploitability':
+        header = {**header, **header.get('exploitability', {})}
+    return header
+
+
+def source_loses_attack(source, sink):
+    """Does the source lose a property the attack on this sink needs?"""
+    return bool(set(sink.get('needs', [])) & set(source.get('cannot_carry', [])))
+
+
+def victim_cannot_send(source, sink):
+    """Must a victim's request carry the attack, and can another site not cause that?"""
+    return bool(sink.get('needs_cross_site')) and not source.get('cross_site', True)
+
+
+def safe_only_by_cross_site(case, library, rule):
+    """Is the cross-site condition the one thing that makes this case safe?"""
+    if rule != 'exploitability' or not label(case, library):
+        return False
+    source = meta(library, 'sources', case.source, rule)
+    sink = meta(library, 'sinks', case.sink, rule)
+    flow = meta(library, 'flows', case.flow, rule)
+    return (victim_cannot_send(source, sink) and not source_loses_attack(source, sink)
+            and sink.get('decides', 'flow') != 'sink' and _reaches(source, flow, sink))
+
+
+def _reaches(source, flow, sink):
+    """Does a value the client chose arrive at an unsafe sink intact?"""
+    return (sink['safety'] == 'unsafe'
+            and source['controllable']
+            and flow['taint'] == 'preserves'
+            and flow.get('transform') not in sink.get('neutralised_by', []))
+
+
+def label(case, library, rule='pattern'):
     """True if the case is vulnerable. Derived from the components, never stored."""
-    sink = library.get('sinks', case.sink).meta
+    sink = meta(library, 'sinks', case.sink, rule)
     if sink['safety'] != 'unsafe':
         return False
     if sink.get('decides', 'flow') == 'sink':
         return True
-    source = library.get('sources', case.source).meta
-    flow = library.get('flows', case.flow).meta
-    return (source['controllable']
-            and flow['taint'] == 'preserves'
-            and flow.get('transform') not in sink.get('neutralised_by', []))
+    source = meta(library, 'sources', case.source, rule)
+    flow = meta(library, 'flows', case.flow, rule)
+    if rule == 'exploitability' and (
+            source_loses_attack(source, sink) or victim_cannot_send(source, sink)):
+        return False
+    return _reaches(source, flow, sink)
