@@ -215,3 +215,32 @@ def test_sinks_an_attack_gets_through_are_not_declared_safe(name):
     library = load_components()
     assert meta(library, 'sinks', name)['safety'] == 'safe'        # 0.1 is frozen
     assert meta(library, 'sinks', name, 'exploitability')['safety'] == 'unsafe'
+
+
+def test_a_sink_observed_another_way_is_sent_the_shapes_too():
+    category = {'probe': {'check': 'body'}, 'attacks': ['a'], 'shapes': [True, ['x']],
+                'attacks_by_check': {'file_created': ['b']}}
+    assert probe.attack_list(category, {}, {'check': 'file_created'}) == ['b', True, ['x']]
+
+
+def test_the_case_number_is_filled_into_lists_and_objects():
+    case = Case(number=7, group='g', source='s', flow='f', sink='k', page='p')
+    assert probe.substituted(['a-{case}', {'k': 'b-{case}'}], case) == ['a-7', {'k': 'b-7'}]
+
+
+@pytest.mark.parametrize('raises, reported', [([], True), (['KeyError'], False)])
+def test_a_safe_sink_attacked_directly_must_declare_its_errors(raises, reported):
+    library = load_components()
+    library.add(Component(
+        'sinks', 'fake', {'category': 'xss', 'safety': 'safe', 'raises': raises},
+        '\t\tif {@ value @} == "boom":\n\t\t\traise KeyError("boom")\n\t\treturn "ok"\n'))
+    library.names = lambda kind: ['fake']
+    found = probe.broken_safe_sinks(library, CATEGORIES)
+    assert bool(found) is reported
+    assert all('fake' in line and 'KeyError' in line for line in found)
+
+
+def test_no_attack_is_ever_sent_to_case_657():
+    case = Case(number=657, group='g', source='s', flow='f', sink='k', page='p')
+    with pytest.raises(probe.CannotSend, match='left out'):
+        probe.attack_that_works(None, case, None, None, None, None, None, 'exploitability')

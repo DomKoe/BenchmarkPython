@@ -47,6 +47,8 @@ SINK_VALUE = re.compile(r'\{@\s*value\s*@\}')
 CLIENT_DATA = re.compile(r'\b(param|bar|request|session)\b')
 # Outbound calls of the standard library that are spelled with 'request'.
 STDLIB_CALLS = re.compile(r'\burllib\.request\b|\bconn\.request\(')
+# Header name into pickle.loads: deliberately not analysed, so never attacked.
+LEFT_OUT = 657
 WEAK_RANDOM = ('random', 'getrandbits', 'normalvariate', 'randbytes', 'randint')
 
 
@@ -83,6 +85,10 @@ def filled(value):
 def substituted(value, case):
     """filled(), and in a text also {case} and @root, which need no listener."""
     value = filled(value)
+    if isinstance(value, dict):
+        return {key: substituted(item, case) for key, item in value.items()}
+    if isinstance(value, list):
+        return [substituted(item, case) for item in value]
     if isinstance(value, str):
         value = value.replace('{case}', str(case.number)).replace('@root', str(REPO))
     return value
@@ -405,8 +411,7 @@ def attack_list(category, sink, probe):
     listed = category.get('attacks', [])
     if probe['check'] != usual and listed:
         listed = category['attacks_by_check'][probe['check']]
-    shapes = category.get('shapes', []) if probe['check'] == usual else []
-    values = [*listed, *shapes, *sink.get('attacks', [])]
+    values = [*listed, *category.get('shapes', []), *sink.get('attacks', [])]
     return list({repr(value): value for value in values}.values())
 
 
@@ -445,6 +450,8 @@ def attack_that_works(app, case, library, categories, source, sink, probe, rule)
     Return (the one that works, those that ended in an error). One failing probe
     does not show that a case is safe.
     """
+    if case.number == LEFT_OUT:
+        raise CannotSend('this case is left out of the attacks')
     padding = meta(library, 'flows', case.flow, rule).get('probe_padding', '')
     failed = []
     first = prepare(case, library, categories, rule)[3]
@@ -549,14 +556,22 @@ def broken_safe_sinks(library, categories):
             _, source, probe, _ = prepare(case, library, categories, 'exploitability')
             app = handler_app(case, library)
             for attack in attack_list(categories[sink['category']], sink, probe):
+                errors, hit, status = [], False, 0
                 try:
                     value = delivered(source, substituted(attack, case))
-                    hit = observe(app, case, source, value, probe, probe['check'], errors=[])[0]
-                except Exception:
-                    continue
+                    hit, status, _ = observe(app, case, source, value, probe, probe['check'],
+                                             errors=errors)
+                except CannotSend:
+                    pass                    # nothing to judge, unless it also failed
+                except Exception as error:
+                    errors.append(f'{type(error).__name__}: {error}')
                 if hit:
                     found.append(f'{name} ({carrier}): {attack!r}')
                     break
+                if (errors or status >= 500) and not declared(sink, errors):
+                    line = f'{name} ({carrier}): undeclared {(errors or ["error answer"])[0]}'
+                    if line not in found:
+                        found.append(line)
     return found
 
 

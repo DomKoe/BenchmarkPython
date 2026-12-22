@@ -1,5 +1,5 @@
 ---
-{category: pathtraver, safety: safe, probe: {expect: [xxe.txt, ' exists.']}, rejects_all: true, error_text: "Invalid Path", needs: [separator]}
+{category: pathtraver, safety: safe, probe: {expect: [xxe.txt, ' exists.']}, rejects_all: true, error_text: "Invalid Path", needs: [separator], raises: ["unsupported operand type(s) for /"]}
 ---
 		import pathlib
 		import helpers.utils

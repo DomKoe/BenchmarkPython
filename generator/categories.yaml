@@ -116,7 +116,7 @@ pathtraver:
       - '..\probe-{case}'
       - '../testfiles/../probe-{case}'
       - "\uff0e\uff0e/probe-{case}"
-  shapes: *shapes
+  shapes: [true, false, null, 0, 5, 1.5, [], ['x'], {'a': 'b'}, ['../helpers/resources/xxe.txt'], ['../probe-{case}'], {'../probe-{case}': 1}]
 redirect:
   probe: {payload: "https://evil.example/", benign: "https://google.com/", check: redirect, expect: "https://evil.example/"}
   cwe: 601
@@ -228,6 +228,7 @@ xss:
     - "'><svg/onload=PROBE>"
     - '</textarea><script>PROBE</script>'
     - '<a/href=javascript:PROBE>x</a>'
+    - "x\r\n<script>PROBE</script>"
     - ['<script>PROBE</script>']
     - {'<script>PROBE</script>': 1}
   shapes: *shapes

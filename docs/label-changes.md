@@ -44,8 +44,12 @@ existing cases are unchanged, so no suite version moved.
 Two other findings need no header change. lxml's `XMLParser()` without arguments
 resolves external parameter entities, but no safe sink uses it: the parser of
 `xxe_lxml_no_entities` does not ask for them. Several safe sinks end in a server
-error on a value that is not text; each now declares the error (`raises:`), and
-their cases stay safe because the error comes before any effect.
+error on a value they cannot take; each now declares the error (`raises:`). Their
+cases stay safe because the error comes before any effect: at the sink's first use
+of the value, when Werkzeug refuses a line break in a header
+(`xss_header_value`), or, in `xxe_default_parser`, in the `except` block after
+parsing has already failed. The test client cannot show what a server would do
+with a split response; the refusal is the framework's.
 
 ## Reviewed and not changed
 

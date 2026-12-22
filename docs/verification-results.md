@@ -181,7 +181,8 @@ affects its score.
 One failing probe says little, so every safe case is also sent the `attacks` and
 `shapes` its category lists in `generator/categories.yaml`, and any its sink
 adds. `shapes` are values such as `null` or a number, sent to see that nothing
-goes wrong; `attacks` are meant to work somewhere.
+goes wrong; `attacks` are meant to work somewhere. Only a JSON source delivers a
+value that is not text; other sources receive its JSON text.
 
 - **Every attack can succeed.** The run fails if a value in `attacks` works
   against no unsafe sink of its category. Where the suite has no sink with the
@@ -190,8 +191,8 @@ goes wrong; `attacks` are meant to work somewhere.
 - **A safe sink must hold on its own.** A case can be safe only because its
   source or flow is. The run also attacks every Flask sink declared safe with the
   value handed straight to it, from a JSON body and from a form field, and fails
-  if anything gets through. The two FastAPI-only safe sinks are covered by their
-  cases.
+  if anything gets through or ends in an error the sink does not declare. The
+  FastAPI-only safe sinks are covered by their cases.
 - **An error is not a refusal.** If an attack ends in a server error, the case is
   not verifiable unless the source or flow raised before the sink was reached,
   the sink receives no client value, or the sink's header declares that error
