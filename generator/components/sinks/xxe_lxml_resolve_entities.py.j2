@@ -1,7 +1,11 @@
 ---
+# 'DOCTYPE' and 'ENTITY' must be upper case.
+# html-escape leaves no '<', so no DTD.
 category: xxe
 safety: unsafe
 error_text: "There was an error reading your XML doc"
+exploitability: {neutralised_by: [html-escape]}
+needs: [case]
 ---
 		from lxml import etree
 

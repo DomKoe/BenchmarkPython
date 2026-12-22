@@ -1,5 +1,6 @@
 ---
-{taint: preserves, transform: html-escape}
+# Markup also escapes the strings later added to it.
+{taint: preserves, transform: [html-escape, markup], cannot_carry: [structure]}
 ---
 		import markupsafe
 		

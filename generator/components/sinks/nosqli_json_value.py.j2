@@ -1,8 +1,12 @@
 ---
+# Without quotes no operator can be written; text after the value is a parse error.
+# Mongo operators are lower case.
 category: nosqli
 safety: unsafe
 error_text: ["Query failed"]
 probe: {payload: '{"$ne":null}', benign: '"User01"'}
+exploitability: {neutralised_by: [html-escape, suffix]}
+needs: [case]
 ---
 		import json
 		import helpers.db_mongo

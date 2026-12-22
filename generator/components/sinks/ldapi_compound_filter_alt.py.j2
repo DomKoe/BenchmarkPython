@@ -1,5 +1,6 @@
 ---
-{category: ldapi, safety: unsafe, error_text: "Error processing LDAP query"}
+# Entity escaping leaves no '*', '(', ')' or '\'.
+{category: ldapi, safety: unsafe, error_text: "Error processing LDAP query", exploitability: {neutralised_by: [entity-escape]}}
 ---
 		import helpers.ldap
 		import ldap3

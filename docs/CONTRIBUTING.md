@@ -14,10 +14,11 @@ expected results by hand: CI rejects the difference.
 
 | Folder in `generator/components` | Header fields |
 |---|---|
+| `handlers/` | The GET handler. `stores_client_data` if it writes a client value into the session; a trust boundary case using it cannot be safe. |
 | `sources/` | `controllable`: can the client choose the value? `send`: how the probe delivers it. Optional `handler`, `helper`, `cannot_carry`, `cross_site`, `probe`. |
-| `flows/` | `taint`: `preserves` or `drops`. Optional `transform` (`html-escape`), `probe_padding`, `helper`. |
+| `flows/` | `taint`: `preserves` or `drops`. Optional `transform` (a name or a list, such as `html-escape`), `cannot_carry`, `probe_padding`, `helper`. |
 | `helpers/` | Code a source or flow names in `helper`. It is written into the case's module; with `module: <name>` it is generated once as `helpers/generated/<name>.py`, which the component imports. Names and literals that reach generated code must not hint at the label. |
-| `sinks/` | `category`, `safety`: `safe` or `unsafe`. Optional `decides`, `neutralised_by`, `probe`, `error_text`, `success_text`, `rejects_all`, `needs`, `needs_cross_site`, `raises`, `attacks` (further values a safe sink's cases are sent; any that works contradicts the label; `@root` and `{case}` are filled in). |
+| `sinks/` | `category`, `safety`: `safe` or `unsafe`. Optional `decides`, `neutralised_by`, `undone_by` (transforms that make a safe sink unsafe), `undone_probe` (probe values used then), `probe`, `error_text`, `success_text`, `rejects_all`, `needs`, `needs_cross_site`, `raises`, `attacks` (further values a safe sink's cases are sent; any that works contradicts the label; `@root` and `{case}` are filled in). |
 
 Each file is a YAML header between `---` lines followed by the code. Placeholders
 are written `{@ test @}` (test name) and `{@ value @}` (the variable that leaves
@@ -33,9 +34,10 @@ cookie flags) is vulnerable whenever it is unsafe.
 The extended manifest sets `labelling: exploitability`, which adds these header
 fields to the rule. The baseline does not set it, so 0.1 never changes.
 
-- `needs` (sink) and `cannot_carry` (source): what the attack needs and what the
-  source loses. `separator` is `/`, `case` is the letter case. If both name the
-  same property, the case is safe. No sink currently declares that it needs `case`.
+- `needs` (sink) and `cannot_carry` (source or flow): what the attack needs and
+  what is lost on the way. `separator` is `/`, `colon` is `:`, `newline` is a line break, `case` is the
+  letter case, `structure` is a list or object. If both name the same property,
+  the case is safe.
 - `needs_cross_site: true` (sink): the attack only harms the person sending the
   request. With a source marked `cross_site: false`, which another site cannot
   make a browser send, the case is safe.

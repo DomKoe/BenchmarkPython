@@ -52,6 +52,31 @@ of the value, when Werkzeug refuses a line break in a header
 parsing has already failed. The test client cannot show what a server would do
 with a split response; the refusal is the framework's.
 
+## Headers corrected by the component review: no case changed
+
+The review of every source, flow and sink (B5, [component-review.md](component-review.md))
+tried combinations that no case has. These headers would have labelled a new case
+wrongly. No existing label changed, so no suite version moved.
+
+| Components | Correction |
+|---|---|
+| Ten flows that raise on, or turn into text, a list or object | `cannot_carry: [structure]`; `label` now reads it from flows as well as sources |
+| `esapi_escape` | also cannot carry `/` or `:`; escaping sinks it stops declare `neutralised_by` |
+| `html_escape`, `markupsafe_escape` | quoted SQL, XPath, JSON and XML sinks they stop declare `neutralised_by` |
+| `append_suffix` | `nosqli_json_value` declares `neutralised_by`: no value followed by the suffix is JSON |
+| `cmdi_quote_word` with `markupsafe_escape` | **safe to vulnerable**: `shlex.quote` does not quote a `Markup` value (`undone_by`) |
+| `header_name` | cannot carry `:`; the `urlopen` sinks need it |
+| `header_name`, `fastapi_header`, `fastapi_path` | cannot carry a line break, which `cmdi_quote_word` needs after `markupsafe_escape` |
+| XXE, raw-block and brace-strip SSTI, and JSON-filter NoSQL sinks | need lower or upper case that a header name loses |
+| Header-fed and session sources, `json_body` | `cross_site: false` |
+
+A trust boundary case can no longer be labelled safe when its source's handler
+writes the client value to the session; the generator stops with an error.
+
+Some safe cases read session values that only the server sets. Their labels
+assume that the session secret key is secret, although the published `app.py`
+holds a constant one; see the component review.
+
 ## Reviewed and not changed
 
 **Header names carrying a path or URL: 00610, 00612, 00613, 00615, 00618, 00619,

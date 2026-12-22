@@ -1,5 +1,6 @@
 ---
-{category: sqli, safety: unsafe}
+# html-escape leaves no quote to end the literal with.
+{category: sqli, safety: unsafe, exploitability: {neutralised_by: [html-escape]}}
 ---
 		import helpers.db_sqlite
 

@@ -2,7 +2,7 @@
 framework: fastapi
 controllable: true
 send: header
-cannot_carry: [structure]
+cannot_carry: [newline, structure]
 cross_site: false
 signature:
   - "param: str = Header('', alias='{@ test @}')"

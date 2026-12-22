@@ -3,6 +3,7 @@ category: ssrf
 safety: unsafe
 error_text: ["Request failed", "Rejected"]
 probe: {payload: 'http://@target/?next=http://@service'}
+needs: [colon]
 ---
 		import urllib.request
 		import helpers.outbound

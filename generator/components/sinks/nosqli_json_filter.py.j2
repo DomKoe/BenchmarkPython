@@ -1,8 +1,12 @@
 ---
+# html-escape leaves no quote to end the literal with.
+# Mongo operators are lower case.
 category: nosqli
 safety: unsafe
 error_text: ["Query failed"]
 probe: {payload: 'x"},"username":{"$ne":"x'}
+exploitability: {neutralised_by: [html-escape]}
+needs: [case]
 ---
 		import json
 		import helpers.db_mongo

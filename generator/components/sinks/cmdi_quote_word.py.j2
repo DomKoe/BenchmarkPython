@@ -1,4 +1,5 @@
 ---
+# shlex.quote of a Markup value returns escaped quotes, which do not quote.
 category: cmdi
 safety: safe
 error_text: "Problem running the command."
@@ -22,6 +23,8 @@ attacks:
   - true
   - null
   - 5
+# The escaped quotes start a comment: only a new line runs a second command.
+exploitability: {undone_by: [markup], needs: [newline], undone_probe: {payload: "x\n echo PROBE$((40+2))"}}
 ---
 		import shlex
 		import subprocess

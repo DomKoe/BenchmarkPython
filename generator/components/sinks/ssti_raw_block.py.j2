@@ -1,8 +1,12 @@
 ---
+# Only a lower-case 'endraw' ends the block.
+# Entity escaping leaves no '{'.
 category: ssti
 safety: unsafe
 error_text: Template failed
 probe: {payload: '{%endraw%}PROBE{{6*7}}{%raw%}'}
+exploitability: {neutralised_by: [entity-escape]}
+needs: [case]
 ---
 		import flask
 

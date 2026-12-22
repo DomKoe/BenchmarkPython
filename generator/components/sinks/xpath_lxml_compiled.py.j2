@@ -1,5 +1,6 @@
 ---
-{category: xpathi, safety: unsafe, error_text: "Error parsing XPath Query"}
+# html-escape leaves no quote to end the literal with.
+{category: xpathi, safety: unsafe, error_text: "Error parsing XPath Query", exploitability: {neutralised_by: [html-escape]}}
 ---
 		import lxml.etree
 		import helpers.utils

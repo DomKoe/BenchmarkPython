@@ -1,8 +1,12 @@
 ---
+# Entity escaping leaves no '{'.
+# '}}' cannot survive the second replace, and tag names are lower case.
 category: ssti
 safety: unsafe
 error_text: Template failed
 probe: {payload: 'PROBE{%print(6*7)%}'}
+exploitability: {neutralised_by: [entity-escape]}
+needs: [case]
 ---
 		import flask
 
