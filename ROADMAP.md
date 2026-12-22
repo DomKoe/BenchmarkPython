@@ -62,6 +62,7 @@ Milestones are completed in order. No dates are set.
 *Done when (2.2 to 2.4):* every case in these categories is confirmed, contradicted or marked not verifiable with a reason.
 
 **2.5 Resolve contradicted labels.** Fix the component or the label, and record each change.
+*Done when:* no contradicted label remains and each change is recorded.
 
 **2.6 Run verification in CI and publish the report.**
 *Done when:* a wrong label fails the build.
