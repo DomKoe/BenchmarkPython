@@ -151,6 +151,9 @@ def test_every_sink_observed_another_way_has_its_own_list():
             assert check in category.get('attacks_by_check', {}), name
 
 
+# Flow and sink pairs that fewer than six attacks come out of, with the reason.
+FEW_SURVIVE = {}
+
 # Flows that rewrite the value, so it cannot come out as it went in.
 REWRITES = {'html_escape', 'esapi_escape', 'markupsafe_escape'}
 
@@ -190,7 +193,7 @@ def test_attacks_come_out_of_the_flow_of_a_safe_case(case):
             except ValueError:
                 continue                    # the flow refuses it
             intact += [attack] if out in (attack, attack + padding) else []
-    assert len(intact) >= 3, intact
+    assert len(intact) >= 6 or (case.flow, case.sink) in FEW_SURVIVE, intact
 
 
 def test_every_value_that_claims_to_be_an_attack_needs_a_witness():
@@ -244,3 +247,54 @@ def test_no_attack_is_ever_sent_to_case_657():
     case = Case(number=657, group='g', source='s', flow='f', sink='k', page='p')
     with pytest.raises(probe.CannotSend, match='left out'):
         probe.attack_that_works(None, case, None, None, None, None, None, 'exploitability')
+
+
+def test_dict_keys_are_filled_too():
+    case = Case(number=7, group='g', source='s', flow='f', sink='k', page='p')
+    assert probe.substituted({'a-{case}': 1}, case) == {'a-7': 1}
+
+
+def test_a_pickle_payload_can_be_asked_for_in_several_encodings():
+    case = Case(number=7, group='g', source='s', flow='f', sink='k', page='p')
+    attacks = load_components().get('sinks', 'deser_pickle_loads').meta['attacks']
+    values = [probe.substituted(attack, case) for attack in attacks]
+    assert len(set(values)) == len(values) >= 6
+    assert not any(value.startswith('@') or ' ' in value for value in values)
+
+
+def test_every_deserialization_sink_says_what_it_reads():
+    library = load_components()
+    for name in library.names('sinks'):
+        sink = library.get('sinks', name).meta
+        if sink['category'] == 'deserialization':
+            assert sink.get('kind') in ('pickle', 'yaml'), name
+
+
+@pytest.mark.parametrize('name', ['xpath_lxml_apostrophe_check',
+                                  'xpath_elementpath_apostrophe_check', 'xpath_lxml_variables'])
+def test_a_corrected_xpath_sink_has_a_probe_that_is_not_text(name):
+    sink = meta(load_components(), 'sinks', name, 'exploitability')
+    assert not isinstance(sink['probe']['payload'], str)
+
+
+def test_the_attack_loop_counts_what_arrives_and_what_cannot_be_sent():
+    tally = {}
+    library = Library()
+    library.add(load_components().get('handlers', 'passthrough'))
+    library.add(Component('sources', 's', {'controllable': True, 'send': 'header'},
+                          '\t\tRESPONSE = ""\n\t\tparam = request.headers.get("{@ test @}", "")\n'))
+    library.add(Component('flows', 'f', {'taint': 'preserves'}, '\t\tbar = param\n'))
+    library.add(Component('sinks', 'k', {'category': 'xss', 'safety': 'safe'},
+                          '\t\treturn "ok"\n'))
+    categories = {'xss': {**CATEGORIES['xss'], 'attacks': ['one', 'two', 'two', 'a\nb', '\u02bc']}}
+    probe.verify(probe.handler_app(CASE, library), CASE, library, categories, tally=tally)
+    assert tally == {'delivered': 3, 'skipped': 2}            # '<b>', 'one', 'two'
+
+
+def test_a_safe_case_with_few_variants_must_be_named():
+    report = dict(cases=[], not_reached_by_crawler=[], fewer_than_six_variants=['X'])
+    listed = dict(not_verifiable={}, not_reached_by_crawler={})
+    assert probe.gate(report, listed) == 1
+    assert probe.gate(report, {**listed, 'fewer_than_six_variants': {'X': 'why'}}) == 0
+    assert probe.gate({**report, 'fewer_than_six_variants': []},
+                      {**listed, 'fewer_than_six_variants': {'X': 'why'}}) == 1

@@ -553,3 +553,18 @@ def test_attacks_name_the_repository_and_the_case():
     wanted = f'{probe.REPO}/1'
     outcome, detail = run(lambda v: '<b>' if v == wanted else 'ok', attacks=['@root/{case}'])
     assert outcome == 'contradicted', detail
+
+
+@pytest.mark.parametrize('gate, key', [
+    ('without_witness', 'attacks_without_witness'),
+    ('broken_safe_sinks', 'safe_sinks_an_attack_gets_through')])
+def test_the_run_fails_and_says_so_if_an_attack_gate_does(monkeypatch, tmp_path, gate, key):
+    monkeypatch.setattr(probe, 'run_suite', lambda *a: 0)
+    monkeypatch.setattr(probe, 'without_witness', lambda *a: [])
+    monkeypatch.setattr(probe, 'broken_safe_sinks', lambda *a: [])
+    monkeypatch.setattr(probe, gate, lambda *a: ['something'])
+    monkeypatch.setattr('sys.argv', ['probe.py', '--report', str(tmp_path / 'out.json')])
+    monkeypatch.chdir(probe.EXPECTED.parent.parent)     # the app is imported from here
+
+    assert probe.main() == 1
+    assert json.loads((tmp_path / 'out.json').read_text())[key] == ['something']

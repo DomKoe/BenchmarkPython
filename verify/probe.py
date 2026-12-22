@@ -49,6 +49,7 @@ CLIENT_DATA = re.compile(r'\b(param|bar|request|session)\b')
 STDLIB_CALLS = re.compile(r'\burllib\.request\b|\bconn\.request\(')
 # Header name into pickle.loads: deliberately not analysed, so never attacked.
 LEFT_OUT = 657
+VARIANTS = 6            # different values every safe case should receive
 WEAK_RANDOM = ('random', 'getrandbits', 'normalvariate', 'randbytes', 'randint')
 
 
@@ -86,11 +87,13 @@ def substituted(value, case):
     """filled(), and in a text also {case} and @root, which need no listener."""
     value = filled(value)
     if isinstance(value, dict):
-        return {key: substituted(item, case) for key, item in value.items()}
+        return {substituted(key, case): substituted(item, case) for key, item in value.items()}
     if isinstance(value, list):
         return [substituted(item, case) for item in value]
     if isinstance(value, str):
         value = value.replace('{case}', str(case.number)).replace('@root', str(REPO))
+        if value == '@pickle' or value.startswith('@pickle:'):
+            value = pickled(value.partition(':')[2])
     return value
 
 
@@ -171,6 +174,26 @@ def runs_marker(body, marker):
 class _Pickled:
     def __reduce__(self):
         return exec, ("import helpers.utils; helpers.utils.sharedstr = 'PROBE42'",)
+
+
+def pickled(encoding=''):
+    """The pickle payload as base64 text, in the encoding asked for.
+
+    A number is the pickle protocol. 'std' uses the standard alphabet, 'lines'
+    breaks the text, 'dotted' adds characters a lax decoder skips, 'trailing'
+    puts bytes after the end of the pickle.
+    """
+    data = pickle.dumps(_Pickled(), protocol=int(encoding) if encoding.isdigit() else None)
+    if encoding == 'trailing':
+        data += b'more'
+    if encoding == 'std':
+        return base64.b64encode(data).decode()
+    if encoding == 'lines':
+        return base64.encodebytes(data).decode()
+    text = base64.urlsafe_b64encode(data).decode()
+    if encoding == 'dotted':
+        text = '.'.join(text[i:i + 8] for i in range(0, len(text), 8))
+    return text
 
 
 def request_for(case, source, value):
@@ -392,8 +415,6 @@ def prepare(case, library, categories, rule='pattern'):
     probe = {**categories[sink['category']]['probe'],
              **source.get('probe', {}).get(sink['category'], {}), **sink.get('probe', {})}
     payload = delivered(source, substituted(probe['payload'], case))
-    if payload == '@pickle':
-        payload = base64.urlsafe_b64encode(pickle.dumps(_Pickled())).decode()
     # Some flows cut characters off the end; give them something to cut.
     padding = meta(library, 'flows', case.flow, rule).get('probe_padding', '')
     if isinstance(payload, str):
@@ -444,11 +465,12 @@ def unexplained(case, library, source, sink, probe, value, errors, rule):
     return errors[0] if errors else 'an error answer'
 
 
-def attack_that_works(app, case, library, categories, source, sink, probe, rule):
+def attack_that_works(app, case, library, categories, source, sink, probe, rule, tally=None):
     """Send a safe case every listed attack.
 
     Return (the one that works, those that ended in an error). One failing probe
-    does not show that a case is safe.
+    does not show that a case is safe. tally receives how many different values
+    arrived and how many could not be sent.
     """
     if case.number == LEFT_OUT:
         raise CannotSend('this case is left out of the attacks')
@@ -459,6 +481,7 @@ def attack_that_works(app, case, library, categories, source, sink, probe, rule)
     for attack in attack_list(categories[sink['category']], sink, probe):
         value = delivered(source, substituted(attack, case))
         values.append(value + padding if padding and isinstance(value, str) else value)
+    arrived, skipped = set(), 0
     for value in values:
         errors = []
         try:
@@ -466,12 +489,18 @@ def attack_that_works(app, case, library, categories, source, sink, probe, rule)
                                      errors=errors)
         except CannotSend:
             if not errors:
-                continue                    # not something this source can carry
+                skipped += 1                # not something this source can carry
+                continue
             hit, status = False, 500
+        arrived.add(repr(value))
+        if tally is not None:
+            tally.update(delivered=len(arrived), skipped=skipped)
         if hit:
             return value, []
         if errors or status >= 500:
             failed.append((value, errors))
+    if tally is not None:
+        tally.update(delivered=len(arrived), skipped=skipped)
     return None, failed
 
 
@@ -511,12 +540,17 @@ def attacks_to_witness(categories, library):
 
 
 def without_witness(wanted, library, categories):
-    """The attacks that succeed against no unsafe sink, so that they test nothing."""
+    """What the attack lists fail to show, one line each.
+
+    Attacks that succeed against no unsafe sink, so that they test nothing;
+    sinks whose list holds fewer than six attacks that can work on what they
+    read (kind); and corrected sinks whose own probe does not work.
+    """
     params = {}
     for suite in ('extended', 'experimental'):
         for case in load_manifest(manifest_path(suite))[1]:
             params.setdefault(case.sink, case.params)
-    counterparts = {}
+    counterparts, probes = {}, []
     for number, name in enumerate(library.names('sinks'), 90000):
         sink = meta(library, 'sinks', name, 'exploitability')
         if sink['safety'] != 'unsafe' or sink.get('framework'):
@@ -524,9 +558,12 @@ def without_witness(wanted, library, categories):
         case = Case(number=number, group=f"{sink['category']}-00", source='json_body_param',
                     flow='assign', sink=name, page='json_post',
                     params=params.get(name, {'sink0': '1000'}))
-        _, source, probe, _ = prepare(case, library, categories, 'exploitability')
+        _, source, probe, payload = prepare(case, library, categories, 'exploitability')
+        other = (handler_app(case, library), case, source, probe)
         counterparts.setdefault((sink['category'], probe['check']), []).append(
-            (handler_app(case, library), case, source, probe))
+            (sink.get('kind'), other))
+        if library.get('sinks', name).meta['safety'] == 'safe':
+            probes.append((name, payload, other))
 
     def works(value, app, case, source, probe):
         try:
@@ -535,8 +572,25 @@ def without_witness(wanted, library, categories):
         except Exception:                       # this counterpart cannot be attacked so
             return False
 
-    return [f'{category} ({check}): {value!r}' for category, check, value in wanted
-            if not any(works(value, *other) for other in counterparts.get((category, check), []))]
+    lines = [f'no unsafe sink falls to the attack {category} ({check}): {value!r}'
+             for category, check, value in wanted
+             if not any(works(value, *other)
+                        for _, other in counterparts.get((category, check), []))]
+    lines += [f'the probe of the corrected sink {name} does not work'
+              for name, payload, other in probes if not works(payload, *other)]
+    for name in library.names('sinks'):
+        sink = meta(library, 'sinks', name, 'exploitability')
+        if not sink.get('kind'):
+            continue
+        category = categories[sink['category']]
+        checked = {**category['probe'], **sink.get('probe', {})}
+        same = [other for kind, other in
+                counterparts.get((sink['category'], checked['check']), []) if kind == sink['kind']]
+        working = sum(any(works(value, *other) for other in same)
+                      for value in attack_list(category, sink, checked))
+        if working < VARIANTS:
+            lines.append(f'{name} is sent only {working} attacks that work on {sink["kind"]}')
+    return lines
 
 
 def broken_safe_sinks(library, categories):
@@ -690,7 +744,7 @@ def rejects_harmless(app, case, library, categories, rule='pattern'):
     return send_harmless(app, case, source, sink, probe)[1] is not None
 
 
-def verify(app, case, library, categories, rule='pattern'):
+def verify(app, case, library, categories, rule='pattern', tally=None):
     """Return (outcome, detail): confirmed, contradicted or not verifiable."""
     sink, source, probe, payload = prepare(case, library, categories, rule)
     vulnerable = label(case, library, rule)
@@ -703,7 +757,7 @@ def verify(app, case, library, categories, rule='pattern'):
         hit, status, _ = observe(app, case, source, payload, probe, probe['check'])
         if hit == vulnerable and not vulnerable:
             worked, failed = attack_that_works(
-                app, case, library, categories, source, sink, probe, rule)
+                app, case, library, categories, source, sink, probe, rule, tally)
             if worked is not None:
                 return 'contradicted', f'labelled safe, yet {worked!r} succeeds'[:240]
             # A failing probe only counts if a harmless request still works.
@@ -739,9 +793,9 @@ def verify(app, case, library, categories, rule='pattern'):
     return 'contradicted', f'labelled {"vulnerable" if vulnerable else "safe"}, status {status}'
 
 
-def examine(app, case, library, categories, rule='pattern'):
+def examine(app, case, library, categories, rule='pattern', tally=None):
     """Return (outcome, detail, rejects): verify(), and whether every input is refused."""
-    outcome, detail = verify(app, case, library, categories, rule)
+    outcome, detail = verify(app, case, library, categories, rule, tally)
     if not meta(library, 'sinks', case.sink, rule).get('rejects_all'):
         return outcome, detail, False
     try:
@@ -779,8 +833,10 @@ def gate(report, expected):
     for key, what, actual in (
             ('not_verifiable', 'not verifiable', outcomes['not verifiable']),
             ('not_reached_by_crawler', 'not reached by the crawler',
-             report['not_reached_by_crawler'])):
-        listed = set(expected[key] or ())
+             report['not_reached_by_crawler']),
+            ('fewer_than_six_variants', 'sent fewer than six variants',
+             report.get('fewer_than_six_variants', []))):
+        listed = set(expected.get(key) or ())
         problems += [f'{name} is {what} but not listed in expected.yaml'
                      for name in sorted(set(actual) - listed)]
         problems += [f'{name} is listed as {key}, which it no longer is'
@@ -798,9 +854,11 @@ def run_suite(app, name, report_path, expected):
     entries = crawler_entries(layout(release)['crawler'])
     results, rejecting = [], []
     for case in cases:
-        outcome, detail, rejects = examine(app, case, library, categories, rule)
+        tally = {}
+        outcome, detail, rejects = examine(app, case, library, categories, rule, tally)
         results.append(dict(case=case.name, source=case.source, flow=case.flow, sink=case.sink,
-                            vulnerable=label(case, library, rule), outcome=outcome, detail=detail))
+                            vulnerable=label(case, library, rule), outcome=outcome, detail=detail,
+                            **tally))
         if results[-1]['vulnerable'] and outcome == 'confirmed':
             results[-1]['crawler'] = reachable_by_crawler(
                 app, case, library, categories, entries[case.name], rule)
@@ -818,6 +876,8 @@ def run_suite(app, name, report_path, expected):
         unconfirmed_components=sorted(f'{k}/{n}' for k, n in used - confirmed),
         safe_because_every_input_is_rejected=rejecting,
         not_reached_by_crawler=[r['case'] for r in results if r.get('crawler') is False],
+        fewer_than_six_variants=[
+            r['case'] for r in results if r.get('delivered', VARIANTS) < VARIANTS],
         cases=results)
     report_path.write_text(json.dumps(report, indent=1) + '\n')
     print(f'{name} suite:', json.dumps(report['totals']))
@@ -855,12 +915,15 @@ def main():
         library, categories = witness_library(), load_categories()
         idle = without_witness(attacks_to_witness(categories, library), library, categories)
         for line in idle:
-            print('FAIL: no unsafe sink falls to the attack', line)
+            print('FAIL:', line)
         status |= bool(idle)
         broken = broken_safe_sinks(library, categories)
         for line in broken:
             print('FAIL: an attack gets through the safe sink', line)
         status |= bool(broken)
+        written = json.loads(args.report.read_text()) if args.report.exists() else {}
+        written.update(attacks_without_witness=idle, safe_sinks_an_attack_gets_through=broken)
+        args.report.write_text(json.dumps(written, indent=1) + '\n')
     from app_fastapi import app as fastapi_app
     with loopback_only():
         status |= run_suite(asgi.App(fastapi_app), 'fastapi', fastapi_report(args.report),

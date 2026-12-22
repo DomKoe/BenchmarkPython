@@ -124,11 +124,18 @@ OBSERVED = {1377: 'amber', 1398: 'cedar', 1419: 'linen', 1440: 'pearl'}
 
 
 @pytest.mark.parametrize('number', OBSERVED)
-def test_the_verifier_observes_the_constant_behind_a_helper(number):
+def test_the_verifier_observes_the_constant_behind_a_helper(number, monkeypatch, tmp_path):
     """In memory, with the sink replaced by a recording line."""
     import dataclasses
+    import shutil
 
     from verify import probe
+
+    # observe() writes to testfiles/, which must not be the repository's.
+    for name in ('testfiles', 'helpers/resources'):
+        shutil.copytree(ROOT / name, tmp_path / name)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(probe, 'REPO', tmp_path)
 
     library, cases, _ = suite()
     case = next(case for case in cases if case.number == number)

@@ -65,8 +65,8 @@ Safe because the sink rejects every input
 ## Experimental suite 0.1
 
 `ssrf`, `ssti` and `nosqli`, verified in the same run and gated on its own
-list. Every safe case is sent a list of further attacks besides the probe, and
-any that works contradicts it.
+list. A verifiable safe case is sent further attacks besides the probe, and any
+that works contradicts it.
 
 | Outcome | Cases |
 |---|---|
@@ -89,7 +89,8 @@ Safe cases confirmed by observing what the sink receives: 6.
 
 The second framework, served by `app_fastapi.py`, verified in the same run and
 gated on its own list. Requests go through Starlette's test client, not a
-server. Every safe case is sent the attacks of its category and its sink.
+server. A verifiable safe case is sent the attacks of its category and its
+sink.
 
 | Outcome | Cases |
 |---|---|
@@ -178,9 +179,10 @@ affects its score.
 
 ## Attacks on safe cases
 
-One failing probe says little, so every safe case is also sent the `attacks` and
+One failing probe says little, so a safe case is also sent the `attacks` and
 `shapes` its category lists in `generator/categories.yaml`, and any its sink
-adds. `shapes` are values such as `null` or a number, sent to see that nothing
+adds. A case that is not verifiable for another reason is not attacked; case 657
+is left out by name. `shapes` are values such as `null` or a number, sent to see that nothing
 goes wrong; `attacks` are meant to work somewhere. Only a JSON source delivers a
 value that is not text; other sources receive its JSON text.
 
@@ -188,6 +190,11 @@ value that is not text; other sources receive its JSON text.
   against no unsafe sink of its category. Where the suite has no sink with the
   right weakness, `verify/witnesses/` holds a small unsafe one that is not part
   of any suite.
+- **Enough values arrive.** A source cannot carry every value, so the report
+  counts for each attacked case how many different values were sent and how many
+  could not be. Fewer than six fails the run unless the case is listed.
+- **Deserialization by kind.** A pickle sink and a YAML sink need six attacks
+  each that work on what they read.
 - **A safe sink must hold on its own.** A case can be safe only because its
   source or flow is. The run also attacks every Flask sink declared safe with the
   value handed straight to it, from a JSON body and from a form field, and fails

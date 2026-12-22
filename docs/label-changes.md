@@ -27,8 +27,9 @@ request can send a file.
 
 ## Headers corrected after attacking the safe sinks: no case changed
 
-Every safe case is now sent a list of attacks, and every sink declared safe is
-also attacked with nothing between it and the client (issue 43). No attack got
+Safe cases are now sent a list of attacks (those that are not verifiable are
+not), and Flask sinks declared safe are also attacked with nothing between them
+and the client (issue 43). No attack got
 through any existing case. Four sink headers claimed more than the code does, and
 now say otherwise through the `exploitability:` override, so that a new case
 using them is labelled correctly. `expectedresults-0.1.csv` and the labels of all

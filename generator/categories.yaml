@@ -61,6 +61,10 @@ deserialization:
     - 'text: !!python/object/new:os.getenv [PROBE_UNSET, PROBE42]'
     - "{\"text\":!!python/object/apply:os.getenv\u2028[PROBE_UNSET,PROBE42]}"
     - "{\"text\":!!python/object/apply:os.getenv\u2029[PROBE_UNSET,PROBE42]}"
+    - "{\"text\":!!python/object/apply:os.getenv\n[PROBE_UNSET,PROBE42]}"
+    - "{\"text\":!!python/object/apply:os.getenv\r\n[PROBE_UNSET,PROBE42]}"
+    - "{\"text\":!<tag:yaml.org,2002:python/object/apply:os.getenv>\x85[PROBE_UNSET,PROBE42]}"
+    - "{\"text\":!!python/object/new:os.getenv\x85[PROBE_UNSET,PROBE42]}"
     - "text: !!python/object/apply:os.getenv\n- PROBE_UNSET\n- PROBE42"
   shapes: *shapes
 hash:
@@ -180,6 +184,7 @@ trustbound:
     - "dark\tPROBE42"
     - 'light;PROBE42'
     - '<b>PROBE42'
+    - 'PROBE42,light'
     - ['PROBE42']
     - {'PROBE42': 'PROBE42'}
   shapes: [true, false, null, 0, 5, 1.5, [], ['x'], {'a': 'b'}, 42]

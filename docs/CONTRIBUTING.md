@@ -81,7 +81,7 @@ confirm the case this way.
 
 ## Attacks on safe cases
 
-Every safe case is sent the `attacks` and `shapes` of its category in
+A safe case that can be verified is sent the `attacks` and `shapes` of its category in
 `generator/categories.yaml`, and its sink's `attacks`. When you add one:
 
 - An attack must work against some unsafe sink of the category, or `verify/run.sh`
@@ -92,6 +92,10 @@ Every safe case is sent the `attacks` and `shapes` of its category in
   loopback.
 - Give it a form that survives the flows: without spaces for
   `split_first_word`, for example.
+- A safe case must receive at least six different values, or be listed with a
+  reason under `fewer_than_six_variants` in `verify/expected.yaml`.
+- Deserialization sinks name what they read (`kind: pickle` or `kind: yaml`),
+  and each needs six attacks that work on that kind.
 - A sink observed another way than its category (`probe: {check: ...}`) uses the
   list under `attacks_by_check`.
 
