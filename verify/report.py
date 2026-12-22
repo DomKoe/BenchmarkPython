@@ -41,6 +41,11 @@ NEEDS_PROBE = {'sources': ('controllable', True), 'flows': ('taint', 'preserves'
                'sinks': ('safety', 'unsafe')}
 
 
+def experimental_report(path):
+    """Where verify/probe.py writes the report of the experimental suite."""
+    return path.with_name(f'{path.stem}-experimental.json')
+
+
 def wrap(text, item=False):
     return textwrap.fill(text, 79, subsequent_indent='  ' if item else '',
                          break_long_words=False, break_on_hyphens=False)
@@ -126,11 +131,45 @@ def generated(results, expected):
     return '\n\n'.join(blocks) + '\n\n'
 
 
-def render(document, results, expected):
-    """document with everything above the marker generated anew."""
+def experimental(results, expected):
+    """The section for the suite that has its own manifest and results file."""
+    release = load_manifest(manifest_path('experimental'))[0]
+    totals = results['totals']
+    contradicted = [r['case'] for r in results['cases'] if r['outcome'] == 'contradicted']
+    not_verifiable = [r['case'] for r in results['cases'] if r['outcome'] == 'not verifiable']
+    observed = [r for r in results['cases'] if r['outcome'] == 'confirmed' and r['detail']]
+    blocks = [
+        f"## Experimental suite {release['version']}",
+        wrap('`ssrf`, `ssti` and `nosqli`, verified in the same run and gated on its own '
+             'list. Every safe case is sent a list of further attacks besides the probe, '
+             'and any that works contradicts it.'),
+        '\n'.join(['| Outcome | Cases |', '|---|---|',
+                   f"| Confirmed | {totals['confirmed']:,} |",
+                   f"| Contradicted | {totals['contradicted']:,} |",
+                   f"| Not verifiable | {totals['not verifiable']:,} |"]),
+    ]
+    if contradicted:
+        blocks.append(wrap(f'Contradicted cases: {numbers(contradicted)}.'))
+    blocks += [
+        wrap(f'Not exercised through `data/benchmark-crawler-experimental.xml`: '
+             f"{len(results['not_reached_by_crawler'])}."),
+        by_reason(results['not_reached_by_crawler'], expected['not_reached_by_crawler']),
+        '### Not verifiable',
+        by_reason(not_verifiable, expected['not_verifiable']),
+        wrap(f'Safe cases confirmed by observing what the sink receives: {len(observed)}.'),
+    ]
+    return '\n\n'.join(blocks) + '\n\n'
+
+
+def render(document, results, expected, other=None):
+    """document with everything above the marker generated anew.
+
+    other is the report of the experimental suite.
+    """
     if document.count(MARKER) != 1:
         raise ValueError(f'the document must contain the marker once: {MARKER}')
-    return generated(results, expected) + document[document.index(MARKER):]
+    section = experimental(other, expected['experimental']) if other else ''
+    return generated(results, expected) + section + document[document.index(MARKER):]
 
 
 def main():
@@ -138,9 +177,10 @@ def main():
     parser.add_argument('report', type=Path, help='verification.json from verify/run.sh')
     args = parser.parse_args()
     results = json.loads(args.report.read_text(encoding='utf-8'))
+    other = json.loads(experimental_report(args.report).read_text(encoding='utf-8'))
     expected = yaml.safe_load(EXPECTED.read_text(encoding='utf-8'))
     document = DOCUMENT.read_text(encoding='utf-8')
-    DOCUMENT.write_text(render(document, results, expected), encoding='utf-8')
+    DOCUMENT.write_text(render(document, results, expected, other), encoding='utf-8')
 
 
 if __name__ == '__main__':

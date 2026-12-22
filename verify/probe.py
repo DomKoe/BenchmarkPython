@@ -8,6 +8,7 @@ inside a container without network access.
 """
 import argparse
 import base64
+import contextlib
 import io
 import json
 import pickle
@@ -26,11 +27,13 @@ EXPECTED = Path(__file__).with_name('expected.yaml')
 REPO = Path.cwd()
 sys.path.insert(0, str(REPO))
 
-from generator.build import TEMPLATES, load_categories, manifest_path  # noqa: E402
+import helpers.outbound                                              # noqa: E402
+from generator.build import TEMPLATES, layout, load_categories, manifest_path  # noqa: E402
 from generator.model import (label, load_components, load_manifest, meta,  # noqa: E402
                              safe_only_by_cross_site)
 from generator.model import Component                                # noqa: E402
 from generator.render import render_case                              # noqa: E402
+from verify.listeners import Listeners, loopback_only                  # noqa: E402
 
 TOKEN = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 # What the shipped server accepts as a header name: printable ASCII without ':'
@@ -39,11 +42,49 @@ TOKEN = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 SERVED_NAME = re.compile(r'^[!-9;-^`-~]+$')
 SINK_VALUE = re.compile(r'\{@\s*value\s*@\}')
 CLIENT_DATA = re.compile(r'\b(param|bar|request|session)\b')
+# Outbound calls of the standard library that are spelled with 'request'.
+STDLIB_CALLS = re.compile(r'\burllib\.request\b|\bconn\.request\(')
 WEAK_RANDOM = ('random', 'getrandbits', 'normalvariate', 'randbytes', 'randint')
 
 
 class CannotSend(Exception):
     pass
+
+
+LISTENERS = None        # the loopback servers of the experimental suite
+
+
+@contextlib.contextmanager
+def probing(listeners):
+    """Point the outbound sinks and the probe placeholders at the listeners."""
+    global LISTENERS
+    port, LISTENERS = helpers.outbound.PORT, listeners
+    helpers.outbound.use_port(listeners.service_port)
+    try:
+        yield
+    finally:
+        LISTENERS = None
+        helpers.outbound.use_port(port)
+
+
+def filled(value):
+    """value with the listeners' addresses in place of @service, @target, @tport."""
+    if isinstance(value, dict):
+        return {key: filled(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [filled(item) for item in value]
+    if not isinstance(value, str) or LISTENERS is None:
+        return value
+    return (value.replace('@service', f'127.0.0.1:{LISTENERS.service_port}')
+            .replace('@target', f'127.0.0.1:{LISTENERS.target_port}')
+            .replace('@tport', str(LISTENERS.target_port)))
+
+
+def delivered(source, value):
+    """An object goes out as it is in JSON, and as its text everywhere else."""
+    if isinstance(value, str) or source['send'] == 'json':
+        return value
+    return json.dumps(value, separators=(',', ':'))
 
 
 class _Pickled:
@@ -94,9 +135,9 @@ def request_for(case, source, value):
 PARAMETER_KINDS = ('getparam', 'formparam', 'header', 'cookie')
 
 
-def crawler_entries():
+def crawler_entries(path='data/benchmark-crawler-http.xml'):
     """The generated crawler file, keyed by test name."""
-    document = minidom.parse(str(REPO / 'data' / 'benchmark-crawler-http.xml'))
+    document = minidom.parse(str(REPO / path))
     return {test.getAttribute('tcName'): dict(
         {kind: [(n.getAttribute('name'), n.getAttribute('value'))
                 for n in test.getElementsByTagName(kind)]
@@ -118,6 +159,8 @@ def crawler_request(entry, case, value):
     default used as a name. As in the crawler, a query parameter means GET,
     except for SPRINGWS: always POST, a JSON body and no query string.
     """
+    if not isinstance(value, str):
+        raise CannotSend('the crawler sends only strings')
     spring = entry['tcType'] == 'SPRINGWS'
     default = json_escaped(case.default) if spring else case.default
     filled, found = {}, False
@@ -176,6 +219,8 @@ def observe(app, case, source, value, probe, check, request=None):
     if 'cookie' in request:
         # The test client ignores a hand written Cookie header.
         client.set_cookie(*request.pop('cookie'))
+    if check == 'listener':
+        LISTENERS.reset()
     try:
         if check == 'weak_random':
             for f, original in originals.items():
@@ -188,6 +233,8 @@ def observe(app, case, source, value, probe, check, request=None):
 
     if check is None:                           # only the request matters
         hit = False
+    elif check == 'listener':
+        hit = LISTENERS.hit()
     elif check == 'body':
         expected = probe['expect']
         expected = [expected] if isinstance(expected, str) else expected
@@ -227,14 +274,38 @@ def prepare(case, library, categories, rule='pattern'):
     # A source may need its own payload; a payload the sink sets still wins.
     probe = {**categories[sink['category']]['probe'],
              **source.get('probe', {}).get(sink['category'], {}), **sink.get('probe', {})}
-    payload = probe['payload'].replace('{case}', str(case.number)).replace('@root', str(REPO))
+    payload = filled(probe['payload'])
+    if isinstance(payload, str):
+        payload = payload.replace('{case}', str(case.number)).replace('@root', str(REPO))
+    payload = delivered(source, payload)
     if payload == '@pickle':
         payload = base64.urlsafe_b64encode(pickle.dumps(_Pickled())).decode()
     # Some flows cut characters off the end; give them something to cut.
     padding = meta(library, 'flows', case.flow, rule).get('probe_padding', '')
-    payload += padding
-    probe['benign'] += padding
+    if isinstance(payload, str):
+        payload += padding
+    probe['benign'] = filled(probe['benign']) + padding
     return sink, source, probe, payload
+
+
+def attack_that_works(app, case, library, categories, source, sink, probe, rule):
+    """Send a safe case every listed attack; return the first one that succeeds.
+
+    One failing probe does not show that a case is safe.
+    """
+    padding = meta(library, 'flows', case.flow, rule).get('probe_padding', '')
+    for attack in (categories[sink['category']].get('attacks', [])
+                   + sink.get('attacks', [])):
+        value = delivered(source, filled(attack))
+        if padding and isinstance(value, str):
+            value += padding
+        try:
+            hit, _, _ = observe(app, case, source, value, probe, probe['check'])
+        except CannotSend:
+            continue                        # not something this source can carry
+        if hit:
+            return value
+    return None
 
 
 def error_texts(sink):
@@ -261,6 +332,18 @@ def send_harmless(app, case, source, sink, probe):
     return '', None
 
 
+def handler_app(case, library):
+    """An app with just this case's handler, rendered in memory from the components."""
+    template = (TEMPLATES / 'module.py.j2').read_text(encoding='utf-8')
+    namespace = {}
+    exec(compile(render_case(case, library, template, ''), f'<{case.name}>', 'exec'),
+         namespace)
+    app = flask.Flask(__name__)
+    app.secret_key = secrets.token_bytes()              # for the session sources
+    namespace['init'](app)
+    return app
+
+
 def recording_app(case, library, record):
     """The case's handler, with a call to record in the place of its sink.
 
@@ -274,14 +357,15 @@ def recording_app(case, library, record):
             return Component(kind, name, {}, '\t\trecord({@ value @}, locals().get("param"))\n'
                                              '\t\treturn "recorded"\n')
 
-    template = (TEMPLATES / 'module.py.j2').read_text(encoding='utf-8')
-    namespace = {'record': record}
-    exec(compile(render_case(case, Recording(), template, ''), f'<{case.name}>', 'exec'),
-         namespace)
-    app = flask.Flask(__name__)
-    app.secret_key = secrets.token_bytes()              # for the session sources
-    namespace['init'](app)
+    app = handler_app(case, Recording())
+    app.view_functions = {name: _with_global(view, 'record', record)
+                          for name, view in app.view_functions.items()}
     return app
+
+
+def _with_global(view, name, value):
+    view.__globals__[name] = value
+    return view
 
 
 def reads_only_its_value(body):
@@ -290,7 +374,7 @@ def reads_only_its_value(body):
     Only that variable is observed, so another way in would go unnoticed.
     """
     rest, found = SINK_VALUE.subn('', body)
-    return found > 0 and not CLIENT_DATA.search(rest)
+    return found > 0 and not CLIENT_DATA.search(STDLIB_CALLS.sub('', rest))
 
 
 def sink_input(case, library, source, probe, payload, rule='pattern'):
@@ -326,7 +410,8 @@ def sink_input(case, library, source, probe, payload, rule='pattern'):
     text = value.decode('latin-1') if isinstance(value, bytes) else str(value)
     padding = meta(library, 'flows', case.flow, rule).get('probe_padding', '')
     # Flows with padding cut it off again, so look for the payload without it.
-    if payload[:len(payload) - len(padding)].lower() in text.lower():
+    attack = payload[:len(payload) - len(padding)] if isinstance(payload, str) else str(payload)
+    if attack.lower() in text.lower():
         raise NotObserved('what the sink receives contains the attack')
     return value
 
@@ -349,6 +434,10 @@ def verify(app, case, library, categories, rule='pattern'):
             raise CannotSend("header names lose their letter case, which this probe's payload needs")
         hit, status, _ = observe(app, case, source, payload, probe, probe['check'])
         if hit == vulnerable and not vulnerable:
+            worked = attack_that_works(
+                app, case, library, categories, source, sink, probe, rule)
+            if worked is not None:
+                return 'contradicted', f'labelled safe, yet {worked!r} succeeds'[:240]
             # A failing probe only counts if a harmless request still works.
             problem, rejected = send_harmless(app, case, source, sink, probe)
             if sink.get('rejects_all'):
@@ -427,16 +516,13 @@ def gate(report, expected):
     return 1 if problems else 0
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--report', default='/out/verification.json')
-    args = parser.parse_args()
-    from app import app
-
+def run_suite(app, name, report_path, expected):
+    """Probe one suite, write its report and return the gate's exit status."""
     library, categories = load_components(), load_categories()
-    release, cases = load_manifest(manifest_path('extended'))
+    release, cases = load_manifest(manifest_path(name))
     rule = release.get('labelling', 'pattern')
-    entries, results, rejecting = crawler_entries(), [], []
+    entries = crawler_entries(layout(release)['crawler'])
+    results, rejecting = [], []
     for case in cases:
         outcome, detail, rejects = examine(app, case, library, categories, rule)
         results.append(dict(case=case.name, source=case.source, flow=case.flow, sink=case.sink,
@@ -459,8 +545,8 @@ def main():
         safe_because_every_input_is_rejected=rejecting,
         not_reached_by_crawler=[r['case'] for r in results if r.get('crawler') is False],
         cases=results)
-    Path(args.report).write_text(json.dumps(report, indent=1) + '\n')
-    print(json.dumps(report['totals']))
+    report_path.write_text(json.dumps(report, indent=1) + '\n')
+    print(f'{name} suite:', json.dumps(report['totals']))
     print('components without a confirmed case:', report['unconfirmed_components'] or 'none')
     print('cases that are safe because every input is rejected:', len(rejecting))
     print('confirmed vulnerable cases the crawler entry cannot exercise:',
@@ -468,7 +554,25 @@ def main():
     for result in results:
         if result['outcome'] == 'contradicted':
             print(' contradicted:', result['case'], result['sink'], result['detail'])
-    return gate(report, load_expected())
+    return gate(report, expected)
+
+
+def experimental_report(report_path):
+    return report_path.with_name(f'{report_path.stem}-experimental.json')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--report', type=Path, default=Path('/out/verification.json'))
+    args = parser.parse_args()
+    from app import app
+
+    expected = load_expected()
+    status = run_suite(app, 'extended', args.report, expected)
+    with Listeners() as listeners, loopback_only(), probing(listeners):
+        status |= run_suite(app, 'experimental', experimental_report(args.report),
+                            expected['experimental'])
+    return status
 
 
 if __name__ == '__main__':

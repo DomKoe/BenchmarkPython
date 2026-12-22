@@ -35,6 +35,6 @@ jobs:
         if: always()
         with:
           name: verification
-          path: verify/out/verification.json
+          path: verify/out/verification*.json
       - run: python -m verify.report verify/out/verification.json
       - run: git diff --exit-code -- docs/verification-results.md
