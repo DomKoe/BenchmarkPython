@@ -1302,6 +1302,6 @@ BenchmarkTest01300,securecookie,false,614
 BenchmarkTest01301,pathtraver,false,22
 BenchmarkTest01302,pathtraver,false,22
 BenchmarkTest01303,pathtraver,false,22
-BenchmarkTest01304,pathtraver,false,22
-BenchmarkTest01305,pathtraver,false,22
-BenchmarkTest01306,pathtraver,false,22
+BenchmarkTest01304,pathtraver,true,22
+BenchmarkTest01305,pathtraver,true,22
+BenchmarkTest01306,pathtraver,true,22
