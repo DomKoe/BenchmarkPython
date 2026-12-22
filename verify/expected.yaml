@@ -51,6 +51,10 @@ not_reached_by_crawler:
   BenchmarkTest01319: *upload
   BenchmarkTest01321: *upload
 
+# Differences of the run over HTTP (probe.py --http) from the run through the test
+# client. Each entry names the fields that differ and why.
+http: {}
+
 # The experimental suite (ssrf, ssti, nosqli), gated by the same rules.
 experimental:
   not_verifiable: {}
@@ -63,6 +67,7 @@ experimental:
     BenchmarkTest05061: *object
     BenchmarkTest05062: *object
     BenchmarkTest05063: *object
+  http: {}
 
 # The FastAPI suite, gated by the same rules.
 fastapi:
@@ -96,3 +101,4 @@ fastapi:
     BenchmarkTest10187: *fastapiupload
     BenchmarkTest10246: *fastapiupload
     BenchmarkTest10271: *fastapiupload
+  http: {}

@@ -79,3 +79,24 @@ def test_the_experimental_suite_has_a_section_of_its_own():
     assert 'an object: 05002.' in section
     assert text.endswith(PROSE)
     assert report.render(text, results(), expected, other) == text
+
+
+def test_the_run_over_http_is_counted_and_its_differences_explained():
+    served = results(not_probed=['BenchmarkTest00657'])
+    listed = {'BenchmarkTest00002': {'differs': ['skipped'], 'reason': 'the listed difference'}}
+
+    text = report.render(PROSE, results(), {**EXPECTED, 'http': listed},
+                         served={'extended': served})
+
+    section = text.split('## Over HTTP')[1]
+    assert '| extended | 2 | 1 | 1 |' in section
+    assert 'Not probed: 00657.' in section
+    assert 'the listed difference (skipped): 00002.' in section
+    assert text.endswith(PROSE)
+
+
+def test_no_difference_over_http_is_said_so():
+    text = report.render(PROSE, results(), EXPECTED, served={'extended': results(not_probed=[])})
+    section = text.split('## Over HTTP')[1]
+    assert 'No case differs' in section
+    assert 'Not probed: none.' in section

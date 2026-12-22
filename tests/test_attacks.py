@@ -110,7 +110,8 @@ def test_an_error_of_a_sink_that_gets_no_client_value_is_a_refusal():
 
 
 @pytest.mark.parametrize('kind', ['header', 'referer', 'environ_header', 'session_header'])
-@pytest.mark.parametrize('value', ['a\x00b', 'a\x01', '\u02bc'])
+# The shipped server's behaviour; see tests/test_served.py.
+@pytest.mark.parametrize('value', ['a\rb', 'a\nb', '\u02bc'])
 def test_what_a_server_refuses_in_a_header_is_not_sent(kind, value):
     with pytest.raises(probe.CannotSend):
         probe.request_for(CASE, {'send': kind}, value)

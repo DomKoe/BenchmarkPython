@@ -143,8 +143,9 @@ SUITES = {
                      'and any that works contradicts it.'),
     'fastapi': ('FastAPI suite',
                 'The second framework, served by `app_fastapi.py`, verified in the same run and '
-                'gated on its own list. Requests go through Starlette\'s test client, not a '
-                'server. A verifiable safe case is sent the attacks of its category and its sink.'),
+                'gated on its own list. Requests go through Starlette\'s test client; see "Over '
+                'HTTP" for the run through a server. A verifiable safe case is sent the attacks of '
+                'its category and its sink.'),
 }
 
 
@@ -177,7 +178,36 @@ def section(name, results, expected):
     return '\n\n'.join(blocks) + '\n\n'
 
 
-def render(document, results, expected, other=None, fastapi=None):
+def over_http(served, expected):
+    """The section for the run of probe.py --http. served maps suite names to its reports."""
+    rows, not_probed, differing = [], [], {}
+    for name, results in served.items():
+        totals = results['totals']
+        rows.append(f"| {name} | {len(results['cases']):,} | {totals['confirmed']:,} | "
+                    f"{totals['not verifiable']:,} |")
+        not_probed += results['not_probed']
+        listed = (expected if name == 'extended' else expected.get(name, {})).get('http') or {}
+        for case, entry in listed.items():
+            differing[case] = f"{entry['reason'].rstrip('.')} ({', '.join(entry['differs'])})"
+    blocks = [
+        '## Over HTTP',
+        wrap('`verify/run.sh` then probes every suite again with `probe.py --http`: the apps '
+             'are served on loopback inside the container, Flask by werkzeug and FastAPI by '
+             'uvicorn, and requests are written to a socket. Each case is compared with the '
+             'run above: outcome, reach through the crawler file, the number of values '
+             'delivered and skipped, and the status and result of every request. A '
+             'contradicted case or a difference not listed in `verify/expected.yaml` fails '
+             'the run.'),
+        '\n'.join(['| Suite | Cases probed | Confirmed | Not verifiable |', '|---|---|---|---|',
+                   *rows]),
+        wrap(f"Not probed: {numbers(not_probed) or 'none'}."),
+        by_reason(differing, differing) if differing
+        else 'No case differs from the run through the test client.',
+    ]
+    return '\n\n'.join(blocks) + '\n\n'
+
+
+def render(document, results, expected, other=None, fastapi=None, served=None):
     """document with everything above the marker generated anew.
 
     other and fastapi are the reports of the experimental and the FastAPI suite.
@@ -186,6 +216,8 @@ def render(document, results, expected, other=None, fastapi=None):
         raise ValueError(f'the document must contain the marker once: {MARKER}')
     sections = ''.join(section(name, report, expected[name])
                        for name, report in (('experimental', other), ('fastapi', fastapi)) if report)
+    if served:
+        sections += over_http(served, expected)
     return generated(results, expected) + sections + document[document.index(MARKER):]
 
 
@@ -197,8 +229,12 @@ def main():
     other = json.loads(experimental_report(args.report).read_text(encoding='utf-8'))
     fastapi = json.loads(fastapi_report(args.report).read_text(encoding='utf-8'))
     expected = yaml.safe_load(EXPECTED.read_text(encoding='utf-8'))
+    wire = args.report.with_name(f'{args.report.stem}-http.json')
+    served = {name: json.loads(path.read_text(encoding='utf-8')) for name, path in (
+        ('extended', wire), ('experimental', experimental_report(wire)),
+        ('fastapi', fastapi_report(wire)))}
     document = DOCUMENT.read_text(encoding='utf-8')
-    DOCUMENT.write_text(render(document, results, expected, other, fastapi),
+    DOCUMENT.write_text(render(document, results, expected, other, fastapi, served),
                         encoding='utf-8')
 
 
