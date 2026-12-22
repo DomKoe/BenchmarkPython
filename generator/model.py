@@ -1,9 +1,12 @@
 """Components, cases, manifests and the labelling rule."""
+from collections import Counter
 from dataclasses import dataclass, field, fields
+from itertools import product
 from pathlib import Path
 
 from generator.strict_yaml import load as load_yaml
-from generator.validate import check_component, check_manifest, check_release
+from generator.validate import (AXES, check_component, check_manifest, check_release,
+                                is_matrix)
 
 ROOT = Path(__file__).resolve().parent
 KINDS = ('handlers', 'helpers', 'sources', 'flows', 'sinks', 'pages')
@@ -74,6 +77,20 @@ def load_components(root=ROOT / 'components'):
     return library
 
 
+def expand(entry):
+    """The cases of a manifest entry: itself, or every combination of a matrix.
+
+    The source varies slowest and the sink fastest, so appending a source leaves
+    the existing numbers alone.
+    """
+    if not is_matrix(entry):
+        return [Case(**entry)]
+    shared = {k: v for k, v in entry.items() if k not in ('start', 'count', *AXES)}
+    return [Case(number=number, **dict(zip(AXES, names)),
+                 **{**shared, 'params': dict(shared.get('params', {}))})
+            for number, names in enumerate(product(*(entry[a] for a in AXES)), entry['start'])]
+
+
 def load_manifest(path):
     """Return (release information, cases). A manifest may extend another one."""
     data = load_yaml(Path(path).read_text(encoding='utf-8'), path)
@@ -83,10 +100,11 @@ def load_manifest(path):
         release, cases = load_manifest(Path(path).parent / data['extends'])
     release = {**release, **data.get('release', {})}
     check_release(Path(path).name, release)     # after 'extends': keys may be inherited
-    cases += [Case(**entry) for entry in data['cases']]
+    cases += [case for entry in data['cases'] for case in expand(entry)]
     numbers = [case.number for case in cases]
-    if len(numbers) != len(set(numbers)):
-        raise ValueError(f'{path}: duplicate case numbers')
+    repeated = sorted(n for n, times in Counter(numbers).items() if times > 1)
+    if repeated:
+        raise ValueError(f"{path}: duplicate case numbers: {', '.join(map(str, repeated[:10]))}")
     return release, cases
 
 

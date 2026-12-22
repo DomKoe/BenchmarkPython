@@ -58,6 +58,38 @@ uses, unless `UNUSED` there names it with a reason. A source template assigns
 `takes_flag:`). [coverage.md](coverage.md) lists the combinations the suites
 have.
 
+## A matrix of cases
+
+An entry of `cases` with `start` and `count` stands for every combination of the
+listed sources, flows and sinks. At the end of `extended.yaml`, with `start` set
+to the next free number:
+
+    - {start: 1548, count: 4, group: xss-00, source: [form, form_getlist], flow: [assign], sink: [xss_fstring, xss_percent_format], page: email_password_form, default: bar}
+
+`source`, `flow` and `sink` are lists, even with one name in them. Numbers are
+given from `start` in list order, the source varying slowest and the sink
+fastest:
+
+| number | source       | flow   | sink               |
+|--------|--------------|--------|--------------------|
+| 1548   | form         | assign | xss_fstring        |
+| 1549   | form         | assign | xss_percent_format |
+| 1550   | form_getlist | assign | xss_fstring        |
+| 1551   | form_getlist | assign | xss_percent_format |
+
+`group`, `page`, `default`, `params` and `header` are shared, so all sinks must
+be of one category and every source must suit the page. No combination is
+skipped: one that cannot run is an error naming the case. So is a number used
+twice, and a `count` that is not the product of the list lengths.
+
+**Existing numbers must not change.** The only safe way to extend a matrix is to
+append to the end of `source` and raise `count`; the new numbers must be free.
+For a new flow or sink, add a new matrix (or single entries). Never insert,
+reorder, replace or remove a name, never append to `flow` or `sink`, and never
+change `start`. `count` catches a list that changed length unnoticed, but not an
+edit made with a new `count`, nor a reorder: check that `git diff` after
+generating changes no existing case.
+
 ## Error branches
 
 A safe case only counts as confirmed if the sink accepts a harmless value. These

@@ -1,4 +1,5 @@
 """Refuse component headers and manifest entries that would be silently misread."""
+import math
 from functools import lru_cache
 from pathlib import Path
 
@@ -146,6 +147,38 @@ CASE = {'number': lambda v, lib: type(v) is int, 'group': TEXT, 'source': TEXT, 
 CASE_REQUIRED = ('number', 'group', 'source', 'flow', 'sink', 'page')
 
 
+def _positive(value, library):
+    return type(value) is int and value > 0
+
+
+def _axis(value, library):
+    """One list of a matrix. A repeated name would make the same case twice."""
+    return (isinstance(value, list) and bool(value) and all(isinstance(v, str) for v in value)
+            and len(value) == len(set(value)))
+
+
+# A matrix entry: every source with every flow and sink, numbered from 'start'.
+AXES = ('source', 'flow', 'sink')                   # slowest first
+MATRIX = {**{key: ok for key, ok in CASE.items() if key != 'number'},
+          'start': _positive, 'count': _positive, **{key: _axis for key in AXES}}
+MATRIX_REQUIRED = ('start', 'count', 'group', *AXES, 'page')
+
+
+def is_matrix(entry):
+    return 'start' in entry or 'count' in entry
+
+
+def _check_matrix(name, position, entry):
+    where = f"{name}: matrix {'at ' + str(entry['start']) if 'start' in entry else f'in entry {position}'}"
+    _check_keys(where, entry, MATRIX, None)
+    _require(where, entry, MATRIX_REQUIRED)
+    made = math.prod(len(entry[key]) for key in AXES)
+    if entry['count'] != made:
+        raise ValueError(f"{where}: count is {entry['count']}, but the lists make {made} cases. "
+                         "To keep the existing numbers, append only to the end of 'source'; "
+                         "for a new flow or sink, add a new matrix")
+
+
 def _require(where, mapping, keys):
     for key in keys:
         if key not in mapping:
@@ -166,6 +199,9 @@ def check_manifest(name, data, case_fields):
     for position, entry in enumerate(data['cases'], 1):
         if not isinstance(entry, dict):
             raise ValueError(f'{name}: entry {position} is not a mapping')
+        if is_matrix(entry):
+            _check_matrix(name, position, entry)
+            continue
         where = f"{name}: case {entry.get('number', f'at entry {position}')}"
         _check_keys(where, entry, CASE, None)
         _require(where, entry, CASE_REQUIRED)

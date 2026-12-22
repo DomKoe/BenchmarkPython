@@ -199,3 +199,85 @@ def test_an_unsound_manifest_is_refused_with_its_path(text, message, tmp_path):
 ])
 def test_a_value_of_the_wrong_shape_is_refused(kind, header, message, tmp_path):
     test_a_bad_header_is_refused(kind, header, message, tmp_path)
+
+
+def one_yaml(tmp_path, *entries, head=RELEASE, name='one.yaml'):
+    path = tmp_path / name
+    path.write_text(head + 'cases:\n' + ''.join(f'- {{{entry}}}\n' for entry in entries))
+    return path
+
+
+def matrix(start=10, count=8, source='[form, cookie]', flow='[assign, list]',
+           sink='[xss_fstring, xss_html_escape]', more=''):
+    return (f'start: {start}, count: {count}, group: xss-00, source: {source}, flow: {flow}, '
+            f'sink: {sink}, page: p{more}')
+
+
+def test_a_matrix_expands_source_first_and_sink_last(tmp_path):
+    _, cases = load_manifest(one_yaml(tmp_path, matrix(more=', params: {sink0: x}')))
+    assert [(c.number, c.source, c.flow, c.sink) for c in cases] == [
+        (10 + i, source, flow, sink) for i, (source, flow, sink) in enumerate(
+            (a, b, c) for a in ('form', 'cookie') for b in ('assign', 'list')
+            for c in ('xss_fstring', 'xss_html_escape'))]
+    assert cases[0].params == cases[1].params == {'sink0': 'x'}
+    assert cases[0].params is not cases[1].params
+
+
+def test_appending_a_source_keeps_the_numbers(tmp_path):
+    short = load_manifest(one_yaml(tmp_path, matrix()))[1]
+    longer = load_manifest(one_yaml(tmp_path, matrix(count=12, source='[form, cookie, header]')))[1]
+    assert longer[:8] == short
+
+
+def test_a_matrix_builds_the_same_files_as_its_cases_written_out(tmp_path):
+    case = real(source='form', flow='assign')
+    shared = f'group: {case.group}, page: {case.page}, default: x'
+    written = one_yaml(tmp_path, *(
+        f'number: {n}, {shared}, source: form, flow: {flow}, sink: {case.sink}'
+        for n, flow in ((10, 'assign'), (11, 'direct'))), name='written.yaml')
+    short = one_yaml(tmp_path, f'start: 10, count: 2, {shared}, source: [form], '
+                               f'flow: [assign, direct], sink: [{case.sink}]')
+    assert build(short, LIBRARY) == build(written, LIBRARY)
+
+
+@pytest.mark.parametrize('entry, message', [
+    (matrix(count=7), 'count is 7, but the lists make 8 cases.*append only'),
+    (matrix().replace('count: 8, ', ''), "missing key 'count'"),
+    (matrix().replace('start: 10, ', ''), "missing key 'start'"),
+    (matrix(more=', number: 3'), "unknown key 'number'"),
+    (matrix(start="'10'"), 'bad value for start'),
+    (matrix(start=0), 'bad value for start'),
+    (matrix(count='true'), 'bad value for count'),
+    (matrix(source='form'), 'bad value for source'),
+    (matrix(source='[]'), 'bad value for source'),
+    (matrix(flow='[assign, assign]'), 'bad value for flow'),
+    (matrix(sink='[1, 2]'), 'bad value for sink'),
+    (matrix(more=', colour: red'), "unknown key 'colour'"),
+])
+def test_a_bad_matrix_is_refused(entry, message, tmp_path):
+    with pytest.raises(ValueError, match=f'one.yaml: matrix.*{message}'):
+        load_manifest(one_yaml(tmp_path, entry))
+
+
+@pytest.mark.parametrize('entries', [
+    (matrix(), ENTRY.replace('1,', '17,')),
+    (matrix(), matrix(start=17)),
+])
+def test_overlapping_numbers_are_refused(entries, tmp_path):
+    with pytest.raises(ValueError, match='duplicate case numbers: 17'):
+        load_manifest(one_yaml(tmp_path, *entries))
+
+
+def test_a_matrix_may_not_overlap_the_extended_manifest(tmp_path):
+    one_yaml(tmp_path, ENTRY.replace('1,', '12,'), name='base.yaml')
+    path = one_yaml(tmp_path, matrix(), head=RELEASE + 'extends: base.yaml\n')
+    with pytest.raises(ValueError, match='duplicate case numbers: 12'):
+        load_manifest(path)
+
+
+def test_an_invalid_combination_in_a_matrix_is_refused_by_case(tmp_path):
+    case = real(source='form', flow='assign')
+    path = one_yaml(tmp_path, f'start: 10, count: 2, group: {case.group}, page: {case.page}, '
+                              f'source: [form, raw_stream], flow: [assign], sink: [{case.sink}]')
+    with pytest.raises(ValueError, match='BenchmarkTest00011: raw_stream, assign'):
+        build(path, LIBRARY)
