@@ -95,17 +95,20 @@ def test_combinations_the_review_corrected(source, flow, sink, category, vulnera
     assert label(case(source, flow, sink, category), LIBRARY, 'exploitability') is vulnerable
 
 
-@pytest.mark.parametrize('source', ['session_param', 'session_discarded_other_key',
-                                    'session_flag_discarded_read', 'session'])
-def test_a_safe_trust_boundary_case_needs_a_handler_that_stores_nothing(source, tmp_path):
-    stores = LIBRARY.get('handlers', LIBRARY.get('sources', source).meta['handler'])
-    flow = 'none' if source in ('session', 'session_discarded_other_key') else 'assign'
+@pytest.mark.parametrize('source, flow, refused', [
+    ('session', 'none', True),
+    ('session_param', 'assign', True),
+    ('session_discarded_other_key', 'none', True),
+    ('session_flag_discarded_read', 'assign', False),
+])
+def test_a_safe_trust_boundary_case_needs_a_handler_that_stores_nothing(source, flow, refused,
+                                                                        tmp_path):
     manifest = tmp_path / 'one.yaml'
     manifest.write_text(
         "release: {version: '9', date: '2026-12-22', labelling: exploitability}\n"
         'cases:\n- {number: 1, group: trustbound-00, source: ' + source + ', flow: ' + flow
         + ', sink: trust_theme_lookup, page: session_header}\n')
-    if stores.meta.get('stores_client_data'):
+    if refused:
         with pytest.raises(ValueError, match='stores client data'):
             build(manifest)
     else:
