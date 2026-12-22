@@ -14,7 +14,7 @@ file, `openapi.yaml` or the expected results by hand: CI rejects the difference.
 |---|---|
 | `sources/` | `controllable`: can the client choose the value? `send`: how the probe delivers it. Optional `handler`, `helper`. |
 | `flows/` | `taint`: `preserves` or `drops`. Optional `transform` (`html-escape`), `probe_padding`. |
-| `sinks/` | `category`, `safety`: `safe` or `unsafe`. Optional `decides`, `neutralised_by`, `probe`. |
+| `sinks/` | `category`, `safety`: `safe` or `unsafe`. Optional `decides`, `neutralised_by`, `probe`, `error_text`, `rejects_all`. |
 
 Each file is a YAML header between `---` lines followed by the code. Placeholders
 are written `{@ test @}` (test name) and `{@ value @}` (the variable that leaves
@@ -24,6 +24,26 @@ the flow). A missing placeholder value stops generation.
 unsafe, the source is controllable, the flow preserves the value and nothing
 neutralises it. A sink with `decides: sink` (hashing, randomness, the fixed
 cookie flags) is vulnerable whenever it is unsafe.
+
+## Error branches
+
+A safe case only counts as confirmed if the sink accepts a harmless value. Two
+sink header fields tell the verifier what a refusal looks like:
+
+- `error_text`: the text, or list of texts, the sink answers when it fails or
+  refuses its input. Required for every sink with an `except`; also list guards
+  that return early. Copy a part of the message that appears literally in the
+  sink's code. A normal negative answer, such as "nothing found", is not an error.
+- `rejects_all: true`: the sink refuses every input, valid ones included.
+  `error_text` is then the refusal the verifier must see for the harmless value.
+
+The harmless value is `benign` in `generator/categories.yaml`. If your sink does
+not accept it, set another one in the sink header:
+
+    {category: deserialization, safety: safe, probe: {benign: 'text: hello'}, error_text: "There was an error"}
+
+A safe case whose flow drops the value can still be `not verifiable`: the sink
+then gets the flow's fixed value, and may always fail on it.
 
 ## Example: add a SQL injection sink
 

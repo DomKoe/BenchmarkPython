@@ -5,9 +5,9 @@ container without network access.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 1,283 |
+| Confirmed | 1,215 |
 | Contradicted | 0 |
-| Not verifiable | 17 |
+| Not verifiable | 85 |
 
 Every unsafe sink, controllable source and value-preserving flow was confirmed
 by at least one vulnerable case, so each probe path is known to work.
@@ -23,20 +23,45 @@ crawler.
 
 ## What "confirmed" means, and what it does not
 
-- A safe case is confirmed when the probe for its category fails and, if so, a
-  harmless request does not return a server error. It shows that this probe does
+- A vulnerable case is confirmed when the probe for its category works.
+- A safe case is confirmed when that probe fails and a harmless request is
+  accepted: the answer has a status below 400 and does not contain any error or
+  rejection text the sink declares (`error_text`). So a probe that fails only
+  because the sink always fails does not count. This shows that this probe does
   not work, not that no attack exists.
+- A sink that declares `rejects_all` must refuse the harmless request too. Its
+  cases are confirmed, and listed in the report under
+  `safe_because_every_input_is_rejected`. If it accepts the harmless value, the
+  case is contradicted.
 - Property categories are checked by observation: the digest length (hashing),
   use of the non-cryptographic `random` functions (randomness), and the `Secure`
   flag (cookies).
 
 ## Not verifiable
 
-All 17 read their value from an HTTP header *name*. The probe payload contains
-characters a name cannot carry, or needs its letter case preserved. Some are
-labelled vulnerable (for example 00654 and 00655, open redirect), and an attack
-through a header name looks impossible there. These labels are unchanged and
-should be reviewed in milestone 2.
+The report gives a reason for each case. There are two groups.
+
+**68 safe cases whose sink always takes its error path.** By the declared source
+and flow, the client value does not reach the sink. The sink gets a fixed value
+such as `bob` instead, which it cannot process or refuses. The probe fails, but
+so does every harmless request, so running the case does not show that the sink
+works. The labels are unchanged; nothing observed speaks against them.
+
+| Sink | Cases |
+|---|---|
+| `codeinj_eval`, `codeinj_eval_literal_only`, `codeinj_exec`, `codeinj_exec_literal_only` | 5 each |
+| `deser_pickle_loads` | 7 |
+| `deser_yaml_load` | 4 |
+| `deser_yaml_safe_load` | 14 |
+| `redirect_allowlist` | 5 |
+| `xxe_default_parser` | 6 |
+| `xxe_external_entities_on` | 12 |
+
+**17 cases that read their value from an HTTP header *name*.** The probe payload
+contains characters a name cannot carry, or needs its letter case preserved. Some
+are labelled vulnerable (for example 00654 and 00655, open redirect), and an
+attack through a header name looks impossible there. These labels are unchanged
+and should be reviewed in milestone 2.
 
 ## Observations for review
 
@@ -44,7 +69,12 @@ should be reviewed in milestone 2.
   request header that an attacker normally cannot set on a victim's request.
 - **`path_pathlib_read_contained` and `path_pathlib_exists_contained`:** they
   compare a resolved absolute path with a relative one, so they reject every
-  input, including valid ones. The "safe" label holds for that reason.
+  input, including valid ones. The "safe" label holds for that reason. The 29
+  cases are listed separately in the report; 00616 and 00617 are among them and
+  are also not verifiable, because their probe cannot be sent in a header name.
+- **`path_file_uri_open`:** one of its error branches answers nothing, so
+  `error_text` cannot detect it. Its 5 safe cases were checked separately: the
+  harmless request opens the file in each.
 - **Added upload cases:** the BenchmarkUtils crawler cannot send their input. A
   crawler-driven tool will not exercise them, which affects its score. Tracked
   in [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28).
