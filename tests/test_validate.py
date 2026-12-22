@@ -150,3 +150,52 @@ def test_check_covers_the_report_only_when_every_suite_is_built(monkeypatch):
     generate.main(['--check', '--manifest', 'fastapi'])
     assert [('docs/coverage.md' in files) for files in seen] == [True, False]
     assert seen[0]['docs/coverage.md'] == (ROOT / 'docs' / 'coverage.md').read_text('utf-8')
+
+
+@pytest.mark.parametrize('header, message', [
+    ('{taint: preserves, taint: drops}', 'repeated key .taint.'),
+    ('{taint: preserves, exploitability: {taint: drops, taint: drops}}', 'repeated key'),
+    ('{taint: preserves', 'expected'),
+])
+def test_a_header_that_is_not_sound_yaml_is_refused_with_its_path(header, message, tmp_path):
+    path = tmp_path / 'thing.j2'
+    path.write_text(f'---\n{header}\n---\n')
+    with pytest.raises(ValueError, match=rf'(?s)thing\.j2.*{message}'):
+        parse_component('flows', path)
+
+
+def test_a_header_that_never_ends_is_refused_with_its_path(tmp_path):
+    path = tmp_path / 'thing.j2'
+    path.write_text('---\n{taint: preserves}\n')
+    with pytest.raises(ValueError, match=r'thing\.j2.*YAML header'):
+        parse_component('flows', path)
+
+
+@pytest.mark.parametrize('text, message', [
+    (RELEASE + 'cases:\n- {' + ENTRY + ', flow: none}\n', 'repeated key .flow.'),
+    (RELEASE + 'cases: []\ncases: []\n', 'repeated key .cases.'),
+    (RELEASE + 'cases: [\n', 'expected'),
+    ("release: {version: '9'}\ncases: []\n", 'missing key .date.'),
+    ('cases: []\n', 'missing key .version.'),
+])
+def test_an_unsound_manifest_is_refused_with_its_path(text, message, tmp_path):
+    path = tmp_path / 'one.yaml'
+    path.write_text(text)
+    with pytest.raises(ValueError, match=rf'(?s)one\.yaml.*{message}'):
+        load_manifest(path)
+
+
+@pytest.mark.parametrize('kind, header, message', [
+    ('sources', '{controllable: true, send: form, probe: {payload: x}}', 'probe'),
+    ('sources', '{controllable: true, send: form, exploitability: {probe: {benign: x}}}',
+     'probe'),
+    ('sinks', '{category: xss, safety: safe, probe: {xss: {benign: x}}}', 'probe'),
+    ('sinks', '{category: xss, safety: safe, undone_probe: {xss: {benign: x}}}',
+     'undone_probe'),
+    ('sinks', '{category: xss, safety: safe, exploitability: {probe: {xss: {}}}}', 'probe'),
+    ('sinks', '{category: [xss], safety: safe}', 'category'),
+    ('flows', '{taint: preserves, transform: 5}', 'transform'),
+    ('flows', '{taint: preserves, transform: {markup: 1}}', 'transform'),
+])
+def test_a_value_of_the_wrong_shape_is_refused(kind, header, message, tmp_path):
+    test_a_bad_header_is_refused(kind, header, message, tmp_path)

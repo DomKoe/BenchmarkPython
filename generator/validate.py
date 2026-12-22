@@ -37,7 +37,7 @@ def _text_or_texts(value, library):
 
 
 def _transform(value, library):
-    return all(v in TRANSFORMS for v in ([value] if isinstance(value, str) else value))
+    return _some_of(*TRANSFORMS)([value] if isinstance(value, str) else value, library)
 
 
 def _component(kind):
@@ -51,17 +51,19 @@ def _categories():
 
 
 def _category(value, library):
-    return value in _categories()
+    return isinstance(value, str) and value in _categories()
 
 
 def _probe(value, library):
-    """A sink's probe, or a source's probes by category. Payloads may be any type."""
-    if not isinstance(value, dict):
-        return False
-    if set(value) <= _categories():
-        return all(_probe(v, library) for v in value.values())
-    return (set(value) <= {'payload', 'benign', 'check', 'expect'}
+    """A sink's probe. Payloads may be any type."""
+    return (isinstance(value, dict) and set(value) <= {'payload', 'benign', 'check', 'expect'}
             and value.get('check', 'body') in CHECKS)
+
+
+def _probes(value, library):
+    """A source's probes, by category."""
+    return (isinstance(value, dict) and set(value) <= _categories()
+            and all(_probe(v, library) for v in value.values()))
 
 
 BOOL, TEXT = _is(bool), _is(str)
@@ -75,7 +77,7 @@ SCHEMA = {
         'helper': _component('helpers'), 'framework': _one_of('fastapi'),
         'signature': _texts, 'index_query': BOOL, 'asynchronous': BOOL,
         'only_categories': lambda v, lib: _texts(v, lib) and set(v) <= _categories(),
-        'probe': _probe, 'route_suffix': TEXT,
+        'probe': _probes, 'route_suffix': TEXT,
         # What the template leaves behind: 'param' unless it says otherwise.
         'gives': _one_of('bar', 'stream'), 'flag': TEXT}),
     'flows': (('taint',), {
@@ -148,6 +150,10 @@ def _require(where, mapping, keys):
     for key in keys:
         if key not in mapping:
             raise ValueError(f'{where}: missing key {key!r}')
+
+
+def check_release(name, release):
+    _require(f'{name} release', release, ('version', 'date'))
 
 
 def check_manifest(name, data, case_fields):
