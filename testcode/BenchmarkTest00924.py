@@ -43,7 +43,6 @@ def init(app):
 
 		bar = param + '_SafeStuff'
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			f'bar is \'{bar}\' and otherarg is \'{otherarg}\''

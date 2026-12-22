@@ -40,7 +40,6 @@ def init(app):
 		else:
 			bar = param
 
-
 		dict = {}
 		dict['bar'] = bar
 		dict['otherarg'] = 'this is it'

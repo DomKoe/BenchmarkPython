@@ -44,7 +44,6 @@ def init(app):
 			lst.pop(0)
 			bar = lst[0]
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'{0}\' and otherarg is \'{1}\''.format(bar, otherarg)

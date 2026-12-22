@@ -33,13 +33,10 @@ def init(app):
 		if not param:
 			param = ""
 
-
-
 		otherarg = "static text"
 		RESPONSE += (
 			f'param is \'{param}\' and otherarg is \'{otherarg}\''
 		)
 
 		return RESPONSE
-
 

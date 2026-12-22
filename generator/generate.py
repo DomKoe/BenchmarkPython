@@ -1,0 +1,67 @@
+"""Write a suite to the repository, or check that the repository matches it.
+
+    python -m generator.generate                  # write the extended suite
+    python -m generator.generate --check          # fail if files differ
+"""
+import argparse
+import re
+import sys
+from pathlib import Path
+
+from generator.build import build, manifest_path, results_name
+from generator.model import load_manifest
+
+REPO = Path(__file__).resolve().parent.parent
+# Files the generator owns completely: any of these it did not produce is stale.
+OWNED = ('testcode/BenchmarkTest*.py', 'templates/web/*/BenchmarkTest*.html')
+
+
+def differences(files, root=REPO):
+    """Return (paths whose content differs, stale files nothing generates)."""
+    def current(path):
+        target = root / path
+        if not target.is_file():
+            return None
+        return target.read_text(encoding='utf-8')     # any line ending
+
+    changed = sorted(p for p, content in files.items() if current(p) != content)
+    stale = sorted(str(p.relative_to(root)) for pattern in OWNED for p in root.glob(pattern)
+                   if str(p.relative_to(root)) not in files)
+    return changed, stale
+
+
+def write(files, root=REPO):
+    changed, stale = differences(files, root)
+    for path in changed:
+        target = root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(files[path], encoding='utf-8', newline='\n')
+    for path in stale:
+        (root / path).unlink()
+    return changed, stale
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--manifest', default='extended', help='manifest name')
+    parser.add_argument('--check', action='store_true', help='report differences, write nothing')
+    args = parser.parse_args(argv)
+    files = build(manifest_path(args.manifest))
+    if args.manifest == 'extended':
+        # The baseline keeps its own expected results, so it can be scored alone.
+        release, _ = load_manifest(manifest_path('baseline'))
+        name = results_name(release)
+        files[name] = build(manifest_path('baseline'))[name]
+    changed, stale = differences(files) if args.check else write(files)
+    verb = 'differ' if args.check else 'written'
+    print(f'{len(files)} files generated, {len(changed)} {verb}, {len(stale)} stale')
+    if args.check:
+        for path in (changed + stale)[:20]:
+            print(' ', path)
+        return 1 if changed or stale else 0
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

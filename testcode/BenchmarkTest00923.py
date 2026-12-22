@@ -45,7 +45,6 @@ def init(app):
 		if param:
 			bar = param.split(' ')[0]
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			f'bar is \'{bar}\' and otherarg is \'{otherarg}\''

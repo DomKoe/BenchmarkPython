@@ -1,0 +1,22 @@
+---
+{category: cmdi, safety: unsafe}
+---
+		import os
+		import subprocess
+		import helpers.utils
+
+		argList = []
+		if "Windows" in os.name:
+			argList.append("cmd.exe")
+			argList.append("-c")
+		else:
+			argList.append("sh")
+			argList.append("-c")
+		argList.append(f"echo {{@ value @}}")
+
+		proc = subprocess.run(argList, capture_output=True, encoding="utf-8")
+		RESPONSE += (
+			helpers.utils.commandOutput(proc)
+		)
+
+		return RESPONSE

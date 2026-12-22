@@ -33,7 +33,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import lxml.etree
 		import helpers.utils
 
@@ -56,5 +55,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

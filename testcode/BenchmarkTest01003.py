@@ -37,7 +37,6 @@ def init(app):
 		if param:
 			bar = param.split(' ')[0]
 
-
 		RESPONSE += (
 			f'Parameter value: {bar}'
 		)

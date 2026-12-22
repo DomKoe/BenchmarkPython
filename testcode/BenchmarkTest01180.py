@@ -32,7 +32,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import helpers.utils
 
 		if '../' in param:
@@ -40,6 +39,9 @@ def init(app):
 				'File name must not contain \'../\''
 			)
 			return RESPONSE
+
+		fileName = None
+		fd = None
 
 		try:
 			fileName = f'{helpers.utils.TESTFILES_DIR}/{param}'
@@ -60,5 +62,4 @@ def init(app):
 				pass # "// we tried..."
 
 		return RESPONSE
-
 

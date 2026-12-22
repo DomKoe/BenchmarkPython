@@ -38,11 +38,9 @@ def init(app):
 		import urllib.parse
 		param = urllib.parse.unquote_plus(request.cookies.get("BenchmarkTest01178", "noCookieValueSupplied"))
 
-
 		import flask
 
 		return flask.redirect(param)
 
 		return RESPONSE
-
 

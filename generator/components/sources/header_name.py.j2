@@ -1,0 +1,15 @@
+---
+{controllable: true, send: header_name}
+---
+		RESPONSE = ""
+
+		import helpers.utils
+		param = ""
+		
+		for name in request.headers.keys():
+			if name.lower() in helpers.utils.commonHeaderNames:
+				continue
+		
+			if request.headers.get_all(name):
+				param = name
+				break

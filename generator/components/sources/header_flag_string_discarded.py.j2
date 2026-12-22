@@ -1,0 +1,8 @@
+---
+{controllable: false, send: header}
+---
+		RESPONSE = ""
+
+		request.headers.get('{@ test @}', '')  # read and discard
+
+		set_cookie = 'SomeCookie=session-token; Path=/; Secure; HttpOnly'

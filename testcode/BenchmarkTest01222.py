@@ -33,8 +33,10 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import helpers.utils
+
+		fileName = None
+		fd = None
 
 		try:
 			fileName = f'{helpers.utils.TESTFILES_DIR}/{param}'
@@ -55,5 +57,4 @@ def init(app):
 				pass # "// we tried..."
 
 		return RESPONSE
-
 

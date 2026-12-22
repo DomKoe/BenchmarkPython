@@ -40,7 +40,6 @@ def init(app):
 		map31207['keyC'] = 'another-Value'
 		bar = map31207['keyB-31207']
 
-
 		RESPONSE += (
 			'The value of the bar parameter is now in a custom header.'
 		)

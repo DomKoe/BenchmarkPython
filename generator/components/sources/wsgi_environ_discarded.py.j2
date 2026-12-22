@@ -1,0 +1,7 @@
+---
+{controllable: false, send: environ_header}
+---
+		RESPONSE = ""
+
+		request.environ.get('HTTP_X_{@ test|upper @}_FLAG', '')  # read and discard
+		bar = '12345'

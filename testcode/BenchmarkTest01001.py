@@ -42,7 +42,6 @@ def init(app):
 			lst.pop(0)
 			bar = lst[0]
 
-
 		RESPONSE += (
 			f'Parameter value: {bar}'
 		)

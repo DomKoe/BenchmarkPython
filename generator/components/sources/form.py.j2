@@ -1,0 +1,8 @@
+---
+{controllable: true, send: form}
+---
+		RESPONSE = ""
+
+		param = request.form.get("{@ test @}")
+		if not param:
+			param = ""

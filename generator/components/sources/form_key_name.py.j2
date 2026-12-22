@@ -1,0 +1,10 @@
+---
+{controllable: true, send: form_key}
+---
+		RESPONSE = ""
+
+		param = ""
+		for name in request.form.keys():
+			if "{@ test @}" in request.form.getlist(name):
+				param = name
+				break

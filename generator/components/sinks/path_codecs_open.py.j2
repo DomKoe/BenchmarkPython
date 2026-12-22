@@ -1,0 +1,23 @@
+---
+{category: pathtraver, safety: unsafe, probe: {expect: [xxe.txt, already exists]}}
+---
+		import codecs
+		import helpers.utils
+
+		try:
+			fileTarget = codecs.open(f'{helpers.utils.TESTFILES_DIR}/{{@ value @}}','r','utf-8')
+
+			RESPONSE += (
+				f"Access to file: \'{escape_for_html(fileTarget.name)}\' created."
+			)
+
+			RESPONSE += (
+				" And file already exists."
+			)
+
+		except FileNotFoundError:
+			RESPONSE += (
+				" But file doesn't exist yet."
+			)
+
+		return RESPONSE

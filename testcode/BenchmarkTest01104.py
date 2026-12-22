@@ -37,7 +37,6 @@ def init(app):
 		thing = helpers.ThingFactory.createThing()
 		bar = thing.doSomething(param)
 
-
 		RESPONSE += (
 			f'Parameter value: {bar}'
 		)

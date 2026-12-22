@@ -1,0 +1,8 @@
+---
+{controllable: true, send: header}
+---
+		RESPONSE = ""
+
+		param = request.headers.get("{@ test @}")
+		if not param:
+		    param = ""

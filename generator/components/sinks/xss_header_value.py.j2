@@ -1,0 +1,13 @@
+---
+category: xss
+safety: safe
+neutralised_by: [html-escape]
+---
+		RESPONSE += (
+			'The value of the {@ value @} parameter is now in a custom header.'
+		)
+
+		RESPONSE = make_response((RESPONSE, {'your{@ test @}': {@ value @}}))
+		
+
+		return RESPONSE

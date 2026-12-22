@@ -37,7 +37,6 @@ def init(app):
 		tmp = base64.b64encode(param.encode('utf-8'))
 		bar = base64.b64decode(tmp).decode('utf-8')
 
-
 		RESPONSE += (
 			f'Parameter value: {bar}'
 		)

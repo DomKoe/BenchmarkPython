@@ -36,7 +36,6 @@ def init(app):
 		
 		bar = markupsafe.escape(param)
 
-
 		RESPONSE += (
 			f'Parameter value: {bar}'
 		)

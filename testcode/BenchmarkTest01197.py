@@ -32,7 +32,6 @@ def init(app):
 		if not param:
 		    param = ""
 
-
 		import hashlib, base64
 		import io, helpers.utils
 
@@ -60,5 +59,4 @@ def init(app):
 		f.close()
 
 		return RESPONSE
-
 

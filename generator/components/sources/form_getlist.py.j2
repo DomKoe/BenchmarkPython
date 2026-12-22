@@ -1,0 +1,9 @@
+---
+{controllable: true, send: form}
+---
+		RESPONSE = ""
+
+		values = request.form.getlist("{@ test @}")
+		param = ""
+		if values:
+			param = values[0]

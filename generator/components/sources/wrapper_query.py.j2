@@ -1,0 +1,11 @@
+---
+{controllable: true, send: query}
+---
+		RESPONSE = ""
+
+		import helpers.separate_request
+		
+		wrapped = helpers.separate_request.request_wrapper(request)
+		param = wrapped.get_query_parameter("{@ test @}")
+		if not param:
+			param = ""

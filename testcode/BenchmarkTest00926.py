@@ -49,7 +49,6 @@ def init(app):
 		copy += 'SomeOKString'
 		bar = copy
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'%s\' and otherarg is \'%s\'' % (bar, otherarg)

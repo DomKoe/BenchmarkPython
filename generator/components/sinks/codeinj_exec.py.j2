@@ -1,0 +1,11 @@
+---
+{category: codeinj, safety: unsafe, probe: {payload: "open('probe-{case}', 'w').close()", check: file_created}}
+---
+		try:
+			exec({@ value @})
+		except:
+			RESPONSE += (
+				f'Error executing statement \'{escape_for_html({@ value @})}\''
+			)
+
+		return RESPONSE

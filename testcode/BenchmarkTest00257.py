@@ -36,7 +36,6 @@ def init(app):
 		superstring = f'92785{param}abcd'
 		bar = superstring[len('92785'):len(superstring)-5]
 
-
 		RESPONSE += (
 			'The value of the bar parameter is now in a custom header.'
 		)

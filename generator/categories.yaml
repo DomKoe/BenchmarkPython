@@ -1,0 +1,56 @@
+cmdi:
+  probe: {payload: "x; echo PROBE$((40+2))", benign: hello, check: body, expect: PROBE42}
+  cwe: 78
+  title: OWASP Benchmark Command Injection Test Case Index
+codeinj:
+  probe: {payload: "str(6*7) and 'PROBE' + str(6*7)", benign: "'hello'", check: body, expect: PROBE42}
+  cwe: 94
+  title: OWASP Benchmark Code Injection Test Case Index
+deserialization:
+  probe: {payload: "@pickle", benign: hello, check: body, expect: PROBE42}
+  cwe: 502
+  title: OWASP Benchmark Insecure Deserialization Test Case Index
+hash:
+  probe: {payload: secretvalue, benign: secretvalue, check: weak_digest}
+  cwe: 328
+  title: OWASP Benchmark Weak Hashing Algorithm Test Case Index
+ldapi:
+  probe: {payload: "*", benign: zzz, check: body, expect: AddressForFoo}
+  cwe: 90
+  title: OWASP Benchmark LDAP Injection Test Case Index
+pathtraver:
+  probe: {payload: '../helpers/resources/xxe.txt', benign: FileName, check: body, expect: XXE Attack SUCCESSFUL}
+  cwe: 22
+  title: OWASP Benchmark Path Traversal Test Case Index
+redirect:
+  probe: {payload: "https://evil.example/", benign: "https://google.com/", check: redirect, expect: "https://evil.example/"}
+  cwe: 601
+  title: OWASP Benchmark Unchecked Redirect Test Case Index
+securecookie:
+  probe: {payload: "1", benign: "0", check: insecure_cookie}
+  cwe: 614
+  title: OWASP Benchmark Insecure Cookie Test Case Index
+sqli:
+  probe: {payload: "' OR '1'='1", benign: hello, check: body, expect: User02}
+  cwe: 89
+  title: OWASP Benchmark SQL Injection Test Case Index
+trustbound:
+  probe: {payload: PROBE42, benign: hello, check: session, expect: PROBE42}
+  cwe: 501
+  title: OWASP Benchmark Trust Boundary Test Case Index
+weakrand:
+  probe: {payload: hello, benign: hello, check: weak_random}
+  cwe: 330
+  title: OWASP Benchmark Weak Randomness Test Case Index
+xpathi:
+  probe: {payload: "' or '1'='1", benign: "2222", check: body, expect: Watson}
+  cwe: 643
+  title: OWASP Benchmark XPath Injection Test Case Index
+xss:
+  probe: {payload: "<script>PROBE</script>", benign: hello, check: body, expect: "<script>PROBE</script>"}
+  cwe: 79
+  title: OWASP Benchmark XSS (Cross-Site Scripting) Test Case Index
+xxe:
+  probe: {payload: '<?xml version="1.0"?><!DOCTYPE t [<!ENTITY x SYSTEM "file://@root/helpers/resources/xxe.txt">]><t>&x;</t>', benign: "<t>hello</t>", check: body, expect: XXE Attack SUCCESSFUL}
+  cwe: 611
+  title: OWASP Benchmark XML eXternal Entity Injection Test Case Index

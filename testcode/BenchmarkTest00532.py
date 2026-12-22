@@ -38,7 +38,6 @@ def init(app):
 		if 'should' in bar:
 			bar = param
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			f'bar is \'{bar}\' and otherarg is \'{otherarg}\''

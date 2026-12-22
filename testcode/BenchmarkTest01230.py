@@ -32,7 +32,6 @@ def init(app):
 		scr = helpers.separate_request.request_wrapper(request)
 		param = scr.get_safe_value("BenchmarkTest01230")
 
-
 		import pickle
 		import base64
 		import helpers.utils
@@ -52,5 +51,4 @@ def init(app):
 		)
 
 		return RESPONSE
-
 

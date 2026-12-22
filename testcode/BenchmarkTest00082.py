@@ -40,7 +40,6 @@ def init(app):
 		bar = map15517['keyB-15517']
 		bar = map15517['keyA-15517']
 
-
 		RESPONSE += (
 			f'Parameter value: {bar}'
 		)

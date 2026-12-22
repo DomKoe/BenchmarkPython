@@ -1,0 +1,13 @@
+---
+{category: codeinj, safety: unsafe}
+---
+		try:
+			RESPONSE += (
+				eval({@ value @})
+			)
+		except:
+			RESPONSE += (
+				f'Error evaluating expression \'{escape_for_html({@ value @})}\''
+			)
+
+		return RESPONSE

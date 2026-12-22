@@ -1,0 +1,60 @@
+"""Turn cases into file contents."""
+import jinja2
+
+from helpers.utils import escape_for_html
+
+# Delimiters that cannot clash with Python f-strings or HTML.
+_ENV = jinja2.Environment(
+    variable_start_string='{@', variable_end_string='@}',
+    block_start_string='{%%', block_end_string='%%}',
+    comment_start_string='{##', comment_end_string='##}',
+    undefined=jinja2.StrictUndefined, keep_trailing_newline=True, autoescape=False)
+_ENV.filters['html'] = escape_for_html
+_ENV.filters['xml'] = lambda s: (s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+                                 .replace('"', '&quot;').replace('\n', '&#10;').replace('\t', '&#9;'))
+
+_CACHE = {}
+
+
+def render_text(template, context):
+    if template not in _CACHE:
+        _CACHE[template] = _ENV.from_string(template)
+    return _CACHE[template].render(context)
+
+
+def _component(library, kind, name, context):
+    return render_text(library.get(kind, name).body, context)
+
+
+def _context(case, library):
+    source = library.get('sources', case.source).meta
+    flow = library.get('flows', case.flow).meta
+    context = {'test': case.name, 'group': case.group, 'number': case.number,
+               'default': case.default, 'cookie': case.default, 'value': 'param' if flow.get('direct') else 'bar'}
+    context.update(case.params)
+    context['handler'] = source.get('handler', 'passthrough')
+    return context
+
+
+def render_case(case, library, module_template, header):
+    """The Python module for one test case."""
+    context = _context(case, library)
+    blocks = [_component(library, kind, name, context).strip('\n')
+              for kind, name in (('sources', case.source), ('flows', case.flow),
+                                 ('sinks', case.sink))]
+    helper = library.get('sources', case.source).meta.get('helper')
+    return render_text(module_template, {
+        **context,
+        'header': header,
+        'helper': _component(library, 'helpers', helper, context) if helper else '',
+        'get_handler': _component(library, 'handlers', context['handler'], context).rstrip(),
+        'post_body': '\n\n'.join(block for block in blocks if block),
+    })
+
+
+def render_page(case, library):
+    """Return (web page, crawler entry, OpenAPI entry) for one case."""
+    body = _component(library, 'pages', case.page, _context(case, library))
+    page, rest = body.split('\n%%crawler%%\n')
+    crawler, openapi = rest.split('\n%%openapi%%\n')
+    return page + '\n', crawler + '\n', openapi + '\n'

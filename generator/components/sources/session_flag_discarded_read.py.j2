@@ -1,0 +1,8 @@
+---
+{controllable: false, handler: session_flag_constant, send: session_header}
+---
+		RESPONSE = ""
+
+		import flask
+		flag = flask.session.get('{@ test @}_flag', '')
+		secure = flag != '1'

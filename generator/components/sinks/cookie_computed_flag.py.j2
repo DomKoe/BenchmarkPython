@@ -1,0 +1,13 @@
+---
+{category: securecookie, safety: unsafe, decides: flow}
+---
+		cookie = 'SomeCookie'
+		value = 'session-token'
+
+		RESPONSE = make_response(RESPONSE)
+		RESPONSE.set_cookie(cookie, value,
+			path=request.path,
+			secure={@ sink0 @},
+			httponly=True)
+
+		return RESPONSE

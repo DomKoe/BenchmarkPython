@@ -1,0 +1,35 @@
+---
+
+---
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <script src="/benchmark/js/jquery.min.js"></script>
+  <script type="text/javascript" src="/benchmark/js/js.cookie.js"></script>
+  <script src="/benchmark/js/testsuiteutils.js"></script>
+  <link rel="icon" type="image/png" href="/benchmark/favicon.ico">
+  <title>BenchmarkTest01237</title>
+</head>
+<body>
+<form id="FormBenchmarkTest01237" autocomplete="off">
+	<div><label>A JSON request will be sent with the property 'BenchmarkTest01237':</label></div>
+	<br>
+	<div><input type="text" id="BenchmarkTest01237" value="bar" ></div>
+	<br>
+	<div><input type="submit" value="Send JSON" ></div>
+</form>
+<pre id="result"></pre>
+<script>
+document.getElementById('FormBenchmarkTest01237').addEventListener('submit', function (event) {
+	event.preventDefault();
+	fetch('/benchmark/sqli-00/BenchmarkTest01237', {
+		method: 'POST',
+		headers: {'Content-Type': 'application/json'},
+		body: JSON.stringify({'BenchmarkTest01237': document.getElementById('BenchmarkTest01237').value})
+	}).then(function (response) { return response.text(); })
+	  .then(function (text) { document.getElementById('result').textContent = text; });
+});
+</script>
+</body>
+</html>

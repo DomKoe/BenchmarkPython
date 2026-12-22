@@ -32,7 +32,6 @@ def init(app):
 		if not param:
 		    param = ""
 
-
 		import helpers.utils
 
 		try:
@@ -48,5 +47,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

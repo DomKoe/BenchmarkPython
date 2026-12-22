@@ -1,0 +1,33 @@
+---
+
+---
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <script src="/benchmark/js/jquery.min.js"></script>
+  <script type="text/javascript" src="/benchmark/js/js.cookie.js"></script>
+  <script src="/benchmark/js/testsuiteutils.js"></script>
+  <link rel="icon" type="image/png" href="/benchmark/favicon.ico">
+  <title>BenchmarkTest01233</title>
+</head>
+<body>
+<form id="FormBenchmarkTest01233" autocomplete="off">
+	<div><label>A GET request will be sent with a header named BenchmarkTest01233 and value:</label></div>
+	<br>
+	<div><input type="text" id="BenchmarkTest01233" value="bar" ></div>
+	<br>
+	<div><input type="submit" value="Send" ></div>
+</form>
+<pre id="result"></pre>
+<script>
+document.getElementById('FormBenchmarkTest01233').addEventListener('submit', function (event) {
+	event.preventDefault();
+	fetch('/benchmark/sqli-00/BenchmarkTest01233', {
+		headers: {'BenchmarkTest01233': document.getElementById('BenchmarkTest01233').value}
+	}).then(function (response) { return response.text(); })
+	  .then(function (text) { document.getElementById('result').textContent = text; });
+});
+</script>
+</body>
+</html>

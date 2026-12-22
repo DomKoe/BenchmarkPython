@@ -1,0 +1,7 @@
+---
+{controllable: true, handler: set_cookie, index_query: false, send: cookie}
+---
+		RESPONSE = ""
+
+		import urllib.parse
+		param = urllib.parse.unquote_plus(request.cookies.get("{@ test @}", "noCookieValueSupplied"))

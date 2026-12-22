@@ -1,0 +1,17 @@
+---
+{category: deserialization, safety: safe, probe: {payload: "text: !!python/object/apply:os.getenv ['PROBE_UNSET', 'PROBE42']"}}
+---
+		import yaml
+
+		try:
+			yobj = yaml.safe_load({@ value @})
+
+			RESPONSE += (
+				escape_for_html(yobj['text'])
+			)
+		except:
+			RESPONSE += (
+				"There was an error loading the configuration"
+			)
+
+		return RESPONSE

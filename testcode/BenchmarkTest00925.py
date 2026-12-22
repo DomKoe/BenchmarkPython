@@ -50,7 +50,6 @@ def init(app):
 		conf82988.set('section82988', 'keyB-82988', param)
 		bar = conf82988.get('section82988', 'keyB-82988')
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'%s\' and otherarg is \'%s\'' % (bar, otherarg)

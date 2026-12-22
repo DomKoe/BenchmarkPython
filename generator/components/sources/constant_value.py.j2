@@ -1,0 +1,8 @@
+---
+{controllable: false, send: form}
+---
+		RESPONSE = ""
+
+		import helpers.separate_request
+		scr = helpers.separate_request.request_wrapper(request)
+		param = scr.get_safe_value("{@ test @}")

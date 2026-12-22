@@ -1,0 +1,8 @@
+---
+{controllable: false, send: json}
+---
+		RESPONSE = ""
+
+		data = request.get_json(silent=True) or {}
+		data.get('{@ test @}', '')  # read and discard
+		bar = '12345'

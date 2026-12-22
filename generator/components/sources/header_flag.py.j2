@@ -1,0 +1,6 @@
+---
+{controllable: true, send: header}
+---
+		RESPONSE = ""
+
+		insecure_requested = request.headers.get('{@ test @}', '') == '1'

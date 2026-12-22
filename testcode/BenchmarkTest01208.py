@@ -32,11 +32,9 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import flask
 
 		return flask.redirect(param)
 
 		return RESPONSE
-
 

@@ -33,14 +33,13 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import yaml
 
 		try:
 			yobj = yaml.safe_load(param)
 
 			RESPONSE += (
-				yobj['text']
+				escape_for_html(yobj['text'])
 			)
 		except:
 			RESPONSE += (
@@ -48,5 +47,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

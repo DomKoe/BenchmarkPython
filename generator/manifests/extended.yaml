@@ -1,0 +1,74 @@
+# The committed suite: the baseline plus 70 added cases.
+extends: baseline.yaml
+release: {version: '0.2', date: '2026-12-22'}
+cases:
+- {number: 1231, group: sqli-00, source: session, flow: none, sink: sqli_string_format, page: session_header, default: bar, params: {}, header: added}
+- {number: 1232, group: sqli-00, source: session_discarded_other_key, flow: none, sink: sqli_string_format, page: session_header, default: bar, params: {}, header: added}
+- {number: 1233, group: sqli-00, source: session_unwrapped, flow: none, sink: sqli_string_format, page: session_header, default: bar, params: {}, header: added}
+- {number: 1234, group: sqli-00, source: session_unwrapped_discarded_stored, flow: none, sink: sqli_string_format, page: session_header, default: bar, params: {}, header: added}
+- {number: 1235, group: sqli-00, source: upload, flow: none, sink: sqli_string_format, page: upload_form, default: bar, params: {}, header: added}
+- {number: 1236, group: sqli-00, source: upload_discarded, flow: none, sink: sqli_string_format, page: upload_form, default: bar, params: {}, header: added}
+- {number: 1237, group: sqli-00, source: json_body, flow: none, sink: sqli_string_format, page: json_post, default: bar, params: {}, header: added}
+- {number: 1238, group: sqli-00, source: json_body_discarded, flow: none, sink: sqli_string_format, page: json_post, default: bar, params: {}, header: added}
+- {number: 1239, group: sqli-00, source: wsgi_environ, flow: none, sink: sqli_string_format, page: ajax_header_environ, default: bar, params: {}, header: added}
+- {number: 1240, group: sqli-00, source: wsgi_environ_discarded, flow: none, sink: sqli_string_format, page: ajax_header_environ, default: bar, params: {}, header: added}
+- {number: 1241, group: cmdi-00, source: session, flow: none, sink: cmdi_arg_list, page: session_header, default: ECHOOO, params: {}, header: added}
+- {number: 1242, group: cmdi-00, source: session_discarded_other_key, flow: none, sink: cmdi_arg_list, page: session_header, default: ECHOOO, params: {}, header: added}
+- {number: 1243, group: cmdi-00, source: session_unwrapped, flow: none, sink: cmdi_arg_list, page: session_header, default: ECHOOO, params: {}, header: added}
+- {number: 1244, group: cmdi-00, source: session_unwrapped_discarded_stored, flow: none, sink: cmdi_arg_list, page: session_header, default: ECHOOO, params: {}, header: added}
+- {number: 1245, group: cmdi-00, source: upload, flow: none, sink: cmdi_arg_list, page: upload_form, default: ECHOOO, params: {}, header: added}
+- {number: 1246, group: cmdi-00, source: upload_discarded, flow: none, sink: cmdi_arg_list, page: upload_form, default: ECHOOO, params: {}, header: added}
+- {number: 1247, group: cmdi-00, source: json_body, flow: none, sink: cmdi_arg_list, page: json_post, default: ECHOOO, params: {}, header: added}
+- {number: 1248, group: cmdi-00, source: json_body_discarded, flow: none, sink: cmdi_arg_list, page: json_post, default: ECHOOO, params: {}, header: added}
+- {number: 1249, group: cmdi-00, source: wsgi_environ, flow: none, sink: cmdi_arg_list, page: ajax_header_environ, default: ECHOOO, params: {}, header: added}
+- {number: 1250, group: cmdi-00, source: wsgi_environ_discarded, flow: none, sink: cmdi_arg_list, page: ajax_header_environ, default: ECHOOO, params: {}, header: added}
+- {number: 1251, group: xxe-00, source: session, flow: none, sink: xxe_external_entities_on, page: session_header, default: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\t<test xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n\txsi:noNamespaceSchemaLocation=\"test.xsd\">Hello from Venus</test>", params: {}, header: added}
+- {number: 1252, group: xxe-00, source: session_discarded_other_key, flow: none, sink: xxe_external_entities_on, page: session_header, default: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\t<test xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n\txsi:noNamespaceSchemaLocation=\"test.xsd\">Hello from Venus</test>", params: {}, header: added}
+- {number: 1253, group: xxe-00, source: session_unwrapped, flow: none, sink: xxe_external_entities_on, page: session_header, default: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\t<test xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n\txsi:noNamespaceSchemaLocation=\"test.xsd\">Hello from Venus</test>", params: {}, header: added}
+- {number: 1254, group: xxe-00, source: session_unwrapped_discarded_stored, flow: none, sink: xxe_external_entities_on, page: session_header, default: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\t<test xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n\txsi:noNamespaceSchemaLocation=\"test.xsd\">Hello from Venus</test>", params: {}, header: added}
+- {number: 1255, group: xxe-00, source: upload, flow: none, sink: xxe_external_entities_on, page: upload_form, default: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\t<test xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n\txsi:noNamespaceSchemaLocation=\"test.xsd\">Hello from Venus</test>", params: {}, header: added}
+- {number: 1256, group: xxe-00, source: upload_discarded, flow: none, sink: xxe_external_entities_on, page: upload_form, default: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\t<test xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n\txsi:noNamespaceSchemaLocation=\"test.xsd\">Hello from Venus</test>", params: {}, header: added}
+- {number: 1257, group: xxe-00, source: json_body, flow: none, sink: xxe_external_entities_on, page: json_post, default: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\t<test xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n\txsi:noNamespaceSchemaLocation=\"test.xsd\">Hello from Venus</test>", params: {}, header: added}
+- {number: 1258, group: xxe-00, source: json_body_discarded, flow: none, sink: xxe_external_entities_on, page: json_post, default: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\t<test xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n\txsi:noNamespaceSchemaLocation=\"test.xsd\">Hello from Venus</test>", params: {}, header: added}
+- {number: 1259, group: xxe-00, source: wsgi_environ, flow: none, sink: xxe_external_entities_on, page: ajax_header_environ, default: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\t<test xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n\txsi:noNamespaceSchemaLocation=\"test.xsd\">Hello from Venus</test>", params: {}, header: added}
+- {number: 1260, group: xxe-00, source: wsgi_environ_discarded, flow: none, sink: xxe_external_entities_on, page: ajax_header_environ, default: "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\t<test xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n\txsi:noNamespaceSchemaLocation=\"test.xsd\">Hello from Venus</test>", params: {}, header: added}
+- {number: 1261, group: ldapi-00, source: session, flow: none, sink: ldapi_compound_filter_alt, page: session_header, default: Ms Bar, params: {}, header: added}
+- {number: 1262, group: ldapi-00, source: session_discarded_other_key, flow: none, sink: ldapi_compound_filter_alt, page: session_header, default: Ms Bar, params: {}, header: added}
+- {number: 1263, group: ldapi-00, source: session_unwrapped, flow: none, sink: ldapi_compound_filter_alt, page: session_header, default: Ms Bar, params: {}, header: added}
+- {number: 1264, group: ldapi-00, source: session_unwrapped_discarded_stored, flow: none, sink: ldapi_compound_filter_alt, page: session_header, default: Ms Bar, params: {}, header: added}
+- {number: 1265, group: ldapi-00, source: upload, flow: none, sink: ldapi_compound_filter_alt, page: upload_form, default: Ms Bar, params: {}, header: added}
+- {number: 1266, group: ldapi-00, source: upload_discarded, flow: none, sink: ldapi_compound_filter_alt, page: upload_form, default: Ms Bar, params: {}, header: added}
+- {number: 1267, group: ldapi-00, source: json_body, flow: none, sink: ldapi_compound_filter_alt, page: json_post, default: Ms Bar, params: {}, header: added}
+- {number: 1268, group: ldapi-00, source: json_body_discarded, flow: none, sink: ldapi_compound_filter_alt, page: json_post, default: Ms Bar, params: {}, header: added}
+- {number: 1269, group: ldapi-00, source: wsgi_environ, flow: none, sink: ldapi_compound_filter_alt, page: ajax_header_environ, default: Ms Bar, params: {}, header: added}
+- {number: 1270, group: ldapi-00, source: wsgi_environ_discarded, flow: none, sink: ldapi_compound_filter_alt, page: ajax_header_environ, default: Ms Bar, params: {}, header: added}
+- {number: 1271, group: redirect-00, source: session, flow: none, sink: redirect_without_trailing_return, page: session_header, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1272, group: redirect-00, source: session_discarded_other_key, flow: none, sink: redirect_without_trailing_return, page: session_header, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1273, group: redirect-00, source: session_unwrapped, flow: none, sink: redirect_without_trailing_return, page: session_header, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1274, group: redirect-00, source: session_unwrapped_discarded_stored, flow: none, sink: redirect_without_trailing_return, page: session_header, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1275, group: redirect-00, source: upload, flow: none, sink: redirect_without_trailing_return, page: upload_form, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1276, group: redirect-00, source: upload_discarded, flow: none, sink: redirect_without_trailing_return, page: upload_form, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1277, group: redirect-00, source: json_body, flow: none, sink: redirect_without_trailing_return, page: json_post, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1278, group: redirect-00, source: json_body_discarded, flow: none, sink: redirect_without_trailing_return, page: json_post, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1279, group: redirect-00, source: wsgi_environ, flow: none, sink: redirect_without_trailing_return, page: ajax_header_environ, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1280, group: redirect-00, source: wsgi_environ_discarded, flow: none, sink: redirect_without_trailing_return, page: ajax_header_environ, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1281, group: trustbound-00, source: upload, flow: none, sink: trust_session_key, page: upload_form, default: my-user-id, params: {sink0: '12345'}, header: added}
+- {number: 1282, group: trustbound-00, source: upload_discarded, flow: none, sink: trust_session_key, page: upload_form, default: my-user-id, params: {sink0: '12345'}, header: added}
+- {number: 1283, group: trustbound-00, source: json_body, flow: none, sink: trust_session_key, page: json_post, default: my-user-id, params: {sink0: '12345'}, header: added}
+- {number: 1284, group: trustbound-00, source: json_body_discarded, flow: none, sink: trust_session_key, page: json_post, default: my-user-id, params: {sink0: '12345'}, header: added}
+- {number: 1285, group: trustbound-00, source: wsgi_environ, flow: none, sink: trust_session_key, page: ajax_header_environ, default: my-user-id, params: {sink0: '12345'}, header: added}
+- {number: 1286, group: trustbound-00, source: wsgi_environ_discarded, flow: none, sink: trust_session_key, page: ajax_header_environ, default: my-user-id, params: {sink0: '12345'}, header: added}
+- {number: 1287, group: trustbound-00, source: session_unwrapped, flow: none, sink: trust_session_key, page: session_header, default: my-user-id, params: {sink0: '12345'}, header: added}
+- {number: 1288, group: trustbound-00, source: session_unwrapped_discarded_stored, flow: none, sink: trust_session_key, page: session_header, default: my-user-id, params: {sink0: '12345'}, header: added}
+- {number: 1289, group: trustbound-00, source: upload, flow: none, sink: trust_session_key, page: upload_form, default: my-user-id, params: {sink0: '12345'}, header: added}
+- {number: 1290, group: trustbound-00, source: upload_discarded, flow: none, sink: trust_session_key, page: upload_form, default: my-user-id, params: {sink0: '12345'}, header: added}
+- {number: 1291, group: securecookie-00, source: header_flag, flow: none, sink: cookie_computed_flag, page: ajax_header, default: '0', params: {sink0: not insecure_requested}, header: added}
+- {number: 1292, group: securecookie-00, source: header_flag_discarded, flow: none, sink: cookie_computed_flag, page: ajax_header, default: '0', params: {sink0: SERVER_ENFORCES_HTTPS}, header: added}
+- {number: 1293, group: securecookie-00, source: header_flag_helper, flow: none, sink: cookie_computed_flag, page: ajax_header, default: '0', params: {sink0: secure}, header: added}
+- {number: 1294, group: securecookie-00, source: header_flag_helper_discarded, flow: none, sink: cookie_computed_flag, page: ajax_header, default: '0', params: {sink0: secure}, header: added}
+- {number: 1295, group: securecookie-00, source: session_flag, flow: none, sink: cookie_computed_flag, page: session_header, default: '0', params: {sink0: secure}, header: added}
+- {number: 1296, group: securecookie-00, source: session_flag_discarded_read, flow: none, sink: cookie_computed_flag, page: session_header, default: '0', params: {sink0: secure}, header: added}
+- {number: 1297, group: securecookie-00, source: upload_flag, flow: none, sink: cookie_computed_flag, page: upload_form, default: '0', params: {sink0: secure}, header: added}
+- {number: 1298, group: securecookie-00, source: upload_flag_discarded, flow: none, sink: cookie_computed_flag, page: upload_form, default: '0', params: {sink0: secure}, header: added}
+- {number: 1299, group: securecookie-00, source: header_flag_string, flow: none, sink: cookie_header_string, page: ajax_header, default: '0', params: {}, header: added}
+- {number: 1300, group: securecookie-00, source: header_flag_string_discarded, flow: none, sink: cookie_header_string, page: ajax_header, default: '0', params: {}, header: added}

@@ -39,7 +39,6 @@ def init(app):
 		else:
 			bar = param
 
-
 		RESPONSE += (
 			f'Parameter value: {bar}'
 		)

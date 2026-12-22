@@ -33,7 +33,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import platform
 		import codecs
 		import helpers.utils
@@ -66,5 +65,4 @@ def init(app):
 			pass
 
 		return RESPONSE
-
 

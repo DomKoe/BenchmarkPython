@@ -33,7 +33,6 @@ def init(app):
 		if values:
 			param = values[0]
 
-
 		import helpers.utils
 
 		fileName = None
@@ -53,5 +52,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

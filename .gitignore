@@ -7,3 +7,5 @@ venv/
 
 # codeql db
 benchmark-py/
+.pytest_cache/
+verify/out/

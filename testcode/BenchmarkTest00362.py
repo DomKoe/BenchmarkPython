@@ -39,7 +39,6 @@ def init(app):
 		thing = helpers.ThingFactory.createThing()
 		bar = thing.doSomething(param)
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			f'bar is \'{bar}\' and otherarg is \'{otherarg}\''

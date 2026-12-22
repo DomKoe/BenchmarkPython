@@ -37,9 +37,12 @@ def init(app):
 		bar = _BenchmarkTest01287_unwrap(flask.session.get('BenchmarkTest01287_value'))
 
 		import flask
+
 		flask.session[bar] = '12345'
+
 		RESPONSE += (
-			f'Item: \'{escape_for_html(bar)}\' with value: 12345 saved in session.'
+			f'Item: \'{escape_for_html(bar)}'
+			'\' with value: 12345 saved in session.'
 		)
 
 		return RESPONSE

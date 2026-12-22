@@ -33,7 +33,6 @@ def init(app):
 		if values:
 			param = values[0]
 
-
 		import random
 		import base64
 		from helpers.utils import mysession
@@ -55,5 +54,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

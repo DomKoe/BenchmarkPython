@@ -38,7 +38,6 @@ def init(app):
 		thing = helpers.ThingFactory.createThing()
 		bar = thing.doSomething(param)
 
-
 		RESPONSE += (
 			'The value of the bar parameter is now in a custom header.'
 		)

@@ -39,7 +39,6 @@ def init(app):
 				param = name
 				break
 
-
 		import hashlib, base64
 		import io, helpers.utils
 
@@ -67,5 +66,4 @@ def init(app):
 		f.close()
 
 		return RESPONSE
-
 

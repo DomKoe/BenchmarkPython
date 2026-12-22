@@ -41,7 +41,6 @@ def init(app):
 		
 		param = urllib.parse.unquote_plus(param)
 
-
 		import lxml.etree
 		import helpers.utils
 		import io
@@ -69,5 +68,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

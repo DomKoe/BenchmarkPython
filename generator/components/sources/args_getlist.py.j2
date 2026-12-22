@@ -1,0 +1,9 @@
+---
+{controllable: true, send: query}
+---
+		RESPONSE = ""
+
+		values = request.args.getlist("{@ test @}")
+		param = ""
+		if values:
+			param = values[0]

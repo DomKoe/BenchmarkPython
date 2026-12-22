@@ -1,0 +1,7 @@
+---
+{controllable: false, send: header}
+---
+		RESPONSE = ""
+
+		request.headers.get('{@ test @}', '')  # read and discard
+		SERVER_ENFORCES_HTTPS = True

@@ -44,7 +44,6 @@ def init(app):
 			lst.pop(0)
 			bar = lst[1]
 
-
 		RESPONSE += (
 			'The value of the bar parameter is now in a custom header.'
 		)

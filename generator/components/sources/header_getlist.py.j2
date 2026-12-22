@@ -1,0 +1,10 @@
+---
+{controllable: true, send: header}
+---
+		RESPONSE = ""
+
+		param = ""
+		headers = request.headers.getlist("{@ test @}")
+		
+		if headers:
+			param = headers[0]

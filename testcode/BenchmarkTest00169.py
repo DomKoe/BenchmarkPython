@@ -37,7 +37,6 @@ def init(app):
 		
 		bar = "This should never happen" if (7*42) - num > 200 else param
 
-
 		RESPONSE += (
 			f'Parameter value: {bar}'
 		)

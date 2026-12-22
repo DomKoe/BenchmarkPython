@@ -1,0 +1,6 @@
+---
+{controllable: true, helper: should_be_secure, send: header}
+---
+		RESPONSE = ""
+
+		secure = _should_be_secure(request.headers.get('{@ test @}', ''))

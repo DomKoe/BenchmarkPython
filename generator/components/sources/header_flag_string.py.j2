@@ -1,0 +1,11 @@
+---
+{controllable: true, send: header}
+---
+		RESPONSE = ""
+
+		insecure_requested = request.headers.get('{@ test @}', '') == '1'
+
+		set_cookie = 'SomeCookie=session-token; Path=/'
+		if not insecure_requested:
+			set_cookie += '; Secure'
+		set_cookie += '; HttpOnly'

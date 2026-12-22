@@ -1,0 +1,42 @@
+---
+
+---
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <script src="/benchmark/js/jquery.min.js"></script>
+  <script type="text/javascript" src="/benchmark/js/js.cookie.js"></script>
+  <script src="/benchmark/js/testsuiteutils.js"></script>
+  <link rel="icon" type="image/png" href="/benchmark/favicon.ico">
+  <title>{@ test @}</title>
+</head>
+<body>
+<form action="/benchmark/{@ group @}/{@ test @}" method="POST" id="Form{@ test @}" autocomplete="off">
+	<div><p>Here is the image you are looking for: &nbsp;</p></div>
+	<div><img src="/benchmark/img/{@ image @}-Banner_stand.png"  class="img-responsive" alt="Responsive image" ></div>
+	<div><p>The server automatically generated the cookie "{@ test @}" for this test case. Press the "Test it!" button to send this cookie back to the server.</p></div>
+	<div><input type="submit" value="Test it!" /></div>
+</form>
+</body>
+</html>
+%%crawler%%
+    <benchmarkTest URL="https://localhost:8443/benchmark/{@ group @}/{@ test @}" tcName="{@ test @}" tcType="SERVLET">
+        <cookie name="{@ test @}" value="{@ default|xml @}"/>
+    </benchmarkTest>
+%%openapi%%
+  /{@ group @}/{@ test @}:
+    post:
+      operationId: docookie_{@ number @}
+      parameters:
+      - in: cookie
+        name: {@ test @}
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getCookies.code

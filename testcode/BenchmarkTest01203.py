@@ -32,7 +32,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import helpers.db_sqlite
 
 		sql = f'SELECT username from USERS where password = ?'
@@ -45,5 +44,4 @@ def init(app):
 		con.close()
 
 		return RESPONSE
-
 

@@ -1,0 +1,7 @@
+---
+{controllable: false, handler: session_tainted_input_safe_constant, send: session_header}
+---
+		RESPONSE = ""
+
+		import flask
+		bar = flask.session.get('{@ test @}_safe', '')

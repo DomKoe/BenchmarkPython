@@ -1,0 +1,11 @@
+---
+
+---
+		response = make_response(render_template('web/{@ group @}/{@ test @}.html'))
+		response.set_cookie('{@ test @}', '{@ cookie @}',
+			max_age=60*3,
+			secure=True,
+			path=request.path,
+			domain='localhost')
+		return response
+		return {@ test @}_post()

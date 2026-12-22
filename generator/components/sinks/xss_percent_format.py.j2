@@ -1,0 +1,11 @@
+---
+category: xss
+safety: unsafe
+neutralised_by: [html-escape]
+---
+		otherarg = "static text"
+		RESPONSE += (
+			'{@ value @} is \'%s\' and otherarg is \'%s\'' % ({@ value @}, otherarg)
+		)
+
+		return RESPONSE

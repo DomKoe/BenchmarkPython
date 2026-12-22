@@ -33,7 +33,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import elementpath
 		import xml.etree.ElementTree as ET
 		import helpers.utils
@@ -48,12 +47,11 @@ def init(app):
 			RESPONSE += (
 				f'Your XPATH query results are: <br>[ {', '.join(node_strings)} ]'
 			)
-		except:
+		except Exception as e:
 			RESPONSE += (
-				f'Error parsing XPath Query: \'{escape_for_html(query)}\''
+				f'Error parsing XPath Query: \'{escape_for_html(str(e))}\''
 			)
 
 
 		return RESPONSE
-
 
