@@ -26,13 +26,17 @@ crawler.
 - A vulnerable case is confirmed when the probe for its category works.
 - A safe case is confirmed when that probe fails and a harmless request is
   accepted: the answer has a status below 400 and does not contain any error or
-  rejection text the sink declares (`error_text`). So a probe that fails only
+  rejection text the sink declares (`error_text`). If the sink declares a
+  `success_text`, the answer must contain it. So a probe that fails only
   because the sink always fails does not count. This shows that this probe does
   not work, not that no attack exists.
 - A sink that declares `rejects_all` must refuse the harmless request too. Its
   cases are confirmed, and listed in the report under
   `safe_because_every_input_is_rejected`. If it accepts the harmless value, the
   case is contradicted.
+- For the safe YAML cases whose value reaches the sink, a test applies the flow to
+  the attack and checks that the unsafe loader would still execute it. Their
+  probe therefore fails because of `safe_load`, not because the flow broke it.
 - Property categories are checked by observation: the digest length (hashing),
   use of the non-cryptographic `random` functions (randomness), and the `Secure`
   flag (cookies).
@@ -73,8 +77,7 @@ and should be reviewed in milestone 2.
   cases are listed separately in the report; 00616 and 00617 are among them and
   are also not verifiable, because their probe cannot be sent in a header name.
 - **`path_file_uri_open`:** one of its error branches answers nothing, so
-  `error_text` cannot detect it. Its 5 safe cases were checked separately: the
-  harmless request opens the file in each.
+  it declares a `success_text`, which the harmless request must produce.
 - **Added upload cases:** the BenchmarkUtils crawler cannot send their input. A
   crawler-driven tool will not exercise them, which affects its score. Tracked
   in [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28).

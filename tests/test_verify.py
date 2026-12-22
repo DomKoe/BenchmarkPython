@@ -1,9 +1,14 @@
 """Outcomes of the verifier, checked against a tiny fake app."""
+import re
+import textwrap
+
 import flask
 import pytest
+import yaml
 
-from generator.build import load_categories
-from generator.model import Case, Component, Library, load_components
+from generator.build import load_categories, manifest_path
+from generator.model import Case, Component, Library, label, load_components, load_manifest
+from generator.render import _context, render_text
 from verify import probe
 
 CASE = Case(number=1, group='xss-00', source='s', flow='f', sink='k', page='p')
@@ -18,7 +23,7 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(probe, 'REPO', tmp_path)
 
 
-def run(answer, safety='safe', source=None, flow=None, **sink):
+def run(answer, safety='safe', source=None, flow=None, function=None, **sink):
     """verify() for one case whose handler returns answer(value)."""
     app = flask.Flask(__name__)
     app.add_url_rule('/benchmark/xss-00/BenchmarkTest00001', methods=['GET', 'POST'],
@@ -28,7 +33,7 @@ def run(answer, safety='safe', source=None, flow=None, **sink):
     library.add(Component('sources', 's', {'controllable': True, 'send': 'form', **(source or {})}, ''))
     library.add(Component('flows', 'f', {'taint': 'preserves', **(flow or {})}, ''))
     library.add(Component('sinks', 'k', {'category': 'xss', 'safety': safety, **sink}, ''))
-    return probe.verify(app, CASE, library, CATEGORIES)
+    return (function or probe.verify)(app, CASE, library, CATEGORIES)
 
 
 def test_vulnerable_case_is_confirmed_when_the_probe_works():
@@ -98,6 +103,94 @@ def test_rejects_all_does_not_hide_a_working_probe():
                error_text='Invalid Path')[0] == 'contradicted'
 
 
+def test_safe_case_needs_the_success_text_its_sink_declares():
+    # A branch that answers nothing has no error text to look for.
+    outcome, detail = run(lambda v: '', success_text='exists')
+    assert (outcome, detail) == (
+        'not verifiable', 'harmless request does not produce the success text "exists"')
+    assert run(lambda v: 'exists', success_text='exists') == ('confirmed', '')
+
+
+COOKIE_CHECK = {'check': 'insecure_cookie'}
+
+
+@pytest.mark.parametrize('safety', ['safe', 'unsafe'])
+def test_cookie_check_needs_a_cookie(safety):
+    assert run(lambda v: 'x', safety=safety, probe=COOKIE_CHECK) == (
+        'not verifiable', 'no cookie was set')
+
+
+@pytest.mark.parametrize('safety, flags', [('safe', '; Secure'), ('unsafe', '')])
+def test_cookie_check_reads_the_secure_flag(safety, flags):
+    def answer(value):
+        return 'x', 200, {'Set-Cookie': f'SomeCookie=1{flags}'}
+    assert run(answer, safety=safety, probe=COOKIE_CHECK) == ('confirmed', '')
+
+
+def test_examine_lists_a_case_that_rejects_everything():
+    assert run(lambda v: 'Invalid Path.', function=probe.examine, rejects_all=True,
+               error_text='Invalid Path') == ('confirmed', '', True)
+    assert run(lambda v: 'ok', function=probe.examine) == ('confirmed', '', False)
+
+
+def test_failing_rejection_check_shows_in_the_outcome(monkeypatch):
+    def broken(*args):
+        raise RuntimeError('boom')
+    monkeypatch.setattr(probe, 'rejects_harmless', broken)
+    outcome, detail, rejects = run(lambda v: 'Invalid Path.', function=probe.examine,
+                                   rejects_all=True, error_text='Invalid Path')
+    assert (outcome, rejects) == ('not verifiable', False)
+    assert 'RuntimeError: boom' in detail
+
+
+def test_failing_rejection_check_does_not_hide_a_contradiction(monkeypatch):
+    def broken(*args):
+        raise RuntimeError('boom')
+    monkeypatch.setattr(probe, 'rejects_harmless', broken)
+    outcome, detail, _ = run(lambda v: v, function=probe.examine,
+                             rejects_all=True, error_text='Invalid Path')
+    assert outcome == 'contradicted'
+    assert 'RuntimeError: boom' in detail
+
+
+def after_flow(case, library, value):
+    """The value the sink receives, computed by running the case's flow."""
+    names = {'param': value}
+    exec(textwrap.dedent(render_text(library.get('flows', case.flow).body,
+                                     _context(case, library))), names)
+    return names.get('bar', value)
+
+
+def safe_yaml_cases():
+    """Safe YAML cases whose client value reaches the sink and can be sent."""
+    library = load_components()
+    _, cases = load_manifest(manifest_path('extended'))
+    for case in cases:
+        source = library.get('sources', case.source).meta
+        if (case.sink.startswith('deser_yaml') and not label(case, library)
+                and source['controllable'] and source['send'] != 'header_name'
+                and library.get('flows', case.flow).meta['taint'] == 'preserves'):
+            yield case
+
+
+@pytest.mark.parametrize('case', safe_yaml_cases(), ids=lambda case: case.name)
+def test_yaml_attack_survives_the_flow_of_a_safe_case(case):
+    """Otherwise the probe fails because of the flow, not because of safe_load.
+
+    The payload only reads an environment variable that is not set.
+    """
+    library = load_components()
+    *_, payload = probe.prepare(case, library, load_categories())
+    value = str(after_flow(case, library, payload))
+    assert yaml.load(value, Loader=yaml.Loader)['text'] == 'PROBE42'
+    with pytest.raises(yaml.YAMLError):
+        yaml.safe_load(value)
+
+
+def test_yaml_attack_is_checked_for_all_eight_cases():
+    assert [case.number for case in safe_yaml_cases()] == [79, 80, 271, 434, 435, 828, 904, 998]
+
+
 def sinks():
     library = load_components()
     return [library.get('sinks', name) for name in library.names('sinks')]
@@ -114,6 +207,12 @@ def test_every_declared_error_text_occurs_in_its_sink():
     wrong = [(s.name, text) for s in sinks() for text in probe.error_texts(s.meta)
              if text not in s.body]
     assert wrong == []
+
+
+def test_a_silent_error_branch_requires_a_success_text():
+    silent = [s for s in sinks() if re.search(r'except \w+:\n\s+pass\n', s.body)]
+    assert [s.name for s in silent] == ['path_file_uri_open']
+    assert all(s.meta.get('success_text', '<missing>') in s.body for s in silent)
 
 
 def test_only_the_contained_path_sinks_claim_to_reject_everything():

@@ -176,6 +176,8 @@ def observe(app, case, source, value, probe, check, request=None):
         hit = bool(called)
     elif check == 'insecure_cookie':
         cookies = [c for c in response.headers.getlist('Set-Cookie') if c.startswith('SomeCookie=')]
+        if not cookies:
+            raise CannotSend('no cookie was set')
         hit = any('; Secure' not in c for c in cookies)
     else:
         raise ValueError(f'unknown check {check}')
@@ -215,16 +217,16 @@ def send_harmless(app, case, source, sink, probe):
     for text in error_texts(sink):
         if text in body:
             return f'harmless request ends on the error path: "{text}"', text
+    success = sink.get('success_text', '')
+    if success not in body:
+        return f'harmless request does not produce the success text "{success}"', None
     return '', None
 
 
 def rejects_harmless(app, case, library, categories):
     """Does the sink refuse even the benign value? Lists rejects_all cases."""
     sink, source, probe, _ = prepare(case, library, categories)
-    try:
-        return send_harmless(app, case, source, sink, probe)[1] is not None
-    except Exception:
-        return False
+    return send_harmless(app, case, source, sink, probe)[1] is not None
 
 
 def verify(app, case, library, categories):
@@ -257,6 +259,20 @@ def verify(app, case, library, categories):
     return 'contradicted', f'labelled {"vulnerable" if vulnerable else "safe"}, status {status}'
 
 
+def examine(app, case, library, categories):
+    """Return (outcome, detail, rejects): verify(), and whether every input is refused."""
+    outcome, detail = verify(app, case, library, categories)
+    if not library.get('sinks', case.sink).meta.get('rejects_all'):
+        return outcome, detail, False
+    try:
+        return outcome, detail, rejects_harmless(app, case, library, categories)
+    except Exception as error:                  # reported, never swallowed
+        problem = f'rejection check failed: {type(error).__name__}: {error}'[:160]
+        if outcome == 'confirmed':
+            outcome = 'not verifiable'
+        return outcome, '; '.join(filter(None, (detail, problem))), False
+
+
 def reachable_by_crawler(app, case, library, categories, entry):
     """Can the probe succeed using only the generated crawler entry?"""
     sink, source, probe, payload = prepare(case, library, categories)
@@ -278,15 +294,14 @@ def main():
     _, cases = load_manifest(manifest_path('extended'))
     entries, results, rejecting = crawler_entries(), [], []
     for case in cases:
-        outcome, detail = verify(app, case, library, categories)
+        outcome, detail, rejects = examine(app, case, library, categories)
         results.append(dict(case=case.name, source=case.source, flow=case.flow, sink=case.sink,
                             vulnerable=label(case, library), outcome=outcome, detail=detail))
         if results[-1]['vulnerable'] and outcome == 'confirmed':
             results[-1]['crawler'] = reachable_by_crawler(
                 app, case, library, categories, entries[case.name])
 
-        if (library.get('sinks', case.sink).meta.get('rejects_all')
-                and rejects_harmless(app, case, library, categories)):
+        if rejects:
             rejecting.append(case.name)
 
     used = {(k, getattr(c, a)) for c in cases for k, a in
