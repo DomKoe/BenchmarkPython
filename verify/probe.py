@@ -347,7 +347,7 @@ def verify(app, case, library, categories, rule='pattern'):
                 except Exception as error:
                     return 'not verifiable', f'{problem} (not observed: {error})'[:240]
                 return 'confirmed', (f'{problem}: the sink receives {repr(value)[:80]} '
-                                     'whatever the client sends')
+                                     'for all three values sent (attack, harmless, random)')
     except CannotSend as reason:
         return 'not verifiable', str(reason)
     except Exception as error:                  # reported, never swallowed

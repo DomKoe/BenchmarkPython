@@ -351,7 +351,7 @@ def test_a_dropped_value_is_confirmed_and_reported(flow):
     outcome, detail = observed(flow)
     assert outcome == 'confirmed'
     assert detail.endswith(f'the sink receives {"bob" if "bob" in flow else "safe!"!r} '
-                           'whatever the client sends')
+                           'for all three values sent (attack, harmless, random)')
 
 
 def test_a_value_dropped_by_the_source_is_confirmed():
