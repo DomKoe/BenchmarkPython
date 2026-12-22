@@ -13,6 +13,7 @@ has not been sent there.
 ```sh
 git clone https://github.com/OWASP-Benchmark/BenchmarkUtils
 cd BenchmarkUtils
+git checkout 347a6689dcdd784397ca862a25b6b10fe1c37947
 git apply --check /path/to/BenchmarkPython/docs/benchmarkutils/categories.patch
 git apply /path/to/BenchmarkPython/docs/benchmarkutils/categories.patch
 ```

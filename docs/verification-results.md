@@ -97,8 +97,8 @@ committed one.
 
 SSRF is probed against two listeners the verifier starts on loopback, one the
 cases may call and one they must not; a connection to the second is the success.
-While that suite runs, the verifier refuses every other connection and looks no
-name up. NoSQL injection is probed against `mongomock`, not a MongoDB server, so
+While that suite runs, the verifier refuses every other connection and resolves
+no host name but `localhost`. NoSQL injection is probed against `mongomock`, not a MongoDB server, so
 what `$eq`, `$regex` and operator objects do is shown for `mongomock` only.
 
 ## The crawler model

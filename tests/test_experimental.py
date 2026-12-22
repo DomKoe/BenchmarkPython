@@ -12,7 +12,7 @@ import pytest
 from conftest import ROOT, expected_results
 from generator.build import build, layout, load_categories, manifest_path, results_name
 from generator.generate import SUITES, differences, main, write
-from generator.model import label, load_components, load_manifest, meta
+from generator.model import Component, label, load_components, load_manifest, meta
 from generator.render import render_text
 from verify import probe
 from verify.listeners import Listeners, loopback_only
@@ -236,3 +236,67 @@ def test_reading_a_local_file_counts_for_an_outbound_probe(loopback):
                               {}, 'listener')
 
     assert hit
+
+
+def test_every_source_that_only_delivers_strings_says_so():
+    library = load_components()
+    for name in library.names('sources'):
+        source = library.get('sources', name).meta
+        assert ('structure' in source.get('cannot_carry', [])) != (source['send'] == 'json'), name
+
+
+@pytest.mark.parametrize('path, hit', [
+    ('/lookup?q=status', False),
+    ('/lookup?q=status%26next%3Dx', False),
+    ('/lookup?q=', False),
+    ('/status', False),
+    ('/lookup?q=status&next=x', True),
+    ('/lookup?q=a&q=b', True),
+    ('/lookup?next=x', True),
+    ('/lookup', True),
+    ('/status?next=x', True),
+])
+def test_the_backend_notices_parameters_the_application_did_not_mean_to_send(loopback, path, hit):
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    loopback.reset()
+    opener.open(f'http://127.0.0.1:{loopback.service_port}{path}', timeout=3).close()
+    assert loopback.hit() is hit
+
+
+def test_an_unencoded_query_value_contradicts_the_safe_label(loopback):
+    release, cases, library = suite()
+    case = next(c for c in cases if c.sink == 'ssrf_query_value' and c.source == 'form')
+    sink = library.get('sinks', case.sink)
+    encode = "urllib.parse.quote({@ value @}, safe='')"
+    assert encode in sink.body
+
+    class Unencoded:
+        def get(self, kind, name):
+            if (kind, name) != ('sinks', case.sink):
+                return library.get(kind, name)
+            return Component(kind, name, sink.meta, sink.body.replace(encode, '{@ value @}'))
+
+    outcome, detail = probe.verify(probe.handler_app(case, Unencoded()), case, Unencoded(),
+                                   load_categories(), release['labelling'])
+
+    assert outcome == 'contradicted' and 'next=' in detail
+
+
+@pytest.mark.parametrize('function', ['gethostbyname', 'gethostbyname_ex'])
+def test_the_guard_looks_no_name_up(monkeypatch, function):
+    import socket
+    asked = []
+    monkeypatch.setattr(socket, function, lambda name: asked.append(name) or 'answer')
+    with loopback_only():
+        with pytest.raises(OSError):
+            getattr(socket, function)('example.invalid')
+        assert asked == []
+        assert getattr(socket, function)('localhost') == 'answer'
+    assert asked == ['localhost']
+
+
+def test_the_guard_covers_connect_ex():
+    import socket
+    with loopback_only(), socket.socket() as client, pytest.raises(OSError):
+        client.settimeout(1)
+        client.connect_ex(('198.51.100.7', 80))

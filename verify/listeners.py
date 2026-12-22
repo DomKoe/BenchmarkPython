@@ -20,6 +20,7 @@ import http.server
 import ipaddress
 import socket
 import threading
+import urllib.parse
 
 # Paths of the allowed backend that a safe sink may ask for. '/redirect' sends the
 # client on to the target, so following it is what counts.
@@ -87,8 +88,14 @@ class Listeners:
 
     def hit(self):
         """Did a request reach somewhere the application must not call?"""
-        return bool(self.target.connections) or any(
-            path.split('?')[0] not in ALLOWED for path in self.service.paths)
+        return bool(self.target.connections) or not all(map(_expected, self.service.paths))
+
+
+def _expected(path):
+    """May the application ask the backend for this? '/lookup' takes one q, the rest nothing."""
+    path, _, query = path.partition('?')
+    names = [name for name, _ in urllib.parse.parse_qsl(query, keep_blank_values=True)]
+    return path in ALLOWED and names == (['q'] if path == '/lookup' else [])
 
 
 def _loopback(address):
@@ -99,8 +106,10 @@ def _loopback(address):
 
 @contextlib.contextmanager
 def loopback_only():
-    """Refuse every connection off this machine, and every DNS lookup."""
-    lookup, connect = socket.getaddrinfo, socket.socket.connect
+    """Refuse every connection off this machine, and resolve no host name but localhost."""
+    lookup, connect, connect_ex = (
+        socket.getaddrinfo, socket.socket.connect, socket.socket.connect_ex)
+    by_name, by_name_ex = socket.gethostbyname, socket.gethostbyname_ex
 
     def guarded_lookup(host, port, family=0, type=0, proto=0, flags=0):
         name = host.decode() if isinstance(host, bytes) else host
@@ -111,13 +120,31 @@ def loopback_only():
             raise OSError(f'refused: {name} is not on loopback')
         return found
 
-    def guarded_connect(self, address):
-        if self.family in (socket.AF_INET, socket.AF_INET6):
+    def check(sock, address):
+        if sock.family in (socket.AF_INET, socket.AF_INET6):
             guarded_lookup(address[0], address[1])
+
+    def guarded_connect(self, address):
+        check(self, address)
         return connect(self, address)
 
+    def guarded_connect_ex(self, address):
+        check(self, address)
+        return connect_ex(self, address)
+
+    def guarded_by_name(function):
+        def guarded(name):
+            guarded_lookup(name, None, socket.AF_INET)  # raises before any lookup
+            return function(name)
+        return guarded
+
     socket.getaddrinfo, socket.socket.connect = guarded_lookup, guarded_connect
+    socket.socket.connect_ex = guarded_connect_ex
+    socket.gethostbyname = guarded_by_name(by_name)
+    socket.gethostbyname_ex = guarded_by_name(by_name_ex)
     try:
         yield
     finally:
         socket.getaddrinfo, socket.socket.connect = lookup, connect
+        socket.socket.connect_ex = connect_ex
+        socket.gethostbyname, socket.gethostbyname_ex = by_name, by_name_ex

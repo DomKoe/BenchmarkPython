@@ -81,7 +81,7 @@ structure; `append_suffix` before `ssrf_http_client` and the JSON sinks.
 - SSRF: an allowed backend and an attack listener, both on loopback. Exploited
   means a connection to the attack listener, or a backend path outside the
   allowed ones. While this suite is probed, sockets refuse anything off
-  loopback and no name is looked up in DNS.
+  loopback and no host name but `localhost` is resolved.
 - SSTI: `PROBE{{6*7}}`, expecting `PROBE42`.
 - NoSQL: `User02` in the answer. An object payload is decoded only for JSON
   sources. The crawler can only send strings, so object cases are listed under
