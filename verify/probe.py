@@ -10,23 +10,30 @@ import json
 import pickle
 import random
 import re
+import secrets
 import sys
 import urllib.parse
 from pathlib import Path
 from xml.dom import minidom
 
+import flask
+
 REPO = Path.cwd()
 sys.path.insert(0, str(REPO))
 
-from generator.build import load_categories, manifest_path        # noqa: E402
+from generator.build import TEMPLATES, load_categories, manifest_path  # noqa: E402
 from generator.model import (label, load_components, load_manifest, meta,  # noqa: E402
                              safe_only_by_cross_site)
+from generator.model import Component                                # noqa: E402
+from generator.render import render_case                              # noqa: E402
 
 TOKEN = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 # What the shipped server accepts as a header name: printable ASCII without ':'
 # (it ends the name) and '_' (dropped). This is wider than TOKEN, the characters
 # RFC 9110 allows. Checked against the server in tests/test_verify.py.
 SERVED_NAME = re.compile(r'^[!-9;-^`-~]+$')
+SINK_VALUE = re.compile(r'\{@\s*value\s*@\}')
+CLIENT_DATA = re.compile(r'\b(param|bar|request|session)\b')
 WEAK_RANDOM = ('random', 'getrandbits', 'normalvariate', 'randbytes', 'randint')
 
 
@@ -138,6 +145,10 @@ def crawler_request(entry, case, value):
     return request
 
 
+class NotObserved(Exception):
+    pass
+
+
 def as_received(source, text):
     """The text as the handler sees it: the server title-cases header names."""
     return text.title() if source['send'] == 'header_name' else text
@@ -170,7 +181,9 @@ def observe(app, case, source, value, probe, check, request=None):
         for f, original in originals.items():
             setattr(random, f, original)
 
-    if check == 'body':
+    if check is None:                           # only the request matters
+        hit = False
+    elif check == 'body':
         expected = probe['expect']
         expected = [expected] if isinstance(expected, str) else expected
         if source['send'] == 'header_name':     # the name's letter case is lost
@@ -243,6 +256,76 @@ def send_harmless(app, case, source, sink, probe):
     return '', None
 
 
+def recording_app(case, library, record):
+    """The case's handler, with a call to record in the place of its sink.
+
+    Built in memory from the components; no generated file is read or written.
+    The value handed over is the variable the real sink would use.
+    """
+    class Recording:
+        def get(self, kind, name):
+            if kind != 'sinks':
+                return library.get(kind, name)
+            return Component(kind, name, {}, '\t\trecord({@ value @}, locals().get("param"))\n'
+                                             '\t\treturn "recorded"\n')
+
+    template = (TEMPLATES / 'module.py.j2').read_text(encoding='utf-8')
+    namespace = {'record': record}
+    exec(compile(render_case(case, Recording(), template, ''), f'<{case.name}>', 'exec'),
+         namespace)
+    app = flask.Flask(__name__)
+    app.secret_key = secrets.token_bytes()              # for the session sources
+    namespace['init'](app)
+    return app
+
+
+def reads_only_its_value(body):
+    """Does the sink's code read client data only where it says {@ value @}?
+
+    Only that variable is observed, so another way in would go unnoticed.
+    """
+    rest, found = SINK_VALUE.subn('', body)
+    return found > 0 and not CLIENT_DATA.search(rest)
+
+
+def sink_input(case, library, source, probe, payload, rule='pattern'):
+    """The value that reaches the sink, if it does not come from the client.
+
+    Sends the attack, the harmless value and an unrelated one. Raises
+    NotObserved unless all three put the same text, free of the attack, in the
+    variable the sink reads, and that variable is the only way the sink can
+    read client data.
+    """
+    if not reads_only_its_value(library.get('sinks', case.sink).body):
+        raise NotObserved('the sink may read client data other than through its value')
+    records = []
+    app = recording_app(case, library, lambda *seen: records.append(seen))
+    entered = []
+    for value in (payload, probe['benign'], secrets.token_hex(8)):
+        records.clear()
+        _, status, _ = observe(app, case, source, value, probe, None)
+        if status >= 400:
+            raise NotObserved(f'request returns {status}')
+        if len(records) != 1:
+            raise NotObserved('the line before the sink was not reached')
+        entering, param = records[0]
+        # A value that never arrived would look like a dropped one.
+        if source['controllable'] and param != as_received(source, value):
+            raise NotObserved('the source did not receive the value sent')
+        if not isinstance(entering, (str, bytes)):
+            raise NotObserved(f'the sink receives a value of type {type(entering).__name__}, not text')
+        entered.append(entering)
+    if len({(type(v), v) for v in entered}) != 1:
+        raise NotObserved('what the sink receives depends on the client value')
+    value = entered[0]
+    text = value.decode('latin-1') if isinstance(value, bytes) else str(value)
+    padding = meta(library, 'flows', case.flow, rule).get('probe_padding', '')
+    # Flows with padding cut it off again, so look for the payload without it.
+    if payload[:len(payload) - len(padding)].lower() in text.lower():
+        raise NotObserved('what the sink receives contains the attack')
+    return value
+
+
 def rejects_harmless(app, case, library, categories, rule='pattern'):
     """Does the sink refuse even the benign value? Lists rejects_all cases."""
     sink, source, probe, _ = prepare(case, library, categories, rule)
@@ -269,9 +352,16 @@ def verify(app, case, library, categories, rule='pattern'):
                 if rejected:
                     problem = ''            # as declared
             if problem:
-                if rejected and not (source['controllable'] and flow['taint'] == 'preserves'):
-                    problem += '; the client value never reaches the sink'
-                return 'not verifiable', problem
+                if not rejected or (source['controllable'] and flow['taint'] == 'preserves'):
+                    return 'not verifiable', problem
+                # The sink fails on what it gets. Is that ever the client value?
+                problem += '; by its source and flow the client value never reaches the sink'
+                try:
+                    value = sink_input(case, library, source, probe, payload, rule)
+                except Exception as error:
+                    return 'not verifiable', f'{problem} (not observed: {error})'[:240]
+                return 'confirmed', (f'{problem}: the sink receives {repr(value)[:80]} '
+                                     'for all three values sent (attack, harmless, random)')
     except CannotSend as reason:
         return 'not verifiable', str(reason)
     except Exception as error:                  # reported, never swallowed
