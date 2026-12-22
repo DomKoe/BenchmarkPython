@@ -168,10 +168,22 @@ def crawl_all(names, run):
     return received, failed
 
 
+class LeftOut(Exception):
+    """A request to the case nothing is sent to."""
+
+
+def left_out(raw):
+    """Is this request for case 657?"""
+    line = raw.partition(b'\r\n')[0].decode('latin-1')
+    return served.LEFT_OUT in urllib.parse.unquote(line)
+
+
 class Replay(served.Client):
     """A client that sends a recorded request to the app, byte for byte."""
 
     def open(self, path, raw):
+        if left_out(raw):
+            raise LeftOut('nothing is sent to this case')
         method = raw.split(b' ', 1)[0].decode()
         return self._exchange(closing(raw), method, {}, None)
 
@@ -217,6 +229,7 @@ class Recorder:
         context.load_cert_chain(certificate, key)
         self._context = context
         self._socket = socket.create_server(('127.0.0.1', PORT))
+        self.left_out = []          # requests for case 657, over the whole run
         self.expect({}, None)
         threading.Thread(target=self._accept, daemon=True).start()
 
@@ -251,6 +264,9 @@ class Recorder:
         return head + reader.read(length) if head else b''
 
     def _answer(self, raw):
+        if left_out(raw):
+            self.left_out.append(raw.partition(b'\r\n')[0].decode('latin-1'))
+            return b'HTTP/1.1 400 -\r\nContent-Length: 0\r\n\r\n'
         path = raw.split(b' ', 2)[1].decode('latin-1').partition('?')[0]
         name = self.paths.get(path)
         # A request for the Location just given follows a redirect.
@@ -336,6 +352,8 @@ def replayed(transport, app, case, source, sink_probe, payload, raw):
     try:
         return probe.observe(app, case, source, payload, sink_probe, sink_probe['check'],
                              request={'raw': raw})[0]
+    except LeftOut:
+        raise
     except Exception:                       # as reachable_by_crawler judges the model
         return False
     finally:
@@ -399,9 +417,12 @@ def crawl_suite(app, name, recorder, transport, directory):
                 outcome_changed_by_kept_cookies=kept_matters)
 
 
-def problems(report, expected):
-    """One line for each way the real crawler differs from what is expected."""
-    found = []
+def problems(report, expected, refused=()):
+    """One line for each way the real crawler differs from what is expected.
+
+    refused are the request lines for case 657, which were not forwarded.
+    """
+    found = [f'a request for the left out case was not forwarded: {line}' for line in refused]
     for name, suite in report.items():
         section = expected if name == 'extended' else expected[name]
         listed = set(section.get('not_reached_by_crawler') or ())
@@ -410,6 +431,14 @@ def problems(report, expected):
                       for case, why in suite[run]['not_arrived'].items()]
             found += [f"{name}, {run} file: differs from the model in {part}: {', '.join(cases)}"
                       for part, cases in suite[run]['differences'].items()]
+        unwritten = set(section.get('not_written_by_crawler') or ())
+        missing = set(suite['attack']['not_written'])
+        found += [f'{name}: {case} got no payload, and is not listed in expected.yaml'
+                  for case in sorted(missing - unwritten)]
+        found += [f'{name}: {case} is listed as not written, and got a payload'
+                  for case in sorted(unwritten - missing)]
+        found += [f'{name}: the outcome of {case} is changed by cookies the crawler kept'
+                  for case in suite['outcome_changed_by_kept_cookies']]
         for what, actual in (('the real crawler', set(suite['real_not_reached'])),
                              ('the model', set(suite['model_not_reached']))):
             found += [f'{name}: {case} is not reached by {what}, and not listed in expected.yaml'
@@ -454,7 +483,7 @@ def main():
               f"{len(suite['real_not_reached'])} by the crawler, "
               f"{len(suite['model_not_reached'])} by the model; outcome changed by kept "
               f"cookies: {len(suite['outcome_changed_by_kept_cookies'])}")
-    found = problems(report, probe.load_expected())
+    found = problems(report, probe.load_expected(), recorder.left_out)
     for line in found:
         print('FAIL:', line)
     return 1 if found else 0

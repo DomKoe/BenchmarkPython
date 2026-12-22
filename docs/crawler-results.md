@@ -25,15 +25,24 @@ shows what becomes of an attack. Every request is recorded as it arrives,
 compared with the model's request for the same entry (method, path, query,
 headers, cookies, body; not `Host`, `User-Agent`, `Accept-Encoding`,
 `Connection` and `Content-Length`), and for the confirmed vulnerable cases
-replayed to see whether it succeeds. Case 657 is left out of both crawls.
+replayed to see whether it succeeds. Case 657 is left out of both crawls, and a
+request for it would be neither forwarded nor replayed.
+
+Success is judged by that replay, not by the answer the crawler got. During the
+crawl itself, the requests of the path traversal cases that read a header name
+probably did not succeed: the file their title-cased names can reach is created
+by the verifier only afterwards (see
+[label-changes.md](label-changes.md#reviewed-and-not-changed)).
 
 `verify/out/crawler.json` records what each case received, per suite and crawl
 under `received`: method, path, query, headers, cookies and body, read byte for
 byte as latin-1.
 
 The run fails if, in either crawl, a case does not arrive or its request says
-something other than the model's, or if the cases the real crawler or the model
-cannot exercise differ from `not_reached_by_crawler` in `verify/expected.yaml`.
+something other than the model's; if the cases the real crawler or the model
+cannot exercise differ from `not_reached_by_crawler` in `verify/expected.yaml`,
+or those given no payload from `not_written_by_crawler`; if a kept cookie
+changes an outcome; or if a request for case 657 turns up.
 
 ## Results
 

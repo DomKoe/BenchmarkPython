@@ -520,9 +520,12 @@ def test_the_expected_outcomes_name_cases_and_give_reasons():
     expected = probe.load_expected()
     others = {name: expected.pop(name) for name in ('experimental', 'fastapi')}
     for name, sections in {'extended': expected, **others}.items():
-        assert set(sections) == {'not_verifiable', 'not_reached_by_crawler', 'http'}
         names = {case.name for case in load_manifest(manifest_path(name))[1]}
         http = sections.pop('http')
+        # For verify/crawl.sh; its reasons are one comment for the whole list.
+        unwritten = sections.pop('not_written_by_crawler')
+        assert set(unwritten) <= names and len(set(unwritten)) == len(unwritten)
+        assert set(sections) == {'not_verifiable', 'not_reached_by_crawler'}
         for section in sections.values():
             assert set(section) <= names
             assert all(reason.strip() for reason in section.values())

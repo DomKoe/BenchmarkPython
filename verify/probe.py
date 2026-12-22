@@ -45,7 +45,8 @@ from verify.served import LEFT_OUT as LEFT_OUT_NAME, NotDelivered, Transport  # 
 
 # What the shipped server accepts as a header name: printable ASCII without ':'
 # (it ends the name) and '_' (dropped). This is wider than the characters RFC 9110
-# allows in a name; the BenchmarkUtils crawler does not check them either. Checked against the server in tests/test_verify.py.
+# allows in a name; the BenchmarkUtils crawler does not check them either.
+# Checked against the server in tests/test_verify.py.
 SERVED_NAME = re.compile(r'^[!-9;-^`-~]+$')
 SINK_VALUE = re.compile(r'\{@\s*value\s*@\}')
 CLIENT_DATA = re.compile(r'\b(param|bar|request|session)\b')

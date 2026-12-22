@@ -1,10 +1,11 @@
 """The parts of verify/crawl.py that need neither Java nor a container."""
 from xml.dom import minidom
 
+import flask
 import pytest
 
 from generator.model import Case
-from verify import crawl, probe
+from verify import crawl, probe, served
 from verify.asgi import CannotSend
 
 CASE = Case(number=1, group='xss-00', source='s', flow='f', sink='k', page='p')
@@ -137,12 +138,18 @@ def clean_report():
     def run():
         return {'not_arrived': {}, 'differences': {}}
 
-    return {'extended': {'shipped': run(), 'attack': run(),
+    attack = dict(run(), not_written={'w': 'no place'})
+    return {'extended': {'shipped': run(), 'attack': attack, 'outcome_changed_by_kept_cookies': [],
                          'real_not_reached': {'a': 'why'}, 'model_not_reached': ['a']}}
 
 
+def expected(not_reached=('a',), not_written=('w',)):
+    return {'not_reached_by_crawler': dict.fromkeys(not_reached, ''),
+            'not_written_by_crawler': list(not_written)}
+
+
 def test_a_crawl_as_expected_has_no_problem():
-    assert crawl.problems(clean_report(), {'not_reached_by_crawler': {'a': ''}}) == []
+    assert crawl.problems(clean_report(), expected()) == []
 
 
 @pytest.mark.parametrize('run', ['shipped', 'attack'])
@@ -151,10 +158,67 @@ def test_a_crawl_as_expected_has_no_problem():
 def test_a_request_that_is_missing_or_differs_fails_the_crawl(run, key, value):
     report = clean_report()
     report['extended'][run][key] = value
-    line, = crawl.problems(report, {'not_reached_by_crawler': {'a': ''}})
+    line, = crawl.problems(report, expected())
     assert 'b' in line and run in line
 
 
 @pytest.mark.parametrize('listed', [{}, {'a': '', 'c': ''}])
 def test_reach_other_than_expected_fails_the_crawl(listed):
-    assert len(crawl.problems(clean_report(), {'not_reached_by_crawler': listed})) == 2
+    assert len(crawl.problems(clean_report(), expected(not_reached=listed))) == 2
+
+
+@pytest.mark.parametrize('listed', [(), ('w', 'x')])
+def test_payloads_written_other_than_expected_fail_the_crawl(listed):
+    line, = crawl.problems(clean_report(), expected(not_written=listed))
+    assert ('w' if not listed else 'x') in line
+
+
+def test_an_outcome_changed_by_kept_cookies_fails_the_crawl():
+    report = clean_report()
+    report['extended']['outcome_changed_by_kept_cookies'] = ['k']
+    line, = crawl.problems(report, expected())
+    assert 'k' in line and 'cookie' in line
+
+
+def test_a_request_to_the_left_out_case_fails_the_crawl():
+    line, = crawl.problems(clean_report(), expected(), ['POST /x HTTP/1.1'])
+    assert 'POST /x' in line
+
+
+# Case 657 is left out: nothing may be sent to it, on any path.
+
+LEFT_OUT_REQUESTS = [
+    f'POST /benchmark/x/{served.LEFT_OUT} HTTP/1.1\r\n\r\n'.encode(),
+    b'GET /benchmark/x/BenchmarkTest0065%37?a=b HTTP/1.1\r\n\r\n']
+
+
+def fake_app(seen):
+    app = flask.Flask(__name__)
+
+    @app.route('/<path:path>', methods=['GET', 'POST'])
+    def answer(path):
+        seen.append(path)
+        return 'ran'
+
+    return app
+
+
+@pytest.mark.parametrize('raw', LEFT_OUT_REQUESTS)
+def test_a_replay_is_not_sent_to_the_left_out_case(raw):
+    seen = []
+    with served.Transport() as transport:
+        with pytest.raises(crawl.LeftOut):
+            crawl.Replaying(transport).client(fake_app(seen)).open('', raw)
+    assert seen == []
+
+
+@pytest.mark.parametrize('raw', LEFT_OUT_REQUESTS)
+def test_the_recorder_does_not_forward_to_the_left_out_case(raw):
+    seen = []
+    recorder = crawl.Recorder.__new__(crawl.Recorder)       # no socket, no certificate
+    recorder.left_out = []
+    with served.Transport() as transport:
+        recorder.expect({}, crawl.forwarder(transport, fake_app(seen)))
+        answer = recorder._answer(raw)
+    assert seen == [] and answer.startswith(b'HTTP/1.1 400 ')
+    assert recorder.left_out == [raw.split(b'\r\n')[0].decode()]
