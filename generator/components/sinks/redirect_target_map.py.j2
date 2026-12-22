@@ -1,0 +1,18 @@
+---
+category: redirect
+safety: safe
+probe: {benign: 'home'}
+needs: [separator]
+attacks:
+  - 'https://evil.example/'
+  - ['https://evil.example/']
+  - {'https://evil.example/': 1}
+  - true
+  - null
+---
+		import flask
+
+		targets = {'home': '/benchmark/', 'search': 'https://google.com/'}
+		return flask.redirect(targets.get(str({@ value @}), '/benchmark/'))
+
+		return RESPONSE

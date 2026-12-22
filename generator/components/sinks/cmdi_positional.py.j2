@@ -1,0 +1,41 @@
+---
+category: cmdi
+safety: safe
+error_text: "Problem running the command."
+attacks:
+  - 'x; echo PROBE$((40+2))'
+  - '$(echo PROBE$((40+2)))'
+  - '`echo PROBE$((40+2))`'
+  - 'PROBE$((40+2))'
+  - "'; echo PROBE$((40+2)); '"
+  - '"; echo PROBE$((40+2)); "'
+  - "\\'; echo PROBE$((40+2)) #"
+  - "x\necho PROBE$((40+2))"
+  - "x\r\necho PROBE$((40+2))"
+  - "x | echo PROBE$((40+2))"
+  - "x && echo PROBE$((40+2))"
+  - "\u02bc; echo PROBE$((40+2)) #"
+  - "\uff07; echo PROBE$((40+2)) #"
+  - "\0; echo PROBE$((40+2))"
+  - ['$(echo PROBE$((40+2)))']
+  - {'$(echo PROBE$((40+2)))': 1}
+  - true
+  - null
+  - 5
+---
+		import subprocess
+		import helpers.utils
+
+		try:
+			words = ['sh', '-c', 'echo "$1"', 'sh', {@ value @}]
+
+			proc = subprocess.run(words, capture_output=True, encoding="utf-8")
+			RESPONSE += (
+				helpers.utils.commandOutput(proc)
+			)
+		except (OSError, TypeError, ValueError):
+			RESPONSE += (
+				'Problem running the command.'
+			)
+
+		return RESPONSE

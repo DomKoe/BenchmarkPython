@@ -1,0 +1,23 @@
+---
+category: cmdi
+safety: unsafe
+error_text: "Problem running the command."
+probe: {payload: 'PROBE$(expr${IFS}40${IFS}+${IFS}2)'}
+---
+		import shlex
+		import subprocess
+		import helpers.utils
+
+		try:
+			word = shlex.quote({@ value @})
+
+			proc = subprocess.run(['sh', '-c', f'echo "{word}"'], capture_output=True, encoding="utf-8")
+			RESPONSE += (
+				helpers.utils.commandOutput(proc)
+			)
+		except (OSError, TypeError, ValueError):
+			RESPONSE += (
+				'Problem running the command.'
+			)
+
+		return RESPONSE

@@ -1,0 +1,14 @@
+---
+category: trustbound
+safety: unsafe
+---
+		import flask
+		import html
+
+		flask.session['nickname'] = html.escape(str({@ value @}))
+
+		RESPONSE += (
+			'Item: \'nickname\' saved in session.'
+		)
+
+		return RESPONSE

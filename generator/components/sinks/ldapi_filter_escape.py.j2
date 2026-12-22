@@ -1,0 +1,50 @@
+---
+category: ldapi
+safety: safe
+error_text: "Error processing LDAP query"
+attacks:
+  - '*'
+  - 'f*'
+  - '*)(uid=*'
+  - 'x)(|(uid=*'
+  - 'foo)(objectclass=*'
+  - '\2a'
+  - '\'
+  - '\\*'
+  - "\u0000*"
+  - "\uff0a"
+  - ['*']
+  - [42]
+  - {'*': 1}
+  - true
+  - null
+  - 42
+---
+		import helpers.ldap
+		import ldap3
+		from ldap3.utils.conv import escape_filter_chars
+
+		base = 'ou=users,ou=system'
+		try:
+			text = escape_filter_chars({@ value @})
+
+			query = f'(&(objectclass=person)(uid={text}))'
+			conn = helpers.ldap.get_connection()
+			conn.search(base, query, attributes=ldap3.ALL_ATTRIBUTES)
+			for e in conn.entries:
+				RESPONSE += (
+					f'LDAP query results:<br>'
+					f'Record found with name {e["uid"]}<br>'
+					f'Address: {e["street"]}<br>'
+				)
+			if not conn.entries:
+				RESPONSE += (
+					f'LDAP query results: nothing found for query: {escape_for_html(query)}'
+				)
+			conn.unbind()
+		except Exception:
+			RESPONSE += (
+				'Error processing LDAP query.'
+			)
+
+		return RESPONSE

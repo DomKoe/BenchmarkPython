@@ -81,6 +81,14 @@ def filled(value):
             .replace('@root', str(REPO)))
 
 
+def substituted(value, case):
+    """filled(), and in a text also {case} and @root, which need no listener."""
+    value = filled(value)
+    if isinstance(value, str):
+        value = value.replace('{case}', str(case.number)).replace('@root', str(REPO))
+    return value
+
+
 def delivered(source, value):
     """An object goes out as it is in JSON, and as its text everywhere else."""
     if isinstance(value, str) or source['send'] == 'json':
@@ -276,10 +284,7 @@ def prepare(case, library, categories, rule='pattern'):
     # A source may need its own payload; a payload the sink sets still wins.
     probe = {**categories[sink['category']]['probe'],
              **source.get('probe', {}).get(sink['category'], {}), **sink.get('probe', {})}
-    payload = filled(probe['payload'])
-    if isinstance(payload, str):
-        payload = payload.replace('{case}', str(case.number)).replace('@root', str(REPO))
-    payload = delivered(source, payload)
+    payload = delivered(source, substituted(probe['payload'], case))
     if payload == '@pickle':
         payload = base64.urlsafe_b64encode(pickle.dumps(_Pickled())).decode()
     # Some flows cut characters off the end; give them something to cut.
@@ -298,7 +303,7 @@ def attack_that_works(app, case, library, categories, source, sink, probe, rule)
     padding = meta(library, 'flows', case.flow, rule).get('probe_padding', '')
     for attack in (categories[sink['category']].get('attacks', [])
                    + sink.get('attacks', [])):
-        value = delivered(source, filled(attack))
+        value = delivered(source, substituted(attack, case))
         if padding and isinstance(value, str):
             value += padding
         try:

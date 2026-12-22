@@ -542,3 +542,10 @@ def test_the_run_fails_if_either_suite_fails_its_gate(monkeypatch, tmp_path, fai
     assert probe.main() == int(failing is not None)
     assert [name for name, _, _ in ran] == ['extended', 'experimental']
     assert [path for _, path, _ in ran] == ['out.json', 'out-experimental.json']
+
+
+def test_attacks_name_the_repository_and_the_case():
+    """A file attack that still says @root would fail for the wrong reason."""
+    wanted = f'{probe.REPO}/1'
+    outcome, detail = run(lambda v: '<b>' if v == wanted else 'ok', attacks=['@root/{case}'])
+    assert outcome == 'contradicted', detail

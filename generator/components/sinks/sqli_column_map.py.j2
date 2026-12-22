@@ -1,0 +1,44 @@
+---
+category: sqli
+safety: safe
+probe: {benign: 'id'}
+error_text: "Error processing the query."
+attacks:
+  - "' OR '1'='1"
+  - "' OR 1=1 --"
+  - "0 OR 1=1"
+  - "0/**/OR/**/1=1"
+  - "x' UNION SELECT username FROM USERS --"
+  - "\\' OR 1=1 --"
+  - "username OR 1=1"
+  - "1=1 --"
+  - "\u02bc OR 1=1 --"
+  - "\uff07 OR 1=1 --"
+  - "\0' OR 1=1 --"
+  - ["' OR 1=1 --"]
+  - {"' OR 1=1 --": 1}
+  - true
+  - null
+  - 1.5
+---
+		import sqlite3
+		import helpers.db_sqlite
+
+		columns = {'name': 'username', 'id': 'userid'}
+		column = columns.get(str({@ value @}), 'username')
+
+		try:
+			sql = f'SELECT username from USERS where {column} = \'User01\''
+			con = helpers.db_sqlite.get_connection()
+			cur = con.cursor()
+			cur.execute(sql)
+			RESPONSE += (
+				helpers.db_sqlite.results(cur, sql)
+			)
+			con.close()
+		except (sqlite3.Error, ValueError):
+			RESPONSE += (
+				'Error processing the query.'
+			)
+
+		return RESPONSE

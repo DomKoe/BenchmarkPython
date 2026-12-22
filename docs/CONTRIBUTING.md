@@ -16,7 +16,7 @@ expected results by hand: CI rejects the difference.
 | `sources/` | `controllable`: can the client choose the value? `send`: how the probe delivers it. Optional `handler`, `helper`, `cannot_carry`, `cross_site`, `probe`. |
 | `flows/` | `taint`: `preserves` or `drops`. Optional `transform` (`html-escape`), `probe_padding`, `helper`. |
 | `helpers/` | Code a source or flow names in `helper`. It is written into the case's module; with `module: <name>` it is generated once as `helpers/generated/<name>.py`, which the component imports. Names and literals that reach generated code must not hint at the label. |
-| `sinks/` | `category`, `safety`: `safe` or `unsafe`. Optional `decides`, `neutralised_by`, `probe`, `error_text`, `success_text`, `rejects_all`, `needs`, `needs_cross_site`. |
+| `sinks/` | `category`, `safety`: `safe` or `unsafe`. Optional `decides`, `neutralised_by`, `probe`, `error_text`, `success_text`, `rejects_all`, `needs`, `needs_cross_site`, `attacks` (further values a safe sink's cases are sent; any that works contradicts the label; `@root` and `{case}` are filled in). |
 
 Each file is a YAML header between `---` lines followed by the code. Placeholders
 are written `{@ test @}` (test name) and `{@ value @}` (the variable that leaves
