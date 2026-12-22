@@ -24,7 +24,7 @@ def init(app):
 
 	@app.api_route('/benchmark/redirect-00/BenchmarkTest10253', methods=['GET', 'POST'],
 		response_class=HTMLResponse)
-	def BenchmarkTest10253_post(request: Request, param: str = Header('', alias='BenchmarkTest10253')):
+	def BenchmarkTest10253_post(request: Request, param: str = Query('', alias='BenchmarkTest10253')):
 		RESPONSE = ""
 
 		if not param:

@@ -19,7 +19,7 @@ The SSRF cases' permitted destination is a backend on loopback that is not part 
 
 ### FastAPI suite
 
-The same kinds of flaw in a second framework: 297 cases from 10001 in `testcode_fastapi/`, in twelve categories the BenchmarkUtils scorer already knows, with `expectedresults-fastapi-0.1.csv`, `data/benchmark-crawler-fastapi.xml` and `data/openapi-fastapi.yaml`. Score it on its own; the main results do not list these cases. It has its own application, `app_fastapi.py`; the Flask application does not serve it. No ASGI server is among the requirements, so install one, then run from the repository root, on loopback only:
+The same kinds of flaw in a second framework: 297 cases from 10001 in `testcode_fastapi/`, in thirteen categories the BenchmarkUtils scorer already knows, with `expectedresults-fastapi-0.1.csv`, `data/benchmark-crawler-fastapi.xml` and `data/openapi-fastapi.yaml`. Score it on its own; the main results do not list these cases. It has its own application, `app_fastapi.py`; the Flask application does not serve it. No ASGI server is among the requirements, so install one, then run from the repository root, on loopback only:
 
 ```shell
 pip install uvicorn

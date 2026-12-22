@@ -1,6 +1,3 @@
----
-
----
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -12,24 +9,15 @@
   <title>BenchmarkTest10256</title>
 </head>
 <body>
-<form id="FormBenchmarkTest10256" autocomplete="off">
-	<div><label>A JSON request will be sent with the property 'BenchmarkTest10256':</label></div>
-	<br>
-	<div><input type="text" id="BenchmarkTest10256" value="&#x2f;benchmark&#x2f;" ></div>
-	<br>
-	<div><input type="submit" value="Send JSON" ></div>
-</form>
-<pre id="result"></pre>
-<script>
-document.getElementById('FormBenchmarkTest10256').addEventListener('submit', function (event) {
-	event.preventDefault();
-	fetch('/benchmark/redirect-00/BenchmarkTest10256', {
-		method: 'POST',
-		headers: {'Content-Type': 'application/json'},
-		body: JSON.stringify({'BenchmarkTest10256': document.getElementById('BenchmarkTest10256').value})
-	}).then(function (response) { return response.text(); })
-	  .then(function (text) { document.getElementById('result').textContent = text; });
-});
-</script>
+<form action="/benchmark/redirect-00/BenchmarkTest10256" method="POST" id="FormBenchmarkTest10256" autocomplete="off">
+ <div><label>Select your habits and edit the parameter [name,value]:</label></div><br>
+	<div><input type="checkbox" name="BenchmarkTest10256" value="&#x2f;benchmark&#x2f;" checked >Reading. [BenchmarkTest10256, &#x2f;benchmark&#x2f;]</div>
+	<div><input type="checkbox" name="BenchmarkTest10256" value="Movies" >Movies. [BenchmarkTest10256, Movies]</div>
+	<div><input type="checkbox" name="BenchmarkTest10256" value="Writing" >Writing. [BenchmarkTest10256, Writing]</div>
+	<div><input type="checkbox" name="BenchmarkTest10256" value="Singing" >Singing. [BenchmarkTest10256, Singing]</div>
+	<div><label>Parameter foo, value:</label><input type="text" id="foo" name="foo" value="bar" ></div><br>
+	<div><input type="submit" value="Submit" ></div>
+ </form>
+ 
 </body>
 </html>

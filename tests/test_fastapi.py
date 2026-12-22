@@ -1,8 +1,8 @@
 """The FastAPI suite: its own cases, results and application."""
 import collections
 import functools
-import io
 import json
+import shutil
 import subprocess
 import sys
 from xml.dom import minidom
@@ -110,6 +110,24 @@ def test_components_are_only_paired_where_they_work():
         assert source['framework'] == 'fastapi'
 
 
+def test_every_controllable_source_has_both_labels():
+    _, cases, library = suite()
+    for name in SOURCES:
+        labels = {labelled(c) for c in cases if c.source == name}
+        controllable = library.get('sources', name).meta['controllable']
+        assert labels == ({True, False} if controllable else {False}), name
+
+
+def test_redirects_are_fed_only_as_the_main_suite_feeds_them():
+    """Whether another site can make a victim send these is an open question."""
+    for case in suite()[1]:
+        if sink_of(case)['category'] != 'redirect':
+            continue
+        assert case.source not in ('fastapi_header', 'fastapi_cookie'), case.name
+        if case.source in ('fastapi_body_field', 'fastapi_body_any'):
+            assert not labelled(case), case.name
+
+
 def test_sources_say_what_another_site_cannot_send():
     library = load_components()
     for name in SOURCES:
@@ -117,13 +135,6 @@ def test_sources_say_what_another_site_cannot_send():
         cross = name not in ('fastapi_header', 'fastapi_cookie', 'fastapi_body_field',
                              'fastapi_body_any')
         assert meta.get('cross_site', True) is cross, name
-
-
-def test_every_safe_sink_is_sent_values_that_are_not_strings():
-    _, cases, library = suite()
-    safe = {c.sink for c in cases if library.get('sinks', c.sink).meta['safety'] == 'safe'}
-    assert safe == {c.sink for c in cases
-                    if c.source == 'fastapi_body_any' and c.flow == 'assign'} & safe
 
 
 def test_generated_code_uses_no_flask():
@@ -179,7 +190,10 @@ def test_handlers_use_no_undefined_names():
 @pytest.fixture
 def isolated(monkeypatch, tmp_path):
     """A workspace apart from the repository's testfiles/, and no way off loopback."""
-    (tmp_path / 'testfiles').mkdir()
+    # The sinks and helpers use relative paths, and one helper rebuilds its database.
+    for name in ('testfiles', 'helpers/resources'):
+        shutil.copytree(ROOT / name, tmp_path / name)
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(probe, 'REPO', tmp_path)
     with loopback_only():
         yield
@@ -257,6 +271,71 @@ def test_each_source_is_confirmed_with_both_labels(isolated, source):
 def test_new_safe_sinks_withstand_their_attacks(isolated, sink):
     for case in [c for c in suite()[1] if c.sink == sink]:
         assert outcome(case)[0] == 'confirmed', (case.name, case.source, case.flow)
+
+
+def hits(case, values):
+    """The values among these that succeed against the case."""
+    library = suite()[2]
+    sink, source, attack, _ = probe.prepare(case, library, load_categories(), 'exploitability')
+    app = probe.handler_app(case, library)
+    found = []
+    for value in values:
+        try:
+            if probe.observe(app, case, source, value, attack, attack['check'])[0]:
+                found.append(value)
+        except probe.CannotSend:
+            continue                        # the value cannot arrive, or nothing to judge
+    return found
+
+
+# What a validating parameter might let through: line ends, signs, spaces,
+# other digits, other number spellings.
+ODD = ['', 'Hello\n', '\nHello', 'Hel\nlo', 'Hello\r', 'a b', ' 7', '7 ', '7\n', '+7',
+       '-7', '\u0661\u0662', '\uff17', '1_000', '7.0', '1e3', '0x10', 'Hello\u02bc']
+
+
+def attacks_of(category):
+    """Every attack listed for the category or for a sink in it."""
+    library = suite()[2]
+    listed = load_categories()[category]
+    values = [listed['probe']['payload'], *listed.get('attacks', [])]
+    for name in library.names('sinks'):
+        sink = library.get('sinks', name).meta
+        if sink['category'] == category:
+            values += [*sink.get('attacks', []), *filter(None, [sink.get('probe', {}).get('payload')])]
+    return values
+
+
+def test_validating_sources_withstand_every_listed_attack(isolated):
+    cases = [c for c in suite()[1] if 'only_categories' in source_of(c)]
+    assert cases
+    for case in cases:
+        values = [probe.delivered(source_of(case), probe.substituted(v, case))
+                  for v in attacks_of(sink_of(case)['category'])]
+        assert hits(case, values + ODD) == [], (case.name, case.source, case.sink)
+
+
+# Safe for text only: a boolean bound to an XPath variable matches every node.
+STRINGS_ONLY = {'xpath_lxml_variables'}
+
+
+def test_sinks_safe_only_for_text_are_not_given_anything_else():
+    for case in suite()[1]:
+        if case.sink in STRINGS_ONLY and suite()[2].get('flows', case.flow).meta['taint'] == 'preserves':
+            assert 'structure' in source_of(case).get('cannot_carry', []), case.name
+
+
+def test_every_safe_sink_withstands_values_that_are_not_strings(isolated):
+    _, cases, _ = suite()
+    chosen = {c.sink: c for c in cases if c.source == 'fastapi_body_any' and c.flow == 'assign'
+              and sink_of(c)['safety'] == 'safe'}
+    assert set(chosen) == ({c.sink for c in cases if sink_of(c)['safety'] == 'safe'}
+                           - STRINGS_ONLY)
+    for case in chosen.values():
+        payload = probe.prepare(case, suite()[2], load_categories(), 'exploitability')[3]
+        values = [[payload], {payload: 1}, {'a': payload}, [payload, 1], ['a', payload],
+                  None, True, False, 0, 5, 1.5, [], {}]
+        assert hits(case, values) == [], (case.name, case.sink)
 
 
 def test_a_wrong_label_is_contradicted(isolated):

@@ -37,8 +37,12 @@ def init(app):
 
 	@app.api_route('/benchmark/redirect-00/BenchmarkTest10256', methods=['GET', 'POST'],
 		response_class=HTMLResponse)
-	def BenchmarkTest10256_post(request: Request, param: Any = Body('', embed=True, alias='BenchmarkTest10256')):
+	def BenchmarkTest10256_post(request: Request, values: list[str] = Form([], alias='BenchmarkTest10256')):
 		RESPONSE = ""
+
+		param = ""
+		if values:
+			param = values[0]
 
 		bar = asyncio.run(_BenchmarkTest10256_collect(param))
 

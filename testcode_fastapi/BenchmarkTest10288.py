@@ -24,8 +24,11 @@ def init(app):
 
 	@app.api_route('/benchmark/xpathi-00/BenchmarkTest10288', methods=['GET', 'POST'],
 		response_class=HTMLResponse)
-	def BenchmarkTest10288_post(request: Request, param: Any = Body('', embed=True, alias='BenchmarkTest10288')):
+	def BenchmarkTest10288_post(request: Request, param: str = Body('', embed=True, alias='BenchmarkTest10288')):
 		RESPONSE = ""
+
+		if not param:
+			param = ""
 
 		bar = param
 

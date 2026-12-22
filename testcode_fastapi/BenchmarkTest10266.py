@@ -22,22 +22,13 @@ from helpers.utils import escape_for_html
 
 def init(app):
 
-	@app.get('/benchmark/redirect-00/BenchmarkTest10266', response_class=HTMLResponse)
-	def BenchmarkTest10266_get(request: Request):
-		response = FileResponse('templates/web/redirect-00/BenchmarkTest10266.html')
-		response.set_cookie('BenchmarkTest10266', 'home',
-			max_age=60*3,
-			secure=True,
-			path=request.url.path,
-			domain='localhost')
-		return response
-
-	@app.post('/benchmark/redirect-00/BenchmarkTest10266', response_class=HTMLResponse)
-	def BenchmarkTest10266_post(request: Request, cookie: str = Cookie('noCookieValueSupplied', alias='BenchmarkTest10266')):
+	@app.api_route('/benchmark/redirect-00/BenchmarkTest10266', methods=['GET', 'POST'],
+		response_class=HTMLResponse)
+	def BenchmarkTest10266_post(request: Request, param: str = Form('', alias='BenchmarkTest10266')):
 		RESPONSE = ""
 
-		import urllib.parse
-		param = urllib.parse.unquote_plus(cookie)
+		if not param:
+			param = ""
 
 		import base64
 		tmp = base64.b64encode(param.encode('utf-8'))

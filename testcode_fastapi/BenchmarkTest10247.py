@@ -24,11 +24,10 @@ def init(app):
 
 	@app.api_route('/benchmark/redirect-00/BenchmarkTest10247', methods=['GET', 'POST'],
 		response_class=HTMLResponse)
-	def BenchmarkTest10247_post(request: Request, param: str = Body('', embed=True, alias='BenchmarkTest10247')):
+	def BenchmarkTest10247_post(request: Request):
 		RESPONSE = ""
 
-		if not param:
-			param = ""
+		param = request.query_params.get("BenchmarkTest10247", "")
 
 		return RedirectResponse(param, status_code=302)
 

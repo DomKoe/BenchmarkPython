@@ -5103,24 +5103,30 @@ paths:
     x-uiTemplate: UI_HTML_post_upload.code
 
   /redirect-00/BenchmarkTest10247:
-    post:
-      operationId: dojson_10247
-      requestBody:
-        description: JSON request body
+    get:
+      operationId: doget_10247
+      parameters:
+      - in: query
+        name: password
         required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                BenchmarkTest10247:
-                  type: string
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: BenchmarkTest10247
+        required: true
+        schema:
+          type: string
       responses:
         default:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_json.code
+    x-uiTemplate: UI_HTML_get_01.code
 
   /redirect-00/BenchmarkTest10248:
     get:
@@ -5241,10 +5247,20 @@ paths:
     x-uiTemplate: UI_HTML_post_getParameterMap.code
 
   /redirect-00/BenchmarkTest10253:
-    post:
-      operationId: doheader_10253
+    get:
+      operationId: doget_10253
       parameters:
-      - in: header
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
         name: BenchmarkTest10253
         required: true
         schema:
@@ -5254,23 +5270,27 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_01.code
 
   /redirect-00/BenchmarkTest10254:
     post:
-      operationId: docookie_10254
-      parameters:
-      - in: cookie
-        name: BenchmarkTest10254
+      operationId: dopost_10254
+      requestBody:
+        description: Form POST parameters in request body
         required: true
-        schema:
-          type: string
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest10254:
+                  type: string
       responses:
         default:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getCookies.code
+    x-uiTemplate: UI_HTML_post_getParameterMap.code
 
   /redirect-00/BenchmarkTest10255/{item}:
     get:
@@ -5290,12 +5310,12 @@ paths:
 
   /redirect-00/BenchmarkTest10256:
     post:
-      operationId: dojson_10256
+      operationId: dopost_10256
       requestBody:
-        description: JSON request body
+        description: Form POST parameters in request body
         required: true
         content:
-          application/json:
+          application/x-www-form-urlencoded:
             schema:
               type: object
               properties:
@@ -5306,7 +5326,7 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_json.code
+    x-uiTemplate: UI_HTML_post_getParameterMap.code
 
   /redirect-00/BenchmarkTest10257:
     get:
@@ -5488,10 +5508,20 @@ paths:
     x-uiTemplate: UI_HTML_post_getParameterMap.code
 
   /redirect-00/BenchmarkTest10265:
-    post:
-      operationId: doheader_10265
+    get:
+      operationId: doget_10265
       parameters:
-      - in: header
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
         name: BenchmarkTest10265
         required: true
         schema:
@@ -5501,23 +5531,27 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_01.code
 
   /redirect-00/BenchmarkTest10266:
     post:
-      operationId: docookie_10266
-      parameters:
-      - in: cookie
-        name: BenchmarkTest10266
+      operationId: dopost_10266
+      requestBody:
+        description: Form POST parameters in request body
         required: true
-        schema:
-          type: string
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest10266:
+                  type: string
       responses:
         default:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getCookies.code
+    x-uiTemplate: UI_HTML_post_getParameterMap.code
 
   /redirect-00/BenchmarkTest10267/{item}:
     get:
