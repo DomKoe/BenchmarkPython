@@ -74,7 +74,7 @@ same handler (unescaped output, for example) is not scored.
 | `json_body_param` | controllable: true, cross_site: false | holds, with limits | Carries lists and objects. `get_json` returns nothing unless the content type is JSON (checked), so `cross_site: false`; `json_body` lacked it and has it now. XSS and redirects fed by it are part of the open question. |
 | `path_segment` | controllable: false, cannot_carry: [structure] | holds | The route is fixed, so the segment is always `benchmark`. |
 | `query_string` | controllable: true, cannot_carry: [structure] | holds | Delivers its text unchanged to every unsafe sink tried (pairs). Text only: the frameworks give strings here. |
-| `raw_stream` | controllable: true, cannot_carry: [structure] | holds, with limits | Hands on a stream object, not text. It works only with the `direct` flow and sinks that read a stream (hash, cookie), which is how cases 01194 and 01195 use it. The header cannot say this (see B6 below). |
+| `raw_stream` | controllable: true, cannot_carry: [structure] | holds, with limits | Hands on a stream object, not text. It works only with the `direct` flow and sinks that read a stream (hash, cookie), which is how cases 01194 and 01195 use it. The build refuses other pairings (see B6 below). |
 | `referer` | controllable: true, cannot_carry: [structure] | holds, with limits | Delivers its text unchanged to every unsafe sink tried (pairs). `cross_site` stays true: another site chooses its referrer policy and part of the URL, not the whole value (open question). |
 | `referer_getlist` | controllable: true, cannot_carry: [structure] | holds, with limits | Delivers its text unchanged to every unsafe sink tried (pairs). `cross_site` stays true: another site chooses its referrer policy and part of the URL, not the whole value (open question). |
 | `session` | controllable: true, handler: session_value_input, cannot_carry: [structure], cross_site: false | corrected | The GET handler copies a header into the session. Added `cross_site: false`. Text only while the secret key is secret (see below). The handler writes the header into the session, so a safe trust boundary case cannot use it; the generator refuses that. |
@@ -354,17 +354,20 @@ shape: `append_suffix` into `codeinj_eval` (end with `#`) and `nosqli_regex`;
 (`"echo` runs after the entity) and numeric SQL (`0 OR 1`); `header_name` into
 XPath (no lower-case operator needed).
 
-## Pairings the headers cannot refuse yet (for B6)
+## Pairings the build refuses (B6)
 
-The generator builds these without complaint, and the label would be wrong or
-the case would fail. No case has one.
-
-- `direct` needs a source that assigns `param`; `none` one that assigns `bar`.
-- `raw_stream` needs `direct` and a sink that reads a stream.
-- `cookie_computed_flag` and `cookie_header_string` need a flag source.
+- `direct` and the other flows that read `param` need a source that assigns it;
+  `none` needs one that assigns `bar` (`gives: bar`) or sets a flag.
+- A stream (`gives: stream`, `raw_stream`) goes only with `direct` and a sink
+  that reads a stream or no value. Other flows are not supported, whether or not
+  one of them would happen to pass a stream on.
+- A flag source (`flag:`), a flag sink (`takes_flag:`) and `none` only go
+  together, and `sink0` must be the flag the source sets.
 - A source with an `async` handler cannot use a flow that calls `asyncio.run`.
-- Flask-only sinks (session, `flask.render_template_string`) in the FastAPI
-  suite; `tests/test_fastapi.py` catches this.
+
+One is still not refused: a shared sink that imports Flask (session,
+`flask.render_template_string`) in the FastAPI suite; `tests/test_fastapi.py`
+catches this.
 
 ## Recorded, not changed
 

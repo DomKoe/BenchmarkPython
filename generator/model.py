@@ -1,8 +1,10 @@
 """Components, cases, manifests and the labelling rule."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 import yaml
+
+from generator.validate import check_component, check_manifest
 
 ROOT = Path(__file__).resolve().parent
 KINDS = ('handlers', 'helpers', 'sources', 'flows', 'sinks', 'pages')
@@ -67,12 +69,16 @@ def load_components(root=ROOT / 'components'):
     for kind in KINDS:
         for path in sorted((root / kind).glob('*.j2')):
             library.add(parse_component(kind, path))
+    for kind in KINDS:
+        for name in library.names(kind):
+            check_component(library.get(kind, name), library)
     return library
 
 
 def load_manifest(path):
     """Return (release information, cases). A manifest may extend another one."""
     data = yaml.safe_load(Path(path).read_text(encoding='utf-8'))
+    check_manifest(Path(path).name, data, [f.name for f in fields(Case)])
     release, cases = {}, []
     if 'extends' in data:
         release, cases = load_manifest(Path(path).parent / data['extends'])

@@ -8,8 +8,10 @@ import re
 import sys
 from pathlib import Path
 
+from generator import coverage
 from generator.build import build, manifest_path, results_name
-from generator.model import load_manifest
+from generator.model import load_components, load_manifest
+from generator.validate import unused_components
 
 REPO = Path(__file__).resolve().parent.parent
 # Files the generator owns completely, per suite: any of these it did not produce
@@ -60,6 +62,16 @@ def suite_files(name):
     return files
 
 
+def coverage_report():
+    """The report over every suite; refuses a component that no case uses."""
+    library = load_components()
+    suites = {name: load_manifest(manifest_path(name))[1] for name in SUITES}
+    unused = unused_components(library, [case for cases in suites.values() for case in cases])
+    if unused:
+        raise ValueError(f"unused components: {', '.join(unused)}")
+    return coverage.report(suites, library)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -72,6 +84,8 @@ def main(argv=None):
             if files.setdefault(path, content) != content:
                 raise ValueError(f'two suites claim {path}')
         owned += SUITES.get(name, SUITES['extended'])
+    if not args.manifest:       # only every suite together says what is used
+        files[coverage.PATH] = coverage_report()
     changed, stale = (differences if args.check else write)(files, owned=owned)
     verb = 'differ' if args.check else 'written'
     print(f'{len(files)} files generated, {len(changed)} {verb}, {len(stale)} stale')
