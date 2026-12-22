@@ -1,5 +1,5 @@
 ---
-{category: codeinj, safety: safe}
+{category: codeinj, safety: safe, error_text: ["must be a plain string literal", "Error evaluating expression"]}
 ---
 		if not {@ value @}.startswith('\'') or not {@ value @}.endswith('\'') or '\'' in {@ value @}[1:-1]:
 			RESPONSE += (

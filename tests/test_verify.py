@@ -1,0 +1,226 @@
+"""Outcomes of the verifier, checked against a tiny fake app."""
+import re
+import textwrap
+
+import flask
+import pytest
+import yaml
+
+from generator.build import load_categories, manifest_path
+from generator.model import Case, Component, Library, label, load_components, load_manifest
+from generator.render import _context, render_text
+from verify import probe
+
+CASE = Case(number=1, group='xss-00', source='s', flow='f', sink='k', page='p')
+CATEGORIES = {'xss': {'probe': {
+    'payload': '<b>', 'benign': 'hello', 'check': 'body', 'expect': '<b>'}}}
+
+
+@pytest.fixture(autouse=True)
+def workspace(tmp_path, monkeypatch):
+    """observe() writes to testfiles/, which must not be the repository's."""
+    (tmp_path / 'testfiles').mkdir()
+    monkeypatch.setattr(probe, 'REPO', tmp_path)
+
+
+def run(answer, safety='safe', source=None, flow=None, function=None, **sink):
+    """verify() for one case whose handler returns answer(value)."""
+    app = flask.Flask(__name__)
+    app.add_url_rule('/benchmark/xss-00/BenchmarkTest00001', methods=['GET', 'POST'],
+                     view_func=lambda: answer(flask.request.form.get(CASE.name, '')),
+                     endpoint='case')
+    library = Library()
+    library.add(Component('sources', 's', {'controllable': True, 'send': 'form', **(source or {})}, ''))
+    library.add(Component('flows', 'f', {'taint': 'preserves', **(flow or {})}, ''))
+    library.add(Component('sinks', 'k', {'category': 'xss', 'safety': safety, **sink}, ''))
+    return (function or probe.verify)(app, CASE, library, CATEGORIES)
+
+
+def test_vulnerable_case_is_confirmed_when_the_probe_works():
+    assert run(lambda v: v, safety='unsafe') == ('confirmed', '')
+
+
+def test_vulnerable_case_is_contradicted_when_the_probe_fails():
+    assert run(lambda v: 'x', safety='unsafe')[0] == 'contradicted'
+
+
+def test_safe_case_is_confirmed_when_only_the_harmless_value_works():
+    assert run(lambda v: 'ok' if v == 'hello' else 'Failed',
+               error_text='Failed') == ('confirmed', '')
+
+
+def test_safe_case_is_contradicted_when_the_probe_works():
+    assert run(lambda v: v)[0] == 'contradicted'
+
+
+@pytest.mark.parametrize('status', [500, 404])
+def test_failing_harmless_request_is_not_verifiable(status):
+    assert run(lambda v: ('x', status)) == (
+        'not verifiable', f'harmless request returns {status}')
+
+
+@pytest.mark.parametrize('error_text', ['Failed', ['Other', 'Failed']])
+def test_safe_case_is_not_confirmed_on_an_error_path(error_text):
+    outcome, detail = run(lambda v: 'Failed to load', error_text=error_text)
+    assert outcome == 'not verifiable'
+    assert '"Failed"' in detail
+    assert 'never reaches' not in detail
+
+
+@pytest.mark.parametrize('parts', [
+    {'flow': {'taint': 'drops'}}, {'source': {'controllable': False}}])
+def test_reason_says_when_the_value_never_reaches_the_sink(parts):
+    outcome, detail = run(lambda v: 'Failed to load', error_text='Failed', **parts)
+    assert outcome == 'not verifiable'
+    assert 'never reaches the sink' in detail
+
+
+def test_harmless_value_gets_the_padding_its_flow_cuts_off():
+    # Like superstring_slice: the last character is lost.
+    answer = lambda v: 'ok' if v[:-1] in ('<b>', 'hello') else 'Failed'   # noqa: E731
+    assert run(answer, flow={'probe_padding': '~'}, error_text='Failed') == ('confirmed', '')
+
+
+def test_rejects_all_is_confirmed_when_the_harmless_value_is_rejected():
+    assert run(lambda v: 'Invalid Path.', rejects_all=True,
+               error_text='Invalid Path') == ('confirmed', '')
+
+
+def test_rejects_all_is_contradicted_when_the_harmless_value_is_accepted():
+    outcome, detail = run(lambda v: 'ok' if v == 'hello' else 'Invalid Path.',
+                          rejects_all=True, error_text='Invalid Path')
+    assert outcome == 'contradicted'
+    assert 'reject' in detail
+
+
+def test_rejects_all_does_not_hide_a_server_error():
+    assert run(lambda v: ('Invalid Path.', 500), rejects_all=True, error_text='Invalid Path') == (
+        'not verifiable', 'harmless request returns 500')
+
+
+def test_rejects_all_does_not_hide_a_working_probe():
+    assert run(lambda v: 'Invalid Path.' if v == 'hello' else v, rejects_all=True,
+               error_text='Invalid Path')[0] == 'contradicted'
+
+
+def test_safe_case_needs_the_success_text_its_sink_declares():
+    # A branch that answers nothing has no error text to look for.
+    outcome, detail = run(lambda v: '', success_text='exists')
+    assert (outcome, detail) == (
+        'not verifiable', 'harmless request does not produce the success text "exists"')
+    assert run(lambda v: 'exists', success_text='exists') == ('confirmed', '')
+
+
+COOKIE_CHECK = {'check': 'insecure_cookie'}
+
+
+@pytest.mark.parametrize('safety', ['safe', 'unsafe'])
+def test_cookie_check_needs_a_cookie(safety):
+    assert run(lambda v: 'x', safety=safety, probe=COOKIE_CHECK) == (
+        'not verifiable', 'no cookie was set')
+
+
+@pytest.mark.parametrize('safety, flags', [('safe', '; Secure'), ('unsafe', '')])
+def test_cookie_check_reads_the_secure_flag(safety, flags):
+    def answer(value):
+        return 'x', 200, {'Set-Cookie': f'SomeCookie=1{flags}'}
+    assert run(answer, safety=safety, probe=COOKIE_CHECK) == ('confirmed', '')
+
+
+def test_examine_lists_a_case_that_rejects_everything():
+    assert run(lambda v: 'Invalid Path.', function=probe.examine, rejects_all=True,
+               error_text='Invalid Path') == ('confirmed', '', True)
+    assert run(lambda v: 'ok', function=probe.examine) == ('confirmed', '', False)
+
+
+def test_failing_rejection_check_shows_in_the_outcome(monkeypatch):
+    def broken(*args):
+        raise RuntimeError('boom')
+    monkeypatch.setattr(probe, 'rejects_harmless', broken)
+    outcome, detail, rejects = run(lambda v: 'Invalid Path.', function=probe.examine,
+                                   rejects_all=True, error_text='Invalid Path')
+    assert (outcome, rejects) == ('not verifiable', False)
+    assert 'RuntimeError: boom' in detail
+
+
+def test_failing_rejection_check_does_not_hide_a_contradiction(monkeypatch):
+    def broken(*args):
+        raise RuntimeError('boom')
+    monkeypatch.setattr(probe, 'rejects_harmless', broken)
+    outcome, detail, _ = run(lambda v: v, function=probe.examine,
+                             rejects_all=True, error_text='Invalid Path')
+    assert outcome == 'contradicted'
+    assert 'RuntimeError: boom' in detail
+
+
+def after_flow(case, library, value):
+    """The value the sink receives, computed by running the case's flow."""
+    names = {'param': value}
+    exec(textwrap.dedent(render_text(library.get('flows', case.flow).body,
+                                     _context(case, library))), names)
+    return names.get('bar', value)
+
+
+def safe_yaml_cases():
+    """Safe YAML cases whose client value reaches the sink and can be sent."""
+    library = load_components()
+    _, cases = load_manifest(manifest_path('extended'))
+    for case in cases:
+        source = library.get('sources', case.source).meta
+        if (case.sink.startswith('deser_yaml') and not label(case, library)
+                and source['controllable'] and source['send'] != 'header_name'
+                and library.get('flows', case.flow).meta['taint'] == 'preserves'):
+            yield case
+
+
+@pytest.mark.parametrize('case', safe_yaml_cases(), ids=lambda case: case.name)
+def test_yaml_attack_survives_the_flow_of_a_safe_case(case):
+    """Otherwise the probe fails because of the flow, not because of safe_load.
+
+    The payload only reads an environment variable that is not set.
+    """
+    library = load_components()
+    *_, payload = probe.prepare(case, library, load_categories())
+    value = str(after_flow(case, library, payload))
+    assert yaml.load(value, Loader=yaml.Loader)['text'] == 'PROBE42'
+    with pytest.raises(yaml.YAMLError):
+        yaml.safe_load(value)
+
+
+def test_yaml_attack_is_checked_for_all_eight_cases():
+    assert [case.number for case in safe_yaml_cases()] == [79, 80, 271, 434, 435, 828, 904, 998]
+
+
+def sinks():
+    library = load_components()
+    return [library.get('sinks', name) for name in library.names('sinks')]
+
+
+def test_every_sink_with_an_error_branch_declares_its_text():
+    missing = [s.name for s in sinks()
+               if ('except' in s.body or s.meta.get('rejects_all'))
+               and not s.meta.get('error_text')]
+    assert missing == []
+
+
+def test_every_declared_error_text_occurs_in_its_sink():
+    wrong = [(s.name, text) for s in sinks() for text in probe.error_texts(s.meta)
+             if text not in s.body]
+    assert wrong == []
+
+
+def test_a_silent_error_branch_requires_a_success_text():
+    silent = [s for s in sinks() if re.search(r'except \w+:\n\s+pass\n', s.body)]
+    assert [s.name for s in silent] == ['path_file_uri_open']
+    assert all(s.meta.get('success_text', '<missing>') in s.body for s in silent)
+
+
+def test_only_the_contained_path_sinks_claim_to_reject_everything():
+    assert [s.name for s in sinks() if s.meta.get('rejects_all')] == [
+        'path_pathlib_exists_contained', 'path_pathlib_read_contained']
+
+
+def test_probe_fields_are_known():
+    known = {'payload', 'benign', 'check', 'expect'}
+    assert all(set(s.meta.get('probe', {})) <= known for s in sinks())
+    assert all(set(c['probe']) <= known for c in load_categories().values())

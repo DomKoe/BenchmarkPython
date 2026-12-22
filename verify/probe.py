@@ -134,7 +134,7 @@ def crawler_request(entry, case, value):
 
 
 def observe(app, case, source, value, probe, check, request=None):
-    """Send value once; return (exploit observed, HTTP status)."""
+    """Send value once; return (exploit observed, HTTP status, body)."""
     called = []
     originals = {f: getattr(random, f) for f in WEAK_RANDOM}
     stored = REPO / 'testfiles' / 'passwordFile.txt'
@@ -176,10 +176,12 @@ def observe(app, case, source, value, probe, check, request=None):
         hit = bool(called)
     elif check == 'insecure_cookie':
         cookies = [c for c in response.headers.getlist('Set-Cookie') if c.startswith('SomeCookie=')]
+        if not cookies:
+            raise CannotSend('no cookie was set')
         hit = any('; Secure' not in c for c in cookies)
     else:
         raise ValueError(f'unknown check {check}')
-    return hit, response.status_code
+    return hit, response.status_code, body
 
 
 def prepare(case, library, categories):
@@ -191,8 +193,40 @@ def prepare(case, library, categories):
     if payload == '@pickle':
         payload = base64.urlsafe_b64encode(pickle.dumps(_Pickled())).decode()
     # Some flows cut characters off the end; give them something to cut.
-    payload += library.get('flows', case.flow).meta.get('probe_padding', '')
+    padding = library.get('flows', case.flow).meta.get('probe_padding', '')
+    payload += padding
+    probe['benign'] += padding
     return sink, source, probe, payload
+
+
+def error_texts(sink):
+    """What the sink answers when it fails or refuses its input, as a list."""
+    texts = sink.get('error_text', [])
+    return [texts] if isinstance(texts, str) else texts
+
+
+def send_harmless(app, case, source, sink, probe):
+    """Send the benign value; return (problem, error text found).
+
+    problem is empty if the value was accepted. The error text is None unless
+    the sink answered, but from one of its own error or rejection branches.
+    """
+    _, status, body = observe(app, case, source, probe['benign'], probe, probe['check'])
+    if status >= 400:
+        return f'harmless request returns {status}', None
+    for text in error_texts(sink):
+        if text in body:
+            return f'harmless request ends on the error path: "{text}"', text
+    success = sink.get('success_text', '')
+    if success not in body:
+        return f'harmless request does not produce the success text "{success}"', None
+    return '', None
+
+
+def rejects_harmless(app, case, library, categories):
+    """Does the sink refuse even the benign value? Lists rejects_all cases."""
+    sink, source, probe, _ = prepare(case, library, categories)
+    return send_harmless(app, case, source, sink, probe)[1] is not None
 
 
 def verify(app, case, library, categories):
@@ -202,12 +236,20 @@ def verify(app, case, library, categories):
     try:
         if source['send'] == 'header_name' and sink['category'] == 'deserialization':
             raise CannotSend('header names lose their letter case, which the payload needs')
-        hit, status = observe(app, case, source, payload, probe, probe['check'])
+        hit, status, _ = observe(app, case, source, payload, probe, probe['check'])
         if hit == vulnerable and not vulnerable:
             # A failing probe only counts if a harmless request still works.
-            _, status = observe(app, case, source, probe['benign'], probe, probe['check'])
-            if status >= 500:
-                return 'not verifiable', f'harmless request returns {status}'
+            problem, rejected = send_harmless(app, case, source, sink, probe)
+            if sink.get('rejects_all'):
+                if not problem:
+                    return 'contradicted', 'declared to reject every input, accepts a harmless one'
+                if rejected:
+                    problem = ''            # as declared
+            if problem:
+                if rejected and not (source['controllable'] and library.get(
+                        'flows', case.flow).meta['taint'] == 'preserves'):
+                    problem += '; the client value never reaches the sink'
+                return 'not verifiable', problem
     except CannotSend as reason:
         return 'not verifiable', str(reason)
     except Exception as error:                  # reported, never swallowed
@@ -217,12 +259,26 @@ def verify(app, case, library, categories):
     return 'contradicted', f'labelled {"vulnerable" if vulnerable else "safe"}, status {status}'
 
 
+def examine(app, case, library, categories):
+    """Return (outcome, detail, rejects): verify(), and whether every input is refused."""
+    outcome, detail = verify(app, case, library, categories)
+    if not library.get('sinks', case.sink).meta.get('rejects_all'):
+        return outcome, detail, False
+    try:
+        return outcome, detail, rejects_harmless(app, case, library, categories)
+    except Exception as error:                  # reported, never swallowed
+        problem = f'rejection check failed: {type(error).__name__}: {error}'[:160]
+        if outcome == 'confirmed':
+            outcome = 'not verifiable'
+        return outcome, '; '.join(filter(None, (detail, problem))), False
+
+
 def reachable_by_crawler(app, case, library, categories, entry):
     """Can the probe succeed using only the generated crawler entry?"""
     sink, source, probe, payload = prepare(case, library, categories)
     try:
         request = crawler_request(entry, case, payload)
-        hit, _ = observe(app, case, source, payload, probe, probe['check'], request)
+        hit, _, _ = observe(app, case, source, payload, probe, probe['check'], request)
     except Exception:
         return False
     return hit
@@ -236,14 +292,17 @@ def main():
 
     library, categories = load_components(), load_categories()
     _, cases = load_manifest(manifest_path('extended'))
-    entries, results = crawler_entries(), []
+    entries, results, rejecting = crawler_entries(), [], []
     for case in cases:
-        outcome, detail = verify(app, case, library, categories)
+        outcome, detail, rejects = examine(app, case, library, categories)
         results.append(dict(case=case.name, source=case.source, flow=case.flow, sink=case.sink,
                             vulnerable=label(case, library), outcome=outcome, detail=detail))
         if results[-1]['vulnerable'] and outcome == 'confirmed':
             results[-1]['crawler'] = reachable_by_crawler(
                 app, case, library, categories, entries[case.name])
+
+        if rejects:
+            rejecting.append(case.name)
 
     used = {(k, getattr(c, a)) for c in cases for k, a in
             (('sources', 'source'), ('flows', 'flow'), ('sinks', 'sink'))}
@@ -253,11 +312,13 @@ def main():
         totals={o: sum(r['outcome'] == o for r in results)
                 for o in ('confirmed', 'contradicted', 'not verifiable')},
         unconfirmed_components=sorted(f'{k}/{n}' for k, n in used - confirmed),
+        safe_because_every_input_is_rejected=rejecting,
         not_reached_by_crawler=[r['case'] for r in results if r.get('crawler') is False],
         cases=results)
     Path(args.report).write_text(json.dumps(report, indent=1) + '\n')
     print(json.dumps(report['totals']))
     print('components without a confirmed case:', report['unconfirmed_components'] or 'none')
+    print('cases that are safe because every input is rejected:', len(rejecting))
     print('confirmed vulnerable cases the crawler entry cannot exercise:',
           len(report['not_reached_by_crawler']))
     for result in results:
