@@ -23,7 +23,8 @@ attacks:
   - true
   - null
   - 5
-exploitability: {undone_by: [markup]}
+# The escaped quotes start a comment: only a new line runs a second command.
+exploitability: {undone_by: [markup], needs: [newline], undone_probe: {payload: "x\n echo PROBE$((40+2))"}}
 ---
 		import shlex
 		import subprocess

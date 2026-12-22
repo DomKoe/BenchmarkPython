@@ -7,6 +7,8 @@ in any case that could use it? Labels follow `generator/model.py`.
 ## Method
 
 - Headers and code were read.
+- The scripts that ran the pairs and the container checks were scratch files.
+  They are not committed, so those results cannot be rerun from the repository.
 - Every case that exists is already probed by `verify/run.sh`, so the new ground
   is combinations that no case has. In a container without network access, each
   flow was paired with each unsafe or safe Flask sink that the flow decides
@@ -46,9 +48,9 @@ same handler (unescaped output, for example) is not scored.
 | `fastapi_cookie` | controllable: true, handler: set_cookie, cannot_carry: [structure], cross_site: false | holds, with limits | Fed to every FastAPI sink it is paired with in the pairwise run. `cross_site: false`, while the Flask `cookie` source leaves it true: part of the open cross-site question. |
 | `fastapi_form` | controllable: true, cannot_carry: [structure] | holds | Fed to every FastAPI sink it is paired with in the pairwise run. Text only; unsafe sinks that run under FastAPI receive it unchanged. |
 | `fastapi_form_list` | controllable: true, cannot_carry: [structure] | holds | Fed to every FastAPI sink it is paired with in the pairwise run. Text only; unsafe sinks that run under FastAPI receive it unchanged. |
-| `fastapi_header` | controllable: true, cannot_carry: [structure], cross_site: false | holds | Fed to every FastAPI sink it is paired with in the pairwise run. A custom header: `cross_site: false`. |
+| `fastapi_header` | controllable: true, cannot_carry: [newline, structure], cross_site: false | corrected | Fed to every FastAPI sink it is paired with in the pairwise run. A custom header: `cross_site: false`. uvicorn turns a folded line into a space (shown in the container): added `newline` to `cannot_carry`. |
 | `fastapi_int_query` | controllable: false, cannot_carry: [structure], only_categories: [sqli, cmdi, xss, xpathi, ldapi, redirect] | holds, with limits | `controllable: false` holds because of the validation, and only for the categories in `only_categories` (digits or letters can still be an attack elsewhere); a test enforces the key. |
-| `fastapi_path` | controllable: true, cannot_carry: [structure] | holds | Fed to every FastAPI sink it is paired with in the pairwise run. Text only; unsafe sinks that run under FastAPI receive it unchanged. |
+| `fastapi_path` | controllable: true, cannot_carry: [newline, structure] | corrected | Fed to every FastAPI sink it is paired with in the pairwise run. Text only, and no `{item:path}` route receives a line break: added `newline` to `cannot_carry`. |
 | `fastapi_pattern_form` | controllable: false, cannot_carry: [structure], only_categories: [sqli, cmdi, xss, xpathi, ldapi, redirect] | holds, with limits | `controllable: false` holds because of the validation, and only for the categories in `only_categories` (digits or letters can still be an attack elsewhere); a test enforces the key. |
 | `fastapi_query` | controllable: true, cannot_carry: [structure] | holds | Fed to every FastAPI sink it is paired with in the pairwise run. Text only; unsafe sinks that run under FastAPI receive it unchanged. |
 | `fastapi_query_list` | controllable: true, cannot_carry: [structure] | holds | Fed to every FastAPI sink it is paired with in the pairwise run. Text only; unsafe sinks that run under FastAPI receive it unchanged. |
@@ -58,15 +60,15 @@ same handler (unescaped output, for example) is not scored.
 | `form` | controllable: true, cannot_carry: [structure] | holds | Delivers its text unchanged to every unsafe sink tried (pairs). Text only: the frameworks give strings here. |
 | `form_getlist` | controllable: true, cannot_carry: [structure] | holds | Delivers its text unchanged to every unsafe sink tried (pairs). Text only: the frameworks give strings here. |
 | `form_key_name` | controllable: true, cannot_carry: [structure] | holds | Delivers its text unchanged to every unsafe sink tried (pairs). Text only: the frameworks give strings here. |
-| `header` | controllable: true, cannot_carry: [structure], cross_site: false | corrected | Added `cross_site: false`: a custom header needs a CORS preflight. Delivers its text unchanged to every unsafe sink tried (pairs). A value cannot hold a line break or characters beyond latin-1; no header key says so, and no sink tried needs either. |
+| `header` | controllable: true, cannot_carry: [structure], cross_site: false | corrected | Added `cross_site: false`: a custom header needs a CORS preflight. Delivers its text unchanged to every unsafe sink tried (pairs). A request can put a line break in it with a folded header line ending in a bare LF: werkzeug removes CR LF only (shown in the container; `cmdi_quote_word` after `markupsafe_escape` runs the command). The verifier does not send folded lines, and characters beyond latin-1 do not arrive. |
 | `header_flag` | controllable: true, cannot_carry: [structure], cross_site: false | holds | Only the victim's own request can carry the header: `cross_site: false`. Meant for the cookie sinks that read the variable they set. |
 | `header_flag_discarded` | controllable: false, cannot_carry: [structure], cross_site: false | holds | The header is read and dropped; the variable is a constant. |
 | `header_flag_helper` | controllable: true, helper: should_be_secure, cannot_carry: [structure], cross_site: false | holds | Only the victim's own request can carry the header: `cross_site: false`. Meant for the cookie sinks that read the variable they set. |
 | `header_flag_helper_discarded` | controllable: false, helper: should_be_secure, cannot_carry: [structure], cross_site: false | holds | The header is read and dropped; the variable is a constant. |
 | `header_flag_string` | controllable: true, cannot_carry: [structure], cross_site: false | holds | Only the victim's own request can carry the header: `cross_site: false`. Meant for the cookie sinks that read the variable they set. |
 | `header_flag_string_discarded` | controllable: false, cannot_carry: [structure], cross_site: false | holds | The header is read and dropped; the variable is a constant. |
-| `header_getlist` | controllable: true, cannot_carry: [structure], cross_site: false | corrected | Added `cross_site: false`: a custom header needs a CORS preflight. Delivers its text unchanged to every unsafe sink tried (pairs). A value cannot hold a line break or characters beyond latin-1; no header key says so, and no sink tried needs either. |
-| `header_name` | controllable: true, cannot_carry: [case, colon, structure], cross_site: false | corrected | Added `cross_site: false` and `colon` to `cannot_carry`: werkzeug ends a name at ':', drops one with '_', and title-cases the rest; a space is not accepted, `/` is. Sinks that need a colon or lower case now say so. Combinations where no attack was found but none is ruled out are listed below. Its pairing with `deser_pickle_loads` is not reviewed: excluded. |
+| `header_getlist` | controllable: true, cannot_carry: [structure], cross_site: false | corrected | Added `cross_site: false`: a custom header needs a CORS preflight. Delivers its text unchanged to every unsafe sink tried (pairs). A request can put a line break in it with a folded header line ending in a bare LF: werkzeug removes CR LF only (shown in the container; `cmdi_quote_word` after `markupsafe_escape` runs the command). The verifier does not send folded lines, and characters beyond latin-1 do not arrive. |
+| `header_name` | controllable: true, cannot_carry: [case, colon, newline, structure], cross_site: false | corrected | Added `cross_site: false`, and `colon` and `newline` to `cannot_carry`: werkzeug ends a name at ':', drops one with '_', title-cases the rest and takes no folded name; a space is not accepted, `/` is. Sinks that need a colon, a line break or lower case now say so. Combinations where no attack was found but none is ruled out are listed below. Its pairing with `deser_pickle_loads` is not reviewed: excluded. |
 | `json_body` | controllable: true, cross_site: false | corrected | Carries lists and objects. `get_json` returns nothing unless the content type is JSON (checked), so `cross_site: false`; `json_body` lacked it and has it now. XSS and redirects fed by it are part of the open question. |
 | `json_body_discarded` | controllable: false, cross_site: false | corrected | The value is read and dropped; `bar` is a constant. Added `cross_site: false`. |
 | `json_body_param` | controllable: true, cross_site: false | holds, with limits | Carries lists and objects. `get_json` returns nothing unless the content type is JSON (checked), so `cross_site: false`; `json_body` lacked it and has it now. XSS and redirects fed by it are part of the open question. |
@@ -75,13 +77,13 @@ same handler (unescaped output, for example) is not scored.
 | `raw_stream` | controllable: true, cannot_carry: [structure] | holds, with limits | Hands on a stream object, not text. It works only with the `direct` flow and sinks that read a stream (hash, cookie), which is how cases 01194 and 01195 use it. The header cannot say this (see B6 below). |
 | `referer` | controllable: true, cannot_carry: [structure] | holds, with limits | Delivers its text unchanged to every unsafe sink tried (pairs). `cross_site` stays true: another site chooses its referrer policy and part of the URL, not the whole value (open question). |
 | `referer_getlist` | controllable: true, cannot_carry: [structure] | holds, with limits | Delivers its text unchanged to every unsafe sink tried (pairs). `cross_site` stays true: another site chooses its referrer policy and part of the URL, not the whole value (open question). |
-| `session` | controllable: true, handler: session_value_input, cannot_carry: [structure], cross_site: false | corrected | The GET handler copies a header into the session. `session` and `session_unwrapped` lacked `cross_site: false` and have it now. Text only as long as the secret key is secret (see below). The handler writes client data to the session, so a safe trust boundary case cannot use them; the generator now refuses that. |
-| `session_discarded_other_key` | controllable: false, handler: session_tainted_input_safe_constant, cannot_carry: [structure], cross_site: false | corrected | Reads a session key the server set to a constant. Holds only while the secret key is secret (see below). `session_discarded_other_key` still writes the header into the session in its handler (refused with a safe trust boundary sink). |
+| `session` | controllable: true, handler: session_value_input, cannot_carry: [structure], cross_site: false | corrected | The GET handler copies a header into the session. Added `cross_site: false`. Text only while the secret key is secret (see below). The handler writes the header into the session, so a safe trust boundary case cannot use it; the generator refuses that. |
+| `session_discarded_other_key` | controllable: false, handler: session_tainted_input_safe_constant, cannot_carry: [structure], cross_site: false | corrected | The sink gets another session key, which the server sets to a constant. Added `cross_site: false`. Holds only while the secret key is secret (see below). The handler still writes the header into the session, so it is refused with a safe trust boundary sink. |
 | `session_flag` | controllable: true, handler: session_flag_input, cannot_carry: [structure], cross_site: false | holds, with limits | As `header_flag`, through the session; holds while the secret key is secret. |
 | `session_flag_discarded_read` | controllable: false, handler: session_flag_constant, cannot_carry: [structure], cross_site: false | holds, with limits | The flag key is set to a constant. Holds only while the secret key is secret (see below). |
-| `session_param` | controllable: true, handler: session_value_input, cannot_carry: [structure], cross_site: false | holds, with limits | The GET handler copies a header into the session. `session` and `session_unwrapped` lacked `cross_site: false` and have it now. Text only as long as the secret key is secret (see below). The handler writes client data to the session, so a safe trust boundary case cannot use them; the generator now refuses that. |
-| `session_unwrapped` | controllable: true, handler: session_value_input, helper: unwrap, cannot_carry: [structure], cross_site: false | corrected | The GET handler copies a header into the session. `session` and `session_unwrapped` lacked `cross_site: false` and have it now. Text only as long as the secret key is secret (see below). The handler writes client data to the session, so a safe trust boundary case cannot use them; the generator now refuses that. |
-| `session_unwrapped_discarded_stored` | controllable: false, handler: session_value_constant, helper: unwrap, cannot_carry: [structure], cross_site: false | corrected | Reads a session key the server set to a constant. Holds only while the secret key is secret (see below). `session_discarded_other_key` still writes the header into the session in its handler (refused with a safe trust boundary sink). |
+| `session_param` | controllable: true, handler: session_value_input, cannot_carry: [structure], cross_site: false | holds, with limits | The GET handler copies a header into the session. `cross_site: false` was already declared. Text only while the secret key is secret (see below). The handler writes the header into the session, so a safe trust boundary case cannot use it; the generator refuses that. |
+| `session_unwrapped` | controllable: true, handler: session_value_input, helper: unwrap, cannot_carry: [structure], cross_site: false | corrected | The GET handler copies a header into the session. Added `cross_site: false`; the `unwrap` helper returns what it gets. Text only while the secret key is secret (see below). The handler writes the header into the session, so a safe trust boundary case cannot use it; the generator refuses that. |
+| `session_unwrapped_discarded_stored` | controllable: false, handler: session_value_constant, helper: unwrap, cannot_carry: [structure], cross_site: false | corrected | The server sets the session key to a constant and no client value is stored. Added `cross_site: false`. Holds only while the secret key is secret (see below). |
 | `upload` | controllable: true, cannot_carry: [structure] | holds | Delivers its text unchanged to every unsafe sink tried (pairs). Text only: the frameworks give strings here. |
 | `upload_discarded` | controllable: false, cannot_carry: [structure] | holds | The value is read and dropped; `bar` is a constant. |
 | `upload_flag` | controllable: true, cannot_carry: [structure] | holds | A cross-site form can send a file, so `cross_site` stays true; case 01297 is confirmed. |
@@ -102,7 +104,7 @@ same handler (unescaped output, for example) is not scored.
 | `assign` | taint: preserves | holds | Returns the same object for lists, objects and booleans (test). |
 | `async_await` | taint: preserves, helper: async_await | holds | Returns the same object for lists, objects and booleans (test). |
 | `async_gather_other` | taint: drops, helper: async_gather_other | holds | The sink gets a constant. No safe-labelled pair with any flow was exploited through it (pairs); the boundary flows are also tested with many values. |
-| `base64_round_trip` | taint: preserves, cannot_carry: [structure] | corrected | Raises on a list or object: added `cannot_carry: [structure]` (test). `thing_factory` is configured to build `Thing2`, which adds the value to a string. |
+| `base64_round_trip` | taint: preserves, cannot_carry: [structure] | corrected | Raises on a list or object: added `cannot_carry: [structure]` (test). |
 | `class_field` | taint: preserves, helper: class_field | holds | Returns the same object for lists, objects and booleans (test). |
 | `class_other_field` | taint: drops, helper: class_other_field | holds | The sink gets a constant. No safe-labelled pair with any flow was exploited through it (pairs); the boundary flows are also tested with many values. |
 | `config_read_safe` | taint: drops | holds | The sink gets a constant. No safe-labelled pair with any flow was exploited through it (pairs); the boundary flows are also tested with many values. |
@@ -111,7 +113,7 @@ same handler (unescaped output, for example) is not scored.
 | `dict_overwritten_safe` | taint: drops | holds | The sink gets a constant. No safe-labelled pair with any flow was exploited through it (pairs); the boundary flows are also tested with many values. |
 | `dict_read_tainted` | taint: preserves | holds | Returns the same object for lists, objects and booleans (test). |
 | `direct` | taint: preserves | holds, with limits | Hands `param` to the sink. Only for sources that assign `param` (B6 below). |
-| `esapi_escape` | taint: preserves, transform: [html-escape, entity-escape], cannot_carry: [separator, colon, structure] | corrected | Only letters, digits, space and `,.-_` survive; a list is joined, an object raises: added `cannot_carry: [separator, colon, structure]` and the transform `entity-escape`. The entities contain '&', '#' and ';', which still inject into an unquoted shell command. |
+| `esapi_escape` | taint: preserves, transform: [html-escape, entity-escape], cannot_carry: [separator, colon, newline, structure] | corrected | Only letters, digits, space and `,.-_` survive; a list is joined, an object raises: added `cannot_carry: [separator, colon, newline, structure]` and the transform `entity-escape`. The entities contain '&', '#' and ';', which still inject into an unquoted shell command. |
 | `function_constant` | taint: drops, helper: function_constant | holds | The sink gets a constant. No safe-labelled pair with any flow was exploited through it (pairs); the boundary flows are also tested with many values. |
 | `function_relay` | taint: preserves, helper: function_relay | holds | Returns the same object for lists, objects and booleans (test). |
 | `html_escape` | taint: preserves, transform: html-escape, cannot_carry: [structure] | corrected | Raises on non-text: added `cannot_carry: [structure]`. Leaves no quote or '<', so quoted SQL, XPath and JSON and XML sinks now declare `neutralised_by`. |
@@ -125,12 +127,12 @@ same handler (unescaped output, for example) is not scored.
 | `module_relay` | taint: preserves, helper: module_relay | holds | Returns the same object for lists, objects and booleans (test). |
 | `none` | taint: preserves | holds, with limits | Keeps the value a source assigned to `bar`. Only for such sources (B6 below). |
 | `not_in_condition` | taint: preserves | holds | Returns the same object for lists, objects and booleans (test). |
-| `slice_concatenation` | taint: preserves, cannot_carry: [structure] | corrected | Raises on a list or object: added `cannot_carry: [structure]` (test). `thing_factory` is configured to build `Thing2`, which adds the value to a string. |
-| `split_first_word` | taint: preserves, cannot_carry: [structure] | corrected | Raises on a list or object: added `cannot_carry: [structure]` (test). `thing_factory` is configured to build `Thing2`, which adds the value to a string. |
+| `slice_concatenation` | taint: preserves, cannot_carry: [structure] | corrected | Raises on a list or object: added `cannot_carry: [structure]` (test). |
+| `split_first_word` | taint: preserves, cannot_carry: [structure] | corrected | Raises on a list or object: added `cannot_carry: [structure]` (test). |
 | `superstring_slice` | taint: preserves, cannot_carry: [structure] | corrected | Turns a list or object into its text, less the last character: added `cannot_carry: [structure]`. |
 | `ternary_constant_safe` | taint: drops | holds | The sink gets a constant. No safe-labelled pair with any flow was exploited through it (pairs); the boundary flows are also tested with many values. |
 | `ternary_constant_tainted` | taint: preserves | holds | Returns the same object for lists, objects and booleans (test). |
-| `thing_factory` | taint: preserves, cannot_carry: [structure] | corrected | Raises on a list or object: added `cannot_carry: [structure]` (test). `thing_factory` is configured to build `Thing2`, which adds the value to a string. |
+| `thing_factory` | taint: preserves, cannot_carry: [structure] | corrected | Configured to build `Thing2`, which adds the value to a string and so raises on a list or object: added `cannot_carry: [structure]` (test). |
 
 ## Sinks
 
@@ -139,7 +141,7 @@ same handler (unescaped output, for example) is not scored.
 | `cmdi_arg_list` | safety: unsafe | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Also injectable after `esapi_escape`: the entities hold shell operators. |
 | `cmdi_positional` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `cmdi_quote_nested` | safety: unsafe, exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping: added `neutralised_by`. |
-| `cmdi_quote_word` | safety: safe, exploitability: {undone_by: [markup]} | corrected | Safe for text, not for `Markup`: `shlex.quote` escapes its own quotes there, and `x`, newline, `echo` runs. Added `undone_by: [markup]`. |
+| `cmdi_quote_word` | safety: safe, exploitability: {undone_by: [markup], needs: [newline]} | corrected | Safe for text, not for `Markup`: `shlex.quote` returns its own quotes escaped there, and a value with a line break runs a second command. Added `undone_by: [markup]` and `needs: [newline]`, with a payload used only when a flow undoes the sink. Confirmed in the container from a form field and from a folded header. |
 | `cmdi_shell_string` | safety: unsafe | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Also injectable after `esapi_escape`: the entities hold shell operators. |
 | `codeinj_eval` | safety: unsafe | holds, with limits | Attack confirmed in the suite and through the flows that keep it (pairs). After `esapi_escape` no brackets or quotes remain, yet a plain expression is still evaluated and `import` still runs, so less can be done but the input is executed. |
 | `codeinj_eval_literal_only` | safety: safe | holds, with limits | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). The literal is returned unescaped, which is XSS, outside this category. |
@@ -238,9 +240,9 @@ same handler (unescaped output, for example) is not scored.
 | `ssti_brace_strip` | safety: unsafe, needs: [case], exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Added `neutralised_by`, and `needs: [case]`: '}}' cannot survive the second replace, and tag names are lower case. Needs Flask. |
 | `ssti_context_value` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `ssti_environment_value` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
-| `ssti_flask_concat` | safety: unsafe, exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping (no '{'): added `neutralised_by`. `ssti_flask_concat` needs Flask. |
-| `ssti_jinja_fstring` | safety: unsafe, exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping (no '{'): added `neutralised_by`. `ssti_flask_concat` needs Flask. |
-| `ssti_jinja_template` | safety: unsafe, exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping (no '{'): added `neutralised_by`. `ssti_flask_concat` needs Flask. |
+| `ssti_flask_concat` | safety: unsafe, exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping (no '{'): added `neutralised_by`. Needs Flask. |
+| `ssti_jinja_fstring` | safety: unsafe, exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping (no '{'): added `neutralised_by`. |
+| `ssti_jinja_template` | safety: unsafe, exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping (no '{'): added `neutralised_by`. |
 | `ssti_raw_block` | safety: unsafe, needs: [case], exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Added `neutralised_by`, and `needs: [case]`: only a lower-case `endraw` ends the block. Needs Flask. |
 | `ssti_string_template` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `trust_request_scope` | safety: safe | holds, with limits | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). Except with a source whose handler itself writes the client value to the session: the generator now refuses that. Flask only. |
@@ -296,6 +298,22 @@ setting, not for a flaw of the case, and no case is labelled for it. A tool that
 reports the hard-coded key is right about `app.py`, but that is outside the case
 files and their categories. No label and no released code changes. Whoever
 serves the application to others should not rely on that key.
+
+## Path existence after `esapi_escape`
+
+`..` survives the escaping, so `path_os_path_exists` and `path_pathlib_exists`
+can be asked about the parent of `testfiles/`. **Decision:** these pairs stay
+safe. With `/` gone the client can name nothing but that one directory, which
+always exists, so the answer tells it nothing. No case has the pair.
+
+## Line breaks
+
+Only `cmdi_quote_word` after `markupsafe_escape` needs one. A Flask header can
+deliver it in a folded line with a bare LF; `header_name`, `fastapi_header` and
+`fastapi_path` cannot. The test clients and the verifier refuse line breaks in
+headers, so a header-fed case of this pair would be not verifiable, whether its
+label is vulnerable (Flask header sources) or safe (`header_name`). No case has
+the pair.
 
 ## Cross-site delivery: still open
 

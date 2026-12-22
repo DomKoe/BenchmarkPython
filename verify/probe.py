@@ -36,7 +36,7 @@ sys.path.insert(0, str(REPO))
 import helpers.outbound                                              # noqa: E402
 from generator.build import TEMPLATES, layout, load_categories, manifest_path  # noqa: E402
 from generator.model import (Case, label, load_components, load_manifest, meta,  # noqa: E402
-                             safe_only_by_cross_site)
+                             safe_only_by_cross_site, transforms)
 from generator.model import Component                                # noqa: E402
 from generator.render import render_case                              # noqa: E402
 from verify.asgi import CannotSend                                # noqa: E402
@@ -484,6 +484,9 @@ def prepare(case, library, categories, rule='pattern'):
     # A source may need its own payload; a payload the sink sets still wins.
     probe = {**categories[sink['category']]['probe'],
              **source.get('probe', {}).get(sink['category'], {}), **sink.get('probe', {})}
+    # A flow that takes a safe sink's protection away may need another payload.
+    if transforms(meta(library, 'flows', case.flow, rule)) & set(sink.get('undone_by', [])):
+        probe.update(sink.get('undone_probe', {}))
     payload = delivered(source, substituted(probe['payload'], case))
     # Some flows cut characters off the end; give them something to cut.
     padding = meta(library, 'flows', case.flow, rule).get('probe_padding', '')

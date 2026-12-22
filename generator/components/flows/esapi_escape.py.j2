@@ -1,6 +1,6 @@
 ---
 # Only letters, digits, space and ',.-_' come out as they went in.
-{taint: preserves, transform: [html-escape, entity-escape], cannot_carry: [separator, colon, structure]}
+{taint: preserves, transform: [html-escape, entity-escape], cannot_carry: [separator, colon, newline, structure]}
 ---
 		import helpers.utils
 		bar = helpers.utils.escape_for_html(param)

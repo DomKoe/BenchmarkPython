@@ -1,8 +1,10 @@
 """The component review (docs/component-review.md) and what it found."""
 import asyncio
 import re
+import shlex
 import textwrap
 
+import markupsafe
 import pytest
 
 from conftest import ROOT
@@ -31,6 +33,41 @@ def test_every_component_has_a_verdict(kind):
     assert set(listed.values()) <= VERDICTS
 
 
+# The header keys the table leaves out: the section or another column says them.
+UNSHOWN = ('send', 'framework', 'category')
+SHOWN = ('safety', 'decides', 'controllable', 'taint', 'transform', 'handler', 'helper',
+         'cannot_carry', 'cross_site', 'needs', 'needs_cross_site', 'neutralised_by',
+         'undone_by', 'rejects_all', 'only_categories', 'exploitability')
+
+
+def shown(value):
+    if isinstance(value, dict):
+        return '{' + ', '.join(f'{k}: {shown(v)}' for k, v in value.items()
+                               if k not in ('probe', 'undone_probe')) + '}'
+    if isinstance(value, list):
+        return '[' + ', '.join(map(shown, value)) + ']'
+    return str(value).lower() if isinstance(value, bool) else str(value)
+
+
+@pytest.mark.parametrize('kind', ['sources', 'flows', 'sinks'])
+def test_the_claims_column_is_what_the_headers_say(kind):
+    text = REVIEW.read_text(encoding='utf-8')
+    section = text.split(f'\n## {kind.title()}\n', 1)[1].split('\n## ', 1)[0]
+    listed = dict(re.findall(r'^\| `(\w+)` \|([^|]*)\|', section, re.M))
+    for name in LIBRARY.names(kind):
+        meta = LIBRARY.get(kind, name).meta
+        claims = ', '.join(f'{key}: {shown(meta[key])}' for key in SHOWN
+                           if key in meta and key not in UNSHOWN)
+        assert listed[name].strip() == claims, name
+
+
+def test_quoting_a_markup_value_does_not_quote_it():
+    word = shlex.quote(markupsafe.escape('x\n echo y'))
+    # The quotes around the word come out as entities, and the line break stays.
+    assert str(word) == '&#39;x\n echo y&#39;'
+    assert shlex.quote('x\n echo y') == "'x\n echo y'"
+
+
 def run_flow(name, value):
     """What the flow makes of value, or None if it raises."""
     flow = LIBRARY.get('flows', name)
@@ -57,7 +94,7 @@ def test_a_flow_header_says_what_it_cannot_carry(name):
     assert ('structure' in lost) == any(run_flow(name, value) is not value for value in values)
     # The padding is what a flow that shortens the value cuts off.
     padding = LIBRARY.get('flows', name).meta.get('probe_padding', '')
-    for prop, text in (('separator', 'a/b'), ('colon', 'a:b')):
+    for prop, text in (('separator', 'a/b'), ('colon', 'a:b'), ('newline', 'a\nb')):
         result = run_flow(name, text + padding)
         assert (prop in lost) == (text not in str(result)), prop
 
@@ -81,6 +118,11 @@ def case(source, flow, sink, category):
     ('form', 'esapi_escape', 'cmdi_shell_string', 'cmdi', True),
     ('form', 'markupsafe_escape', 'cmdi_quote_word', 'cmdi', True),
     ('form', 'html_escape', 'cmdi_quote_word', 'cmdi', False),
+    # Only a line break gets past the escaped quotes.
+    ('header', 'markupsafe_escape', 'cmdi_quote_word', 'cmdi', True),
+    ('header_name', 'markupsafe_escape', 'cmdi_quote_word', 'cmdi', False),
+    ('fastapi_header', 'markupsafe_escape', 'cmdi_quote_word', 'cmdi', False),
+    ('fastapi_path', 'markupsafe_escape', 'cmdi_quote_word', 'cmdi', False),
     ('form', 'append_suffix', 'nosqli_json_value', 'nosqli', False),
     # What a header name cannot carry.
     ('header_name', 'assign', 'ssrf_urlopen', 'ssrf', False),

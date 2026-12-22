@@ -242,6 +242,8 @@ another outcome.
 - **Control characters in a header value.** The test-client run refused them
   all. werkzeug hands on every one except CR and LF, and uvicorn (h11) every one
   except NUL, LF, VT, FF and CR. Both runs now send what the server hands on.
+  One exception on werkzeug: in a folded header line that ends in a bare LF, the
+  LF stays in the value. Neither run sends folded lines.
 - **Blanks around a header value.** werkzeug removes the leading ones only, and
   the model now does the same. h11 removes both.
 - **A header name or path value that does not arrive.** The server answers such

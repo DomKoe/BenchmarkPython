@@ -62,9 +62,11 @@ wrongly. No existing label changed, so no suite version moved.
 |---|---|
 | Ten flows that raise on, or turn into text, a list or object | `cannot_carry: [structure]`; `label` now reads it from flows as well as sources |
 | `esapi_escape` | also cannot carry `/` or `:`; escaping sinks it stops declare `neutralised_by` |
-| `html_escape`, `markupsafe_escape`, `append_suffix` | quoted SQL, XPath, JSON and XML sinks they stop declare `neutralised_by` |
+| `html_escape`, `markupsafe_escape` | quoted SQL, XPath, JSON and XML sinks they stop declare `neutralised_by` |
+| `append_suffix` | `nosqli_json_value` declares `neutralised_by`: no value followed by the suffix is JSON |
 | `cmdi_quote_word` with `markupsafe_escape` | **safe to vulnerable**: `shlex.quote` does not quote a `Markup` value (`undone_by`) |
 | `header_name` | cannot carry `:`; the `urlopen` sinks need it |
+| `header_name`, `fastapi_header`, `fastapi_path` | cannot carry a line break, which `cmdi_quote_word` needs after `markupsafe_escape` |
 | XXE, raw-block and brace-strip SSTI, and JSON-filter NoSQL sinks | need lower or upper case that a header name loses |
 | Header-fed and session sources, `json_body` | `cross_site: false` |
 
