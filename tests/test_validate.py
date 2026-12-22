@@ -249,7 +249,7 @@ def test_a_matrix_builds_the_same_files_as_its_cases_written_out(tmp_path):
     (matrix(start=0), 'bad value for start'),
     (matrix(count='true'), 'bad value for count'),
     (matrix(source='form'), 'bad value for source'),
-    (matrix(source='[]', count=0), 'bad value for'),
+    (matrix(source='[]'), 'bad value for source'),
     (matrix(flow='[assign, assign]'), 'bad value for flow'),
     (matrix(sink='[1, 2]'), 'bad value for sink'),
     (matrix(more=', colour: red'), "unknown key 'colour'"),

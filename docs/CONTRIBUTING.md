@@ -61,20 +61,21 @@ have.
 ## A matrix of cases
 
 An entry of `cases` with `start` and `count` stands for every combination of the
-listed sources, flows and sinks:
+listed sources, flows and sinks. At the end of `extended.yaml`, with `start` set
+to the next free number:
 
-    - {start: 20001, count: 4, group: xss-00, source: [form, cookie], flow: [assign], sink: [xss_fstring, xss_html_escape], page: email_password_form, default: bar}
+    - {start: 1548, count: 4, group: xss-00, source: [form, form_getlist], flow: [assign], sink: [xss_fstring, xss_percent_format], page: email_password_form, default: bar}
 
 `source`, `flow` and `sink` are lists, even with one name in them. Numbers are
 given from `start` in list order, the source varying slowest and the sink
 fastest:
 
-| number | source | flow   | sink            |
-|--------|--------|--------|-----------------|
-| 20001  | form   | assign | xss_fstring     |
-| 20002  | form   | assign | xss_html_escape |
-| 20003  | cookie | assign | xss_fstring     |
-| 20004  | cookie | assign | xss_html_escape |
+| number | source       | flow   | sink               |
+|--------|--------------|--------|--------------------|
+| 1548   | form         | assign | xss_fstring        |
+| 1549   | form         | assign | xss_percent_format |
+| 1550   | form_getlist | assign | xss_fstring        |
+| 1551   | form_getlist | assign | xss_percent_format |
 
 `group`, `page`, `default`, `params` and `header` are shared, so all sinks must
 be of one category and every source must suit the page. No combination is
