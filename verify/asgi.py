@@ -21,6 +21,7 @@ browser would not deliver as they are raise CannotSend instead.
 import re
 import urllib.parse
 
+import httpx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -62,7 +63,21 @@ class Headers:
         return self._headers.get_list(name)
 
 
+class Failed:
+    """The answer of a server to a request whose handler raised."""
+    status_code = 500
+
+    def __init__(self, exception):
+        self.error = f'{type(exception).__name__}: {exception}'
+        self.headers = Headers(httpx.Headers())
+
+    def get_data(self, as_text=False):
+        return 'Internal Server Error' if as_text else b'Internal Server Error'
+
+
 class Response:
+    error = None
+
     def __init__(self, response):
         self.status_code = response.status_code
         self.headers = Headers(response.headers)
@@ -74,9 +89,8 @@ class Response:
 
 class Client:
     def __init__(self, app):
-        # Like Flask's: an error is an answer, and a redirect is not followed.
-        self._client = TestClient(app, base_url='http://localhost',
-                                  raise_server_exceptions=False, follow_redirects=False)
+        # A redirect is not followed. An error is turned into an answer in open().
+        self._client = TestClient(app, base_url='http://localhost', follow_redirects=False)
         self._cookies = []
 
     def set_cookie(self, name, value):
@@ -103,7 +117,10 @@ class Client:
                 sent['content-type'] = content_type.encode()
         elif data is not None:
             body['data'] = data
-        return Response(self._client.request(method, path, headers=sent, **body))
+        try:
+            return Response(self._client.request(method, path, headers=sent, **body))
+        except Exception as error:
+            return Failed(error)
 
 
 class App:

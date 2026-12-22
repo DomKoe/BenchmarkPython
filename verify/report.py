@@ -144,7 +144,7 @@ SUITES = {
     'fastapi': ('FastAPI suite',
                 'The second framework, served by `app_fastapi.py`, verified in the same run and '
                 'gated on its own list. Requests go through Starlette\'s test client, not a '
-                'server. A safe case is sent the further attacks its sink lists.'),
+                'server. Every safe case is sent the attacks of its category and its sink.'),
 }
 
 

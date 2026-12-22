@@ -17,7 +17,9 @@ work.
 
 No such case, because all their cases are labelled safe: `sources/header_flag`,
 `sources/header_flag_helper`, `sources/header_flag_string`,
-`sources/session_flag`, `sinks/cookie_header_string`.
+`sources/session_flag`, `sinks/cookie_header_string`,
+`sinks/path_open_write_alt`, `sinks/xpath_elementpath_apostrophe_check`,
+`sinks/xpath_lxml_apostrophe_check`, `sinks/xpath_lxml_variables`.
 
 Vulnerable cases, but none confirmed: none.
 
@@ -87,7 +89,7 @@ Safe cases confirmed by observing what the sink receives: 6.
 
 The second framework, served by `app_fastapi.py`, verified in the same run and
 gated on its own list. Requests go through Starlette's test client, not a
-server. A safe case is sent the further attacks its sink lists.
+server. Every safe case is sent the attacks of its category and its sink.
 
 | Outcome | Cases |
 |---|---|
@@ -139,12 +141,12 @@ affects its score.
 ## What "confirmed" means, and what it does not
 
 - A vulnerable case is confirmed when the probe for its category works.
-- A safe case is confirmed when that probe fails and a harmless request is
-  accepted: the answer has a status below 400 and does not contain any error or
-  rejection text the sink declares (`error_text`). If the sink declares a
-  `success_text`, the answer must contain it. So a probe that fails only
-  because the sink always fails does not count. This shows that this probe does
-  not work, not that no attack exists.
+- A safe case is confirmed when the probe and every listed attack fail (see
+  "Attacks on safe cases") and a harmless request is accepted: the answer has a
+  status below 400 and does not contain any error or rejection text the sink
+  declares (`error_text`). If the sink declares a `success_text`, the answer must
+  contain it. So an attack that fails only because the sink always fails does not
+  count.
 - Some safe cases are confirmed in a second way, because their sink fails on
   everything: by the declared source and flow the client value never reaches it,
   so it gets a fixed value such as `bob`, which it cannot process or refuses.
@@ -160,14 +162,6 @@ affects its score.
   `list_pop_safe` is such a flow: an empty value gives the sink another fixed
   text. The check also requires that the sink body does not name `param`, `bar`,
   `request` or `session` apart from that one variable.
-- A JSON case is probed with text values only, unless its sink lists `attacks`.
-  A client can also send a list or a boolean. `@emplid=$name` with a boolean
-  matches every row, so case 1336, the safe JSON XPath case, uses a flow that
-  drops the value instead of that sink.
-- The safe sinks added for the category balance (from case 1455) list further
-  attacks in their header, including non-string values. Every case of such a sink
-  is sent each of them, and any that works contradicts it. Earlier safe sinks of
-  the extended suite are sent the probe only.
 - A sink that declares `rejects_all` must refuse the harmless request too. Its
   cases are confirmed, and listed in the report under
   `safe_because_every_input_is_rejected`. If it accepts the harmless value, the
@@ -181,6 +175,35 @@ affects its score.
 - Property categories are checked by observation: the digest length (hashing),
   use of the non-cryptographic `random` functions (randomness), and the `Secure`
   flag (cookies).
+
+## Attacks on safe cases
+
+One failing probe says little, so every safe case is also sent the `attacks` and
+`shapes` its category lists in `generator/categories.yaml`, and any its sink
+adds. `shapes` are values such as `null` or a number, sent to see that nothing
+goes wrong; `attacks` are meant to work somewhere.
+
+- **Every attack can succeed.** The run fails if a value in `attacks` works
+  against no unsafe sink of its category. Where the suite has no sink with the
+  right weakness, `verify/witnesses/` holds a small unsafe one that is not part
+  of any suite.
+- **A safe sink must hold on its own.** A case can be safe only because its
+  source or flow is. The run also attacks every Flask sink declared safe with the
+  value handed straight to it, from a JSON body and from a form field, and fails
+  if anything gets through. The two FastAPI-only safe sinks are covered by their
+  cases.
+- **An error is not a refusal.** If an attack ends in a server error, the case is
+  not verifiable unless the source or flow raised before the sink was reached,
+  the sink receives no client value, or the sink's header declares that error
+  (`raises:`).
+- **What the oracles accept.** A redirect counts if a browser would go to the
+  other host, however the address is written. Markup counts if any script element
+  or event handler carries the marker. A header value that a server would refuse
+  is not sent.
+
+The lists are finite. A confirmed safe case has withstood these values, which
+does not show that no other attack exists. The browser rules are a model, not a
+browser.
 
 ## Observations for review
 

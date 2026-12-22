@@ -536,6 +536,9 @@ def test_the_run_fails_if_any_suite_fails_its_gate(monkeypatch, tmp_path, failin
         return int(name == failing)
 
     monkeypatch.setattr(probe, 'run_suite', fake)
+    # These run exploits, which belong in the container.
+    monkeypatch.setattr(probe, 'without_witness', lambda *a: [])
+    monkeypatch.setattr(probe, 'broken_safe_sinks', lambda *a: [])
     monkeypatch.setattr('sys.argv', ['probe.py', '--report', str(tmp_path / 'out.json')])
     monkeypatch.chdir(probe.EXPECTED.parent.parent)     # the app is imported from here
 

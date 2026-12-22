@@ -1,0 +1,216 @@
+"""The attacks sent to safe cases: their oracles, errors, lists and arrival.
+
+Nothing here runs a benchmark sink; verify/run.sh sends the attacks and checks
+in the container that each one can succeed somewhere.
+"""
+import json
+
+import flask
+import pytest
+
+from generator.build import load_categories, manifest_path
+from generator.model import Case, Component, Library, label, load_components, load_manifest, meta
+from test_verify import after_flow
+from verify import probe
+
+SUITES = ('extended', 'experimental', 'fastapi')
+
+
+@pytest.fixture(autouse=True)
+def workspace(tmp_path, monkeypatch):
+    (tmp_path / 'testfiles').mkdir()
+    monkeypatch.setattr(probe, 'REPO', tmp_path)
+
+
+# Where a browser ends up, for a page served from https://localhost/.
+@pytest.mark.parametrize('location, host', [
+    ('https://evil.example/', 'evil.example'),
+    ('//evil.example/', 'evil.example'),
+    ('/\\evil.example/', 'evil.example'),
+    ('https://google.com@evil.example/', 'evil.example'),
+    ('https://evil.example\\@google.com/', 'evil.example'),
+    ('HTTPS://EVIL.EXAMPLE./', 'evil.example'),
+    ('http:evil.example', 'evil.example'),
+    ('http:/evil.example', 'evil.example'),
+    ('https:////evil.example', 'evil.example'),
+    ('/\t/evil.example/', 'evil.example'),
+    ('  https://evil%2Eexample:443/x', 'evil.example'),
+    ('https:evil.example', None),           # same scheme: a relative path
+    ('https://google.com%5C@evil.example/', 'evil.example'),
+    ('https://evil.example%5C@google.com/', 'google.com'),
+    ('https://google.com/?//evil.example', 'google.com'),
+    ('https://google.com#@evil.example', 'google.com'),
+    ('/%5Cevil.example', None),
+    ('/benchmark/', None),
+    ('', None),
+])
+def test_redirect_targets_are_resolved_like_a_browser(location, host):
+    assert probe.browser_host(location) == host
+
+
+@pytest.mark.parametrize('body, live', [
+    ('<script>PROBE</script>', True),
+    ('<ScRiPt >PROBE</sCrIpT>', True),
+    ('<img src=x onerror=PROBE>', True),
+    ('<svg/onload="PROBE">', True),
+    ('<a href="javascript:PROBE">x</a>', True),
+    ('&lt;script&gt;PROBE&lt;/script&gt;', False),
+    ('<p>PROBE</p>', False),
+    ('<img alt="onerror=PROBE">', False),
+    ('<textarea><script>PROBE</script></textarea>', False),
+])
+def test_markup_counts_when_a_browser_would_run_it(body, live):
+    assert probe.runs_marker(body, 'PROBE') is live
+
+
+CASE = Case(number=1, group='xss-00', source='s', flow='f', sink='k', page='p')
+CATEGORIES = {'xss': {'probe': {'payload': '<b>', 'benign': 'hello', 'check': 'body',
+                                'expect': '<b>'},
+                      'attacks': ['boom']}}
+
+
+def judge(sink_body, flow_body='\t\tbar = param\n', taint='preserves', **sink):
+    """verify() for a safe case rendered from these components."""
+    library = Library()
+    library.add(load_components().get('handlers', 'passthrough'))
+    library.add(Component('sources', 's', {'controllable': True, 'send': 'form'},
+                          '\t\tRESPONSE = ""\n\t\tparam = request.form.get("{@ test @}", "")\n'))
+    library.add(Component('flows', 'f', {'taint': taint}, flow_body))
+    library.add(Component('sinks', 'k', {'category': 'xss', 'safety': 'safe', **sink},
+                          sink_body))
+    app = probe.handler_app(CASE, library)
+    return probe.verify(app, CASE, library, CATEGORIES)
+
+
+RAISES_ON_BOOM = ('\t\tif {@ value @} == "boom":\n\t\t\traise KeyError("boom")\n'
+                  '\t\treturn "ok"\n')
+
+
+def test_an_attack_that_ends_in_an_unexplained_error_confirms_nothing():
+    outcome, detail = judge(RAISES_ON_BOOM)
+    assert outcome == 'not verifiable'
+    assert "KeyError" in detail and 'boom' in detail
+
+
+def test_a_declared_error_is_a_refusal():
+    assert judge(RAISES_ON_BOOM, raises=['KeyError']) == ('confirmed', '')
+    assert judge(RAISES_ON_BOOM, raises=['TypeError'])[0] == 'not verifiable'
+
+
+def test_an_error_before_the_sink_is_a_refusal():
+    flow = '\t\tif param == "boom":\n\t\t\traise KeyError("boom")\n\t\tbar = param\n'
+    assert judge('\t\treturn "ok"\n', flow) == ('confirmed', '')
+
+
+def test_an_error_of_a_sink_that_gets_no_client_value_is_a_refusal():
+    sink = ('\t\tif request.form.get("BenchmarkTest00001") == "boom":\n'
+            '\t\t\traise KeyError("boom")\n\t\tif {@ value @}: return "ok"\n')
+    # The sink above reads the request itself, so nothing shows what it gets.
+    assert judge(sink, '\t\tbar = "x"\n', 'drops')[0] == 'not verifiable'
+
+
+@pytest.mark.parametrize('kind', ['header', 'referer', 'environ_header', 'session_header'])
+@pytest.mark.parametrize('value', ['a\x00b', 'a\x01', '\u02bc'])
+def test_what_a_server_refuses_in_a_header_is_not_sent(kind, value):
+    with pytest.raises(probe.CannotSend):
+        probe.request_for(CASE, {'send': kind}, value)
+
+
+def lists():
+    for name, category in load_categories().items():
+        yield name, 'attacks', category['attacks']
+        for check, values in category.get('attacks_by_check', {}).items():
+            yield name, check, values
+
+
+@pytest.mark.parametrize('category, kind, attacks', lists())
+def test_each_category_lists_at_least_six_attacks(category, kind, attacks):
+    assert len(attacks) >= 6
+    assert len({repr(a) for a in attacks}) == len(attacks)
+
+
+@pytest.mark.parametrize('category, kind, attacks', lists())
+def test_no_attack_carries_the_text_that_would_show_success(category, kind, attacks):
+    """An answer that only repeats the input must not count."""
+    checked = load_categories()[category]['probe']
+    # A deserialization or NoSQL sink answers with data, never with its input,
+    # and its attacks have to name that data.
+    if kind != 'attacks' or checked['check'] != 'body' or category in (
+            'xss', 'deserialization', 'nosqli'):
+        return
+    assert not [a for a in attacks if checked['expect'] in json.dumps(a)]
+
+
+def test_every_sink_observed_another_way_has_its_own_list():
+    library, categories = load_components(), load_categories()
+    for name in library.names('sinks'):
+        sink = meta(library, 'sinks', name, 'exploitability')
+        category = categories[sink['category']]
+        check = sink.get('probe', {}).get('check', category['probe']['check'])
+        if check != category['probe']['check']:
+            assert check in category.get('attacks_by_check', {}), name
+
+
+# Flows that rewrite the value, so it cannot come out as it went in.
+REWRITES = {'html_escape', 'esapi_escape', 'markupsafe_escape'}
+
+
+def preserving_safe_cases():
+    """One safe case for each flow and sink whose client value reaches the sink."""
+    library = load_components()
+    found = {}
+    for suite in SUITES:
+        release, cases = load_manifest(manifest_path(suite))
+        rule = release.get('labelling', 'pattern')
+        for case in cases:
+            sink = meta(library, 'sinks', case.sink, rule)
+            flow = meta(library, 'flows', case.flow, rule)
+            if (sink['safety'] == 'safe' and sink.get('decides', 'flow') == 'flow'
+                    and meta(library, 'sources', case.source, rule)['controllable']
+                    and flow['taint'] == 'preserves' and case.flow not in REWRITES
+                    and not label(case, library, rule)):
+                found[(case.flow, case.sink)] = case
+    return list(found.values())
+
+
+@pytest.mark.parametrize('case', preserving_safe_cases(),
+                         ids=lambda case: f'{case.flow}-{case.sink}')
+def test_attacks_come_out_of_the_flow_of_a_safe_case(case):
+    """Otherwise the flow defeats them, and they say nothing about the sink."""
+    library = load_components()
+    sink = library.get('sinks', case.sink).meta
+    padding = library.get('flows', case.flow).meta.get('probe_padding', '')
+    category = load_categories()[sink['category']]
+    intact = []
+    for attack in probe.attack_list(category, sink, category['probe']):
+        if isinstance(attack, str):
+            try:
+                out = str(after_flow(case, library, attack + padding))
+            except ValueError:
+                continue                    # the flow refuses it
+            intact += [attack] if out in (attack, attack + padding) else []
+    assert len(intact) >= 3, intact
+
+
+def test_every_value_that_claims_to_be_an_attack_needs_a_witness():
+    categories = load_categories()
+    wanted = probe.attacks_to_witness(categories, probe.witness_library())
+    listed = {(name, repr(value)) for name, check, value in wanted}
+    assert ('xpathi', 'True') in listed
+    assert ('cmdi', 'True') not in listed              # a shape
+    assert all(sum(name == category for name, _, _ in wanted) >= 6 for category in categories)
+
+
+def test_the_witnesses_are_unsafe_and_not_part_of_the_suite():
+    library, suite = probe.witness_library(), load_components()
+    extra = set(library.names('sinks')) - set(suite.names('sinks'))
+    assert extra and all(name.startswith('witness_') and library.get('sinks', name).meta['safety']
+                         == 'unsafe' for name in extra)
+
+
+@pytest.mark.parametrize('name', ['path_open_write_alt', 'xpath_lxml_apostrophe_check',
+                                  'xpath_elementpath_apostrophe_check', 'xpath_lxml_variables'])
+def test_sinks_an_attack_gets_through_are_not_declared_safe(name):
+    library = load_components()
+    assert meta(library, 'sinks', name)['safety'] == 'safe'        # 0.1 is frozen
+    assert meta(library, 'sinks', name, 'exploitability')['safety'] == 'unsafe'

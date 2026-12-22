@@ -1,0 +1,8 @@
+---
+{category: ssti, safety: unsafe}
+---
+		import flask
+
+		RESPONSE += flask.render_template_string('{{ ' + {@ value @} + ' }}')
+
+		return RESPONSE

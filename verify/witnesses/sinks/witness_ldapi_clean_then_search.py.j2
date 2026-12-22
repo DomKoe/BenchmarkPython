@@ -1,0 +1,16 @@
+---
+{category: ldapi, safety: unsafe}
+---
+		import unicodedata
+		import helpers.ldap
+		import ldap3
+
+		text = unicodedata.normalize('NFKC', {@ value @}).replace('\0', '').strip()
+		conn = helpers.ldap.get_connection()
+		conn.search('ou=users,ou=system', f'(&(objectclass=person)(uid={text}))',
+			attributes=ldap3.ALL_ATTRIBUTES)
+		for e in conn.entries:
+			RESPONSE += f'Address: {e["street"]}<br>'
+		conn.unbind()
+
+		return RESPONSE

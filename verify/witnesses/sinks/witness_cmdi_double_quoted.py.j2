@@ -1,0 +1,10 @@
+---
+{category: cmdi, safety: unsafe}
+---
+		import subprocess
+		import helpers.utils
+
+		proc = subprocess.run(['sh', '-c', f'echo "{{@ value @}}"'], capture_output=True, encoding="utf-8")
+		RESPONSE += helpers.utils.commandOutput(proc)
+
+		return RESPONSE

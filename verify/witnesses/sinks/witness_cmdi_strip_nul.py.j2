@@ -1,0 +1,11 @@
+---
+{category: cmdi, safety: unsafe}
+---
+		import subprocess
+		import helpers.utils
+
+		text = str({@ value @}).replace('\0', '')
+		proc = subprocess.run(['sh', '-c', f'echo {text}'], capture_output=True, encoding="utf-8")
+		RESPONSE += helpers.utils.commandOutput(proc)
+
+		return RESPONSE

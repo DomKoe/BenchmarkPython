@@ -1,0 +1,11 @@
+---
+{category: sqli, safety: unsafe}
+---
+		import helpers.db_sqlite
+
+		sql = f'SELECT username from USERS where {{@ value @}} = \'User01\''
+		cur = helpers.db_sqlite.get_connection().cursor()
+		cur.execute(sql)
+		RESPONSE += helpers.db_sqlite.results(cur, sql)
+
+		return RESPONSE

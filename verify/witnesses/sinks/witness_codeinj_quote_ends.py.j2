@@ -1,0 +1,11 @@
+---
+{category: codeinj, safety: unsafe}
+---
+		import unicodedata
+
+		text = unicodedata.normalize('NFKC', {@ value @})
+		if not text.startswith(('\'', 'str', '"', '(', 'f')):
+			return 'Rejected.'
+		RESPONSE += eval(text)
+
+		return RESPONSE

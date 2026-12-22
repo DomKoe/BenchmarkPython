@@ -1,0 +1,5 @@
+---
+{category: redirect, safety: unsafe}
+---
+		# Turns backslashes into slashes after whatever was checked.
+		return RESPONSE, 302, {'Location': {@ value @}.replace('\\', '/')}

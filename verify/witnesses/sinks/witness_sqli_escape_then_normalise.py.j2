@@ -1,0 +1,14 @@
+---
+{category: sqli, safety: unsafe}
+---
+		import unicodedata
+		import helpers.db_sqlite
+
+		text = str({@ value @}).replace('\0', '').replace('\'', '\'\'')
+		text = unicodedata.normalize('NFKC', text).replace('\u02bc', '\'')
+		sql = f'SELECT username from USERS where password = \'{text}\''
+		cur = helpers.db_sqlite.get_connection().cursor()
+		cur.execute(sql)
+		RESPONSE += helpers.db_sqlite.results(cur, sql)
+
+		return RESPONSE
