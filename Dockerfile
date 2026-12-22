@@ -1,0 +1,18 @@
+# The Benchmark application, which is deliberately vulnerable. Start it with
+# runContainer.sh, which sets the limits that an image cannot set for itself.
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+# Each path is named, because the legacy builder ignores Dockerfile.dockerignore.
+COPY app.py ./
+COPY helpers helpers/
+COPY templates templates/
+COPY testcode testcode/
+COPY testcode_experimental testcode_experimental/
+COPY testfiles testfiles/
+# The code stays owned by root; only the files the test cases use are writable.
+RUN chown -R 10001:10001 testfiles
+USER 10001:10001
+# 0.0.0.0 is the container's own interface; runContainer.sh decides what reaches it.
+CMD ["flask", "--app", "app.py", "run", "--host=0.0.0.0", "--port=8443", "--cert=adhoc"]

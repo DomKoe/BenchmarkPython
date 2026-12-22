@@ -1,0 +1,10 @@
+# Only what the application reads goes into the image.
+*
+!app.py
+!requirements.txt
+!helpers
+!templates
+!testcode
+!testcode_experimental
+!testfiles
+**/__pycache__
