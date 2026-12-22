@@ -1,0 +1,8 @@
+---
+{controllable: true, send: upload}
+---
+		RESPONSE = ""
+
+		param = ''
+		if '{@ test @}' in request.files:
+			param = request.files['{@ test @}'].read().decode('utf-8')

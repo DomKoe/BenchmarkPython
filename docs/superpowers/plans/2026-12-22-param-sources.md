@@ -111,7 +111,7 @@ Header-fed sources get single-line default values.
   vulnerable and the safe cases, at least 4 flows and 8 categories.
 - `test_session_fed_trust_cases_are_not_safe`: no case labelled safe combines a
   trust sink with a handler that stores the client header in the session.
-- `test_yaml_attack_is_checked_for_all_eight_cases`: 1312 and 1344 join the list.
+- `test_yaml_attack_is_checked_for_all_eight_cases`, renamed to `..._the_listed_cases`: 1312 and 1344 join the list.
 - Gates: `generate --check`, `pytest -q`, `verify/run.sh` with 0 contradicted, the
   eight vulnerable upload cases added to `not_reached_by_crawler`, and a
   regenerated results document.

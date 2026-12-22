@@ -1,11 +1,11 @@
-# Verification results, extended suite 0.3
+# Verification results, extended suite 0.4
 
 Produced with `verify/run.sh`: every case is sent a probe inside a container
 without network access.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 1,298 |
+| Confirmed | 1,362 |
 | Contradicted | 0 |
 | Not verifiable | 8 |
 
@@ -29,14 +29,15 @@ Components without a confirmed case of either label: `sources/header_flag`,
 
 Every confirmed vulnerable case is replayed using only its entry in
 `data/benchmark-crawler-http.xml`, built the way the BenchmarkUtils crawler
-builds requests. Not exercised: 17.
+builds requests. Not exercised: 25.
 
 - The probe has `/` in a header name, which RFC 9110 does not allow. The
   verifier's model of the crawler refuses such names; the real crawler was not
   tested: 00610, 00612, 00613, 00615, 00618, 00619, 00620, 00654, 00655.
 - The case reads a file upload, which the BenchmarkUtils crawler cannot send;
   see [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28): 01235,
-  01245, 01255, 01265, 01275, 01281, 01289, 01297.
+  01245, 01255, 01265, 01275, 01281, 01289, 01297, 01307, 01309, 01311, 01313,
+  01315, 01317, 01319, 01321.
 
 ## Not verifiable
 
@@ -51,7 +52,7 @@ builds requests. Not exercised: 17.
 
 ## Safe cases confirmed in another way
 
-Confirmed by observing what the sink receives: 68.
+Confirmed by observing what the sink receives: 74.
 
 Safe because the sink rejects every input
 (`safe_because_every_input_is_rejected`): 29, namely 00009, 00010, 00090,
@@ -100,6 +101,9 @@ affects its score.
   `list_pop_safe` is such a flow: an empty value gives the sink another fixed
   text. The check also requires that the sink body does not name `param`, `bar`,
   `request` or `session` apart from that one variable.
+- A JSON case is probed with text values only. A client can also send a list or a
+  boolean. `@emplid=$name` with a boolean matches every row, so the safe JSON
+  XPath cases use a flow that drops the value instead of that sink.
 - A sink that declares `rejects_all` must refuse the harmless request too. Its
   cases are confirmed, and listed in the report under
   `safe_because_every_input_is_rejected`. If it accepts the harmless value, the
