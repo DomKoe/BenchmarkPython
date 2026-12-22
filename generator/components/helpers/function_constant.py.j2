@@ -1,7 +1,6 @@
 ---
 
 ---
-def _{@ test @}_label(value):
-	seen = [value]
-	seen.append('fixed_label')
-	return seen[-1]
+def _{@ test @}_prepare(value):
+	items = [value, 'amber']
+	return items[1]

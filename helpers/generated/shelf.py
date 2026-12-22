@@ -14,6 +14,6 @@ PURPOSE. See the GNU General Public License for more details.
   Created: 2026
 '''
 
-def forward(value):
-	queue = ['unused', value]
-	return queue.pop()
+def process(value):
+	table = {'first': value, 'second': 'linen'}
+	return table['first']

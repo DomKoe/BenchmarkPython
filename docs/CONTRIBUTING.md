@@ -14,7 +14,7 @@ web pages, the crawler file, `openapi.yaml` or the expected results by hand: CI 
 |---|---|
 | `sources/` | `controllable`: can the client choose the value? `send`: how the probe delivers it. Optional `handler`, `helper`, `cannot_carry`, `cross_site`, `probe`. |
 | `flows/` | `taint`: `preserves` or `drops`. Optional `transform` (`html-escape`), `probe_padding`, `helper`. |
-| `helpers/` | Code a source or flow names in `helper`. It is written into the case's module; with `module: true` it is generated once as `helpers/generated/<name>.py`, which the component imports. |
+| `helpers/` | Code a source or flow names in `helper`. It is written into the case's module; with `module: <name>` it is generated once as `helpers/generated/<name>.py`, which the component imports. Names and literals that reach generated code must not hint at the label. |
 | `sinks/` | `category`, `safety`: `safe` or `unsafe`. Optional `decides`, `neutralised_by`, `probe`, `error_text`, `success_text`, `rejects_all`, `needs`, `needs_cross_site`. |
 
 Each file is a YAML header between `---` lines followed by the code. Placeholders

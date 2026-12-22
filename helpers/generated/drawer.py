@@ -14,6 +14,6 @@ PURPOSE. See the GNU General Public License for more details.
   Created: 2026
 '''
 
-def describe(value):
-	table = {'given': value, 'shown': 'module_default'}
-	return table['shown']
+def process(value):
+	table = {'first': value, 'second': 'linen'}
+	return table['second']

@@ -20,9 +20,14 @@ from helpers.utils import escape_for_html
 import asyncio
 
 
-async def _BenchmarkTest01437_fetch(value):
+async def _BenchmarkTest01437_echo(value):
 	await asyncio.sleep(0)
 	return value
+
+
+async def _BenchmarkTest01437_collect(value):
+	answers = await asyncio.gather(_BenchmarkTest01437_echo(value), _BenchmarkTest01437_echo('pearl'))
+	return answers[0]
 
 
 def init(app):
@@ -40,7 +45,7 @@ def init(app):
 		if values:
 			param = values[0]
 
-		bar = asyncio.run(_BenchmarkTest01437_fetch(param))
+		bar = asyncio.run(_BenchmarkTest01437_collect(param))
 
 		import platform
 		import subprocess

@@ -37,9 +37,12 @@ def build(manifest, library=None):
             case, library, _template('module.py.j2'), _template(f'header-{case.header}.txt'))
         for kind, name in (('sources', case.source), ('flows', case.flow)):
             helper = library.get(kind, name).meta.get('helper')
-            if helper and library.get('helpers', helper).meta.get('module'):
-                files[f'helpers/generated/{helper}.py'] = render_module(
-                    helper, library, _template('header-added.txt'))
+            module = helper and library.get('helpers', helper).meta.get('module')
+            if module:
+                path = f'helpers/generated/{module}.py'
+                content = render_module(helper, library, _template('header-added.txt'))
+                if files.setdefault(path, content) != content:
+                    raise ValueError(f'{case.name}: two helpers claim {path}')
         page, crawler_entry, openapi_entry = render_page(case, library)
         files[f'templates/web/{case.group}/{case.name}.html'] = page
         crawler.append(crawler_entry)

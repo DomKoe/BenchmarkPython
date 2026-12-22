@@ -34,9 +34,9 @@ def init(app):
 		if not param:
 			param = ""
 
-		import helpers.generated.module_constant
+		import helpers.generated.drawer
 
-		bar = helpers.generated.module_constant.describe(param)
+		bar = helpers.generated.drawer.process(param)
 
 		import helpers.db_sqlite
 

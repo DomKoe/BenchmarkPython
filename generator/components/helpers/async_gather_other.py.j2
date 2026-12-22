@@ -9,6 +9,6 @@ async def _{@ test @}_echo(value):
 	return value
 
 
-async def _{@ test @}_second(value):
-	results = await asyncio.gather(_{@ test @}_echo(value), _{@ test @}_echo('second_result'))
-	return results[1]
+async def _{@ test @}_collect(value):
+	answers = await asyncio.gather(_{@ test @}_echo(value), _{@ test @}_echo('pearl'))
+	return answers[1]

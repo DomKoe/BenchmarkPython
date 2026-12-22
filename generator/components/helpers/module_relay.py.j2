@@ -1,6 +1,6 @@
 ---
-{module: true}
+{module: shelf}
 ---
-def forward(value):
-	queue = ['unused', value]
-	return queue.pop()
+def process(value):
+	table = {'first': value, 'second': 'linen'}
+	return table['first']

@@ -32,9 +32,9 @@ def init(app):
 		if values:
 			param = values[0]
 
-		import helpers.generated.module_relay
+		import helpers.generated.shelf
 
-		bar = helpers.generated.module_relay.forward(param)
+		bar = helpers.generated.shelf.process(param)
 
 		if not bar.startswith('\'') or not bar.endswith('\'') or '\'' in bar[1:-1]:
 			RESPONSE += (

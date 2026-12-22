@@ -15,13 +15,16 @@ value across a boundary. Cases 1371-1454; the suite stays at 0.4.
 - A flow header may name a `helper:`, as a source header does. Each flow has one,
   with the flow's name.
 - A helper is written into the case's module, unless its header says
-  `module: true`. Then it is generated once as `helpers/generated/<name>.py`, and
-  the flow imports it. `helpers/generated/*.py` joins `OWNED` in
+  `module: <name>`. Then it is generated once as `helpers/generated/<name>.py`,
+  and the flow imports it. `helpers/generated/*.py` joins `OWNED` in
   `generator/generate.py`.
 - A keeping flow returns the object it was given, so no probe needs padding.
 - A dropping flow passes `param` over the boundary and returns a constant. It
   does not branch on the value or call a method of it, so it drops empty values,
   lists, other non-strings and very long values alike.
+- Generated code must not tell the two flows of a kind apart by name: both use
+  the same identifiers and literals, and the two modules have unrelated neutral
+  names (`shelf`, `drawer`). They differ only in which item is returned.
 - Async uses `asyncio.run` in the synchronous handler. No new dependency.
 
 ## Matrix

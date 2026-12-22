@@ -25,9 +25,9 @@ async def _BenchmarkTest01443_echo(value):
 	return value
 
 
-async def _BenchmarkTest01443_second(value):
-	results = await asyncio.gather(_BenchmarkTest01443_echo(value), _BenchmarkTest01443_echo('second_result'))
-	return results[1]
+async def _BenchmarkTest01443_collect(value):
+	answers = await asyncio.gather(_BenchmarkTest01443_echo(value), _BenchmarkTest01443_echo('pearl'))
+	return answers[1]
 
 
 def init(app):
@@ -44,7 +44,7 @@ def init(app):
 		if not param:
 			param = ""
 
-		bar = asyncio.run(_BenchmarkTest01443_second(param))
+		bar = asyncio.run(_BenchmarkTest01443_collect(param))
 
 		import yaml
 

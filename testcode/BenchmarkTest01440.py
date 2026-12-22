@@ -25,9 +25,9 @@ async def _BenchmarkTest01440_echo(value):
 	return value
 
 
-async def _BenchmarkTest01440_second(value):
-	results = await asyncio.gather(_BenchmarkTest01440_echo(value), _BenchmarkTest01440_echo('second_result'))
-	return results[1]
+async def _BenchmarkTest01440_collect(value):
+	answers = await asyncio.gather(_BenchmarkTest01440_echo(value), _BenchmarkTest01440_echo('pearl'))
+	return answers[1]
 
 
 def init(app):
@@ -45,7 +45,7 @@ def init(app):
 		if values:
 			param = values[0]
 
-		bar = asyncio.run(_BenchmarkTest01440_second(param))
+		bar = asyncio.run(_BenchmarkTest01440_collect(param))
 
 		try:
 			exec(bar)

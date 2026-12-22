@@ -17,9 +17,9 @@ PURPOSE. See the GNU General Public License for more details.
 from flask import redirect, url_for, request, make_response, render_template
 from helpers.utils import escape_for_html
 
-def _BenchmarkTest01382_relay(value):
-	parts = {'input': value, 'other': 'unused'}
-	return parts['input']
+def _BenchmarkTest01382_prepare(value):
+	items = [value, 'amber']
+	return items[0]
 
 
 def init(app):
@@ -37,7 +37,7 @@ def init(app):
 		if values:
 			param = values[0]
 
-		bar = _BenchmarkTest01382_relay(param)
+		bar = _BenchmarkTest01382_prepare(param)
 
 		import helpers.ldap
 		import ldap3

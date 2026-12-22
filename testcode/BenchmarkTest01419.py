@@ -32,9 +32,9 @@ def init(app):
 		if values:
 			param = values[0]
 
-		import helpers.generated.module_constant
+		import helpers.generated.drawer
 
-		bar = helpers.generated.module_constant.describe(param)
+		bar = helpers.generated.drawer.process(param)
 
 		try:
 			RESPONSE += (

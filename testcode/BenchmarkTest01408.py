@@ -19,11 +19,11 @@ from helpers.utils import escape_for_html
 
 class _BenchmarkTest01408_Holder:
 	def __init__(self, value):
-		self.value = value
-		self.fallback = 'stored_default'
+		self.first = value
+		self.second = 'cedar'
 
 	def read(self):
-		return self.value
+		return self.first
 
 
 def init(app):

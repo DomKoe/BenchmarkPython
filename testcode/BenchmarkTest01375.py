@@ -17,10 +17,9 @@ PURPOSE. See the GNU General Public License for more details.
 from flask import redirect, url_for, request, make_response, render_template
 from helpers.utils import escape_for_html
 
-def _BenchmarkTest01375_label(value):
-	seen = [value]
-	seen.append('fixed_label')
-	return seen[-1]
+def _BenchmarkTest01375_prepare(value):
+	items = [value, 'amber']
+	return items[1]
 
 
 def init(app):
@@ -37,7 +36,7 @@ def init(app):
 		if not param:
 			param = ""
 
-		bar = _BenchmarkTest01375_label(param)
+		bar = _BenchmarkTest01375_prepare(param)
 
 		import os
 		import subprocess

@@ -120,8 +120,7 @@ def test_generated_modules_use_no_undefined_names():
 
 # One case per dropping flow whose sink fails on the constant, so that the
 # verifier observes what reaches the sink: case number, constant.
-OBSERVED = {1377: 'fixed_label', 1398: 'stored_default', 1419: 'module_default',
-            1440: 'second_result'}
+OBSERVED = {1377: 'amber', 1398: 'cedar', 1419: 'linen', 1440: 'pearl'}
 
 
 @pytest.mark.parametrize('number', OBSERVED)
@@ -149,7 +148,7 @@ def test_the_verifier_observes_the_constant_behind_a_helper(number):
 def test_a_module_helper_of_a_source_is_generated_and_inline_ones_appear_once(tmp_path):
     """No committed case does either, so build a small suite that does."""
     library = load_components()
-    library.add(Component('helpers', 'mod', {'module': True}, 'def keep(v):\n\treturn v\n'))
+    library.add(Component('helpers', 'mod', {'module': 'mod'}, 'def keep(v):\n\treturn v\n'))
     library.add(Component('helpers', 'shared', {}, 'def _shared(v):\n\treturn v\n'))
     form = library.get('sources', 'form')
     library.add(Component('sources', 'from_module', {**form.meta, 'helper': 'mod'}, form.body))
@@ -165,3 +164,66 @@ def test_a_module_helper_of_a_source_is_generated_and_inline_ones_appear_once(tm
     assert 'def keep(v):' in built['helpers/generated/mod.py']
     assert 'def keep(v):' not in built['testcode/BenchmarkTest00001.py']
     assert built['testcode/BenchmarkTest00002.py'].count('def _shared(v):') == 1
+
+
+# Words that would tell a reader, or a tool, which of the two flows it is looking at.
+HINTS = ('relay', 'constant', 'label', 'default', 'fixed', 'safe', 'unsafe', 'other',
+         'unused', 'fallback', 'keep', 'drop', 'taint', 'clean', 'result_')
+
+
+def words(code):
+    """The identifiers, module names and string literals of a piece of Python."""
+    found = set()
+    for node in ast.walk(ast.parse(code)):
+        for field in ('id', 'attr', 'name', 'arg', 'asname'):
+            if isinstance(getattr(node, field, None), str):
+                found.add(getattr(node, field))
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            found.add(node.value)
+    return found
+
+
+def module_name(flow):
+    library = load_components()
+    helper = library.get('helpers', library.get('flows', flow).meta['helper'])
+    return helper.meta.get('module')
+
+
+def flow_words(flow):
+    """The words the flow and its helper bring into generated code."""
+    library = load_components()
+    flow_part = library.get('flows', flow)
+    context = {'test': 'BenchmarkTest00001'}
+    code = textwrap.dedent(render_text(flow_part.body, context)) + '\n' + render_text(
+        library.get('helpers', flow_part.meta['helper']).body, context)
+    module = module_name(flow)
+    return words(code) | ({module} if module else set())
+
+
+@pytest.mark.parametrize('name', KEEPING + DROPPING)
+def test_the_new_flows_carry_no_hint_of_the_label(name):
+    assert [word for word in flow_words(name) for hint in HINTS
+            if hint in word.lower()] == []
+
+
+@pytest.mark.parametrize('kind', KINDS)
+def test_the_two_flows_of_a_kind_use_the_same_words(kind):
+    """In the generated cases and modules; only the module's own name differs."""
+    library, cases, built = suite()
+    keeps, drops = KINDS[kind]
+
+    def generated(case):
+        code = words(built[f'testcode/{case.name}.py'].replace(case.name, 'T'))
+        module = module_name(case.flow)
+        if module:
+            content = built[f'helpers/generated/{module}.py']
+            code = {word.replace(module, 'MODULE') for word in code} | words(content)
+        return code
+
+    by_place = {(case.source, case.sink, case.flow): case for case in cases
+                if case.flow in (keeps, drops)}
+    pairs = [(case, by_place[source, sink, keeps])
+             for (source, sink, flow), case in by_place.items() if flow == drops]
+    assert len(pairs) >= 6
+    for dropping, keeping in pairs:
+        assert generated(dropping) == generated(keeping), (dropping.name, keeping.name)
