@@ -1,0 +1,16 @@
+---
+category: ssti
+safety: safe
+error_text: Rejected
+---
+		import flask
+		import markupsafe
+
+		if not isinstance({@ value @}, str) or '{' in {@ value @}:
+			RESPONSE += 'Rejected.'
+			return RESPONSE
+
+		text = str(markupsafe.escape({@ value @}))
+		RESPONSE += flask.render_template_string('<p>Hello ' + text + '</p>')
+
+		return RESPONSE

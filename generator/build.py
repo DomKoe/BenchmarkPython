@@ -17,8 +17,18 @@ def load_categories():
     return yaml.safe_load((ROOT / 'categories.yaml').read_text(encoding='utf-8'))
 
 
+def layout(release):
+    """Where a suite's files go. A release that names no suite is the main one."""
+    suite, version = release.get('suite'), release['version']
+    infix = f'{suite}-' if suite else ''
+    return {'testcode': f'testcode_{suite}' if suite else 'testcode',
+            'crawler': f"data/benchmark-crawler-{suite or 'http'}.xml",
+            'openapi': f'data/openapi-{suite}.yaml' if suite else 'data/openapi.yaml',
+            'results': f'expectedresults-{infix}{version}.csv'}
+
+
 def results_name(release):
-    return f"expectedresults-{release['version']}.csv"
+    return layout(release)['results']
 
 
 def build(manifest, library=None):
@@ -27,13 +37,14 @@ def build(manifest, library=None):
     categories = load_categories()
     release, cases = load_manifest(manifest)
     rule = release.get('labelling', 'pattern')
+    paths = layout(release)
     files, crawler, openapi, results, index = {}, [], [], [], {}
     for case in sorted(cases, key=lambda c: c.number):
         sink = library.get('sinks', case.sink).meta
         category = sink['category']
         if case.group.rsplit('-', 1)[0] != category:
             raise ValueError(f'{case.name}: sink {case.sink} does not belong in {case.group}')
-        files[f'testcode/{case.name}.py'] = render_case(
+        files[f"{paths['testcode']}/{case.name}.py"] = render_case(
             case, library, _template('module.py.j2'), _template(f'header-{case.header}.txt'))
         for kind, name in (('sources', case.source), ('flows', case.flow)):
             helper = library.get(kind, name).meta.get('helper')
@@ -57,9 +68,9 @@ def build(manifest, library=None):
         files[f'templates/web/{category}-Index.html'] = render_text(
             _template('index.html.j2'),
             {'title': categories[category]['title'], 'links': ''.join(links)})
-    files['data/benchmark-crawler-http.xml'] = render_text(
+    files[paths['crawler']] = render_text(
         _template('crawler.xml.j2'), {**release, 'entries': ''.join(crawler)})
-    files['data/openapi.yaml'] = render_text(
+    files[paths['openapi']] = render_text(
         _template('openapi.yaml.j2'), {**release, 'entries': ''.join(openapi)})
     files[results_name(release)] = (
         '# test name, category, real vulnerability, cwe, Benchmark version: '

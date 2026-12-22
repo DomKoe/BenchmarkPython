@@ -50,3 +50,16 @@ not_reached_by_crawler:
   BenchmarkTest01317: *upload
   BenchmarkTest01319: *upload
   BenchmarkTest01321: *upload
+
+# The experimental suite (ssrf, ssti, nosqli), gated by the same rules.
+experimental:
+  not_verifiable: {}
+  not_reached_by_crawler:
+    BenchmarkTest05055: &object >-
+      The attack is a JSON object, and the BenchmarkUtils crawler sends only
+      strings.
+    BenchmarkTest05056: *object
+    BenchmarkTest05057: *object
+    BenchmarkTest05061: *object
+    BenchmarkTest05062: *object
+    BenchmarkTest05063: *object

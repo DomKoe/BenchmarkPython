@@ -1,0 +1,29 @@
+diff --git a/library/src/main/resources/categories.xml b/library/src/main/resources/categories.xml
+index 447c9a3..1daefc6 100644
+--- a/library/src/main/resources/categories.xml
++++ b/library/src/main/resources/categories.xml
+@@ -178,4 +178,24 @@
+         <isInjection>false</isInjection>
+         <shortname>DESER</shortname>
+     </category>
++    <category>
++        <id>ssrf</id>
++        <name>Server-Side Request Forgery</name>
++        <cwe>918</cwe>
++        <shortname>SSRF</shortname>
++    </category>
++    <category>
++        <id>ssti</id>
++        <name>Server-Side Template Injection</name>
++        <cwe>1336</cwe>
++        <isInjection>true</isInjection>
++        <shortname>SSTI</shortname>
++    </category>
++    <category>
++        <id>nosqli</id>
++        <name>NoSQL Injection</name>
++        <cwe>943</cwe>
++        <isInjection>true</isInjection>
++        <shortname>NOSQLI</shortname>
++    </category>
+ </categories>

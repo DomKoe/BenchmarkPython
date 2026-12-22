@@ -11,6 +11,12 @@ The committed suite is version 0.4 (1,454 cases, `expectedresults-0.4.csv`). The
 From 0.3 a label also asks whether an attacker can deliver the attack; [docs/label-changes.md](docs/label-changes.md) lists every change.
 Verification results: [docs/verification-results.md](docs/verification-results.md).
 
+### Experimental suite
+
+A separate suite covers server-side request forgery (CWE 918), server-side template injection (CWE 1336) and NoSQL injection (CWE 943): 94 cases from 5001 in `testcode_experimental/`, with `expectedresults-experimental-0.1.csv`, `data/benchmark-crawler-experimental.xml` and `data/openapi-experimental.yaml`. The main results do not list these cases. The application serves them too; their index pages are `/benchmark/ssrf-Index.html`, `/benchmark/ssti-Index.html` and `/benchmark/nosqli-Index.html`. BenchmarkUtils needs a patch to score them: [docs/benchmarkutils](docs/benchmarkutils/README.md).
+
+The SSRF cases' permitted destination is a backend on loopback that is not part of the application. Its port is 5000 unless `BENCHMARK_SERVICE_PORT` says otherwise; without one, a harmless request to these cases answers `Request failed`.
+
 Requires Python 3.12 or newer. `requirements.txt` holds what the application needs; `requirements-tools.txt` adds the analysis tools.
 The OWASP Benchmark Project is a Python test suite designed to verify the speed and accuracy of vulnerability detection tools. It is a fully runnable open source web application that can be analyzed by any type of Application Security Testing (AST) tool, including SAST, DAST (like <a href="https://www.zaproxy.org/">ZAP</a>), and IAST tools. The intent is that all the vulnerabilities deliberately included in and scored by the Benchmark are actually exploitable so it's a fair test for any kind of application vulnerability detection tool.
 

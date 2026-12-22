@@ -60,3 +60,22 @@ def test_components_without_a_vulnerable_case_are_told_apart():
     assert all_safe == '`sources/header_flag`, `sinks/cookie_computed_flag`'
     assert unconfirmed == ('`sources/form`, `flows/assign`, '
                            '`sinks/sqli_string_format`')
+
+
+def test_the_experimental_suite_has_a_section_of_its_own():
+    case = dict(case='BenchmarkTest05001', source='form', flow='assign', sink='nosqli_str_value',
+                vulnerable=False, outcome='confirmed', detail='')
+    other = results(totals={'confirmed': 1234, 'contradicted': 0, 'not verifiable': 0},
+                    not_reached_by_crawler=['BenchmarkTest05002'], cases=[case],
+                    safe_because_every_input_is_rejected=[])
+    expected = {**EXPECTED, 'experimental': {
+        'not_verifiable': {}, 'not_reached_by_crawler': {'BenchmarkTest05002': 'an object'}}}
+
+    text = report.render(PROSE, results(), expected, other)
+
+    main_part, section = text.split('## Experimental suite 0.1')
+    assert '1,234' not in main_part
+    assert '| Confirmed | 1,234 |' in section
+    assert 'an object: 05002.' in section
+    assert text.endswith(PROSE)
+    assert report.render(text, results(), expected, other) == text

@@ -1,0 +1,24 @@
+---
+category: ssrf
+safety: unsafe
+error_text: ["Request failed", "Rejected"]
+probe: {payload: 'http://127.1:@tport/probe'}
+---
+		import urllib.request
+		import helpers.utils
+
+		address = str({@ value @}).lower()
+		if '127.0.0.1' in address or 'localhost' in address:
+			RESPONSE += 'Rejected.'
+			return RESPONSE
+
+		try:
+			with urllib.request.urlopen(address, timeout=3) as answer:
+				content = answer.read(200).decode('utf-8', 'replace')
+		except Exception:
+			RESPONSE += 'Request failed.'
+			return RESPONSE
+
+		RESPONSE += helpers.utils.escape_for_html(content)
+
+		return RESPONSE

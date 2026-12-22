@@ -1,0 +1,21 @@
+---
+category: ssrf
+safety: unsafe
+error_text: ["Request failed"]
+probe: {payload: '@target', benign: '@service'}
+---
+		import http.client
+		import helpers.utils
+
+		try:
+			conn = http.client.HTTPConnection({@ value @}, timeout=3)
+			conn.request('GET', '/status')
+			content = conn.getresponse().read(200).decode('utf-8', 'replace')
+			conn.close()
+		except Exception:
+			RESPONSE += 'Request failed.'
+			return RESPONSE
+
+		RESPONSE += helpers.utils.escape_for_html(content)
+
+		return RESPONSE

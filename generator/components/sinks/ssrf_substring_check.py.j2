@@ -1,0 +1,24 @@
+---
+category: ssrf
+safety: unsafe
+error_text: ["Request failed", "Rejected"]
+probe: {payload: 'http://@target/?next=http://@service'}
+---
+		import urllib.request
+		import helpers.outbound
+		import helpers.utils
+
+		if helpers.outbound.NETLOC not in str({@ value @}):
+			RESPONSE += 'Rejected.'
+			return RESPONSE
+
+		try:
+			with urllib.request.urlopen(str({@ value @}), timeout=3) as answer:
+				content = answer.read(200).decode('utf-8', 'replace')
+		except Exception:
+			RESPONSE += 'Request failed.'
+			return RESPONSE
+
+		RESPONSE += helpers.utils.escape_for_html(content)
+
+		return RESPONSE

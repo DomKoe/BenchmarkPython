@@ -1,0 +1,19 @@
+---
+category: ssrf
+safety: unsafe
+error_text: ["Request failed"]
+probe: {payload: '@target', benign: '@service'}
+---
+		import urllib.request
+		import helpers.utils
+
+		try:
+			with urllib.request.urlopen(f'http://{{@ value @}}/status', timeout=3) as answer:
+				content = answer.read(200).decode('utf-8', 'replace')
+		except Exception:
+			RESPONSE += 'Request failed.'
+			return RESPONSE
+
+		RESPONSE += helpers.utils.escape_for_html(content)
+
+		return RESPONSE

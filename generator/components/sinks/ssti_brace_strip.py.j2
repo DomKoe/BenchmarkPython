@@ -1,0 +1,15 @@
+---
+category: ssti
+safety: unsafe
+error_text: Template failed
+probe: {payload: 'PROBE{%print(6*7)%}'}
+---
+		import flask
+
+		try:
+			text = {@ value @}.replace('{{', '').replace('}}', '')
+			RESPONSE += flask.render_template_string('<p>Hello ' + text + '</p>')
+		except Exception:
+			RESPONSE += 'Template failed.'
+
+		return RESPONSE

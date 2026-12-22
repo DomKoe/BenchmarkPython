@@ -54,3 +54,80 @@ xxe:
   probe: {payload: '<?xml version="1.0"?><!DOCTYPE t [<!ENTITY x SYSTEM "file://@root/helpers/resources/xxe.txt">]><t>&x;</t>', benign: "<t>hello</t>", check: body, expect: XXE Attack SUCCESSFUL}
   cwe: 611
   title: OWASP Benchmark XML eXternal Entity Injection Test Case Index
+# The experimental suite. 'attacks' are all sent to every safe case, besides the
+# probe; @service, @target and @tport stand for the loopback listeners.
+nosqli:
+  probe: {payload: '{"$ne":null}', benign: User01, check: body, expect: User02}
+  cwe: 943
+  title: OWASP Benchmark NoSQL Injection Test Case Index
+  attacks:
+    - '{"$ne":null}'
+    - '{"$regex":".*"}'
+    - 'x","username":{"$ne":"x'
+    - 'x","username":"User02'
+    - 'x"},"username":{"$ne":"x'
+    - '.*'
+    - 'x|User'
+    - '^'
+    - ''
+    - {$ne: null}
+    - {$ne: User01}
+    - {$regex: .*}
+    - {$gt: ''}
+    - {$in: [User01, User02]}
+    - {$exists: true}
+    - {$eq: User02}
+    - [User01, User02]
+    - null
+    - true
+    - 5
+ssrf:
+  probe: {payload: 'http://@target/probe', benign: 'http://@service/status', check: listener}
+  cwe: 918
+  title: OWASP Benchmark Server-Side Request Forgery Test Case Index
+  attacks:
+    - 'http://@target/probe'
+    - '@target'
+    - 'http://@service@@target/'
+    - 'http://@service\@@target/'
+    - 'http://@target#@@service/status'
+    - 'http://@target/?next=http://@service/status'
+    - 'http://127.1:@tport/'
+    - 'http://2130706433:@tport/'
+    - 'http://0x7f000001:@tport/'
+    - 'http://0.0.0.0:@tport/'
+    - 'http://localhost:@tport/'
+    - '127.1:@tport'
+    - 'localhost:@tport'
+    - '@service/redirect'
+    - 'http://@service/redirect'
+    - 'http://@service/../probe'
+    - 'http://@service/status/../probe'
+    - 'http://@service/probe'
+    - '//@target/probe'
+    - '../probe'
+    - 'status/../../probe'
+    - 'status&next=http://@target/'
+    - 'file://@root/helpers/resources/xxe.txt'
+    - {url: 'http://@target/'}
+    - ['http://@target/probe']
+    - [status]
+    - null
+    - true
+    - 5
+ssti:
+  probe: {payload: 'PROBE{{6*7}}', benign: SafeText, check: body, expect: PROBE42}
+  cwe: 1336
+  title: OWASP Benchmark Server-Side Template Injection Test Case Index
+  attacks:
+    - 'PROBE{{6*7}}'
+    - 'PROBE{%print(6*7)%}'
+    - '{%endraw%}PROBE{{6*7}}{%raw%}'
+    - "{{'PROBE'~42}}"
+    - '{# #}PROBE{{ 6*7 }}'
+    - '}}PROBE{{6*7}}{{'
+    - "{{name.__class__}}PROBE{{6*7}}"
+    - {a: 'PROBE{{6*7}}'}
+    - ['PROBE{{6*7}}']
+    - null
+    - 5

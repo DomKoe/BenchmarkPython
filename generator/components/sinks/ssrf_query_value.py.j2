@@ -1,0 +1,25 @@
+---
+category: ssrf
+safety: safe
+error_text: ["Request failed", "Rejected"]
+probe: {benign: 'status'}
+---
+		import urllib.parse
+		import helpers.outbound
+		import helpers.utils
+
+		if not isinstance({@ value @}, str):
+			RESPONSE += 'Rejected.'
+			return RESPONSE
+
+		try:
+			query = urllib.parse.quote({@ value @}, safe='')
+			with helpers.outbound.direct.open(helpers.outbound.SERVICE + '/lookup?q=' + query, timeout=3) as answer:
+				content = answer.read(200).decode('utf-8', 'replace')
+		except Exception:
+			RESPONSE += 'Request failed.'
+			return RESPONSE
+
+		RESPONSE += helpers.utils.escape_for_html(content)
+
+		return RESPONSE
