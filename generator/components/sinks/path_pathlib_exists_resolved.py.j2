@@ -1,0 +1,22 @@
+---
+{category: pathtraver, safety: safe, probe: {expect: [xxe.txt, ' exists.']}, error_text: "Invalid Path", success_text: "' exists.", needs: [separator]}
+---
+		import os
+		import pathlib
+		import helpers.utils
+
+		testfiles = pathlib.Path(helpers.utils.TESTFILES_DIR)
+		p = (testfiles / {@ value @}).resolve()
+
+		if not str(p).startswith(str(testfiles.resolve()) + os.sep):
+			RESPONSE += (
+				"Invalid Path."
+			)
+			return RESPONSE
+		
+		if p.exists():
+			RESPONSE += ( f"File \'{escape_for_html(str(p))}\' exists." )
+		else:
+			RESPONSE += ( f"File \'{escape_for_html(str(p))}\' does not exist." )
+
+		return RESPONSE

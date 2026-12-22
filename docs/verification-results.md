@@ -5,7 +5,7 @@ container without network access.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 1,224 |
+| Confirmed | 1,230 |
 | Contradicted | 0 |
 | Not verifiable | 76 |
 
@@ -84,7 +84,9 @@ are labelled safe since 0.3; see [label-changes.md](label-changes.md).
 - **`path_pathlib_read_contained` and `path_pathlib_exists_contained`:** they
   compare a resolved absolute path with a relative one, so they reject every
   input, including valid ones. The "safe" label holds for that reason. The 29
-  cases are listed separately in the report.
+  cases are listed separately in the report. Cases 01301 to 01306 use the
+  `_resolved` variants of these sinks, which compare against the resolved
+  directory: they accept a harmless value and refuse the traversal probe.
 - **`path_file_uri_open`:** one of its error branches answers nothing, so
   it declares a `success_text`, which the harmless request must produce.
 - **Added upload cases:** the BenchmarkUtils crawler cannot send their input. A

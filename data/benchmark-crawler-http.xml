@@ -5306,4 +5306,30 @@
     <benchmarkTest URL="https://localhost:8443/benchmark/securecookie-00/BenchmarkTest01300" tcName="BenchmarkTest01300" tcType="SERVLET">
         <header name="BenchmarkTest01300" value="0"/>
     </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/pathtraver-00/BenchmarkTest01301" tcName="BenchmarkTest01301" tcType="SERVLET">
+        <formparam name="password" value=""/>
+        <formparam name="email" value=""/>
+        <formparam name="BenchmarkTest01301" value="FileName"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/pathtraver-00/BenchmarkTest01302" tcName="BenchmarkTest01302" tcType="SERVLET">
+        <cookie name="BenchmarkTest01302" value="FileName"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/pathtraver-00/BenchmarkTest01303" tcName="BenchmarkTest01303" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest01303" value="FileName"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/pathtraver-00/BenchmarkTest01304" tcName="BenchmarkTest01304" tcType="SERVLET">
+        <formparam name="password" value=""/>
+        <formparam name="email" value=""/>
+        <formparam name="BenchmarkTest01304" value="FileName"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/pathtraver-00/BenchmarkTest01305" tcName="BenchmarkTest01305" tcType="SERVLET">
+        <cookie name="BenchmarkTest01305" value="FileName"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/pathtraver-00/BenchmarkTest01306" tcName="BenchmarkTest01306" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest01306" value="FileName"/>
+    </benchmarkTest>
 </benchmarkSuite>

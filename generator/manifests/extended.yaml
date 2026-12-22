@@ -1,4 +1,4 @@
-# The committed suite: the baseline plus 70 added cases.
+# The committed suite: the baseline plus 76 added cases.
 extends: baseline.yaml
 release: {version: '0.3', date: '2026-12-22', labelling: exploitability}
 cases:
@@ -72,3 +72,9 @@ cases:
 - {number: 1298, group: securecookie-00, source: upload_flag_discarded, flow: none, sink: cookie_computed_flag, page: upload_form, default: '0', params: {sink0: secure}, header: added}
 - {number: 1299, group: securecookie-00, source: header_flag_string, flow: none, sink: cookie_header_string, page: ajax_header, default: '0', params: {}, header: added}
 - {number: 1300, group: securecookie-00, source: header_flag_string_discarded, flow: none, sink: cookie_header_string, page: ajax_header, default: '0', params: {}, header: added}
+- {number: 1301, group: pathtraver-00, source: form, flow: assign, sink: path_pathlib_read_resolved, page: email_password_form, default: FileName, params: {sink0: '1000'}, header: added}
+- {number: 1302, group: pathtraver-00, source: cookie, flow: ternary_constant_tainted, sink: path_pathlib_read_resolved, page: cookie_button, default: FileName, params: {sink0: '1000', image: 500px}, header: added}
+- {number: 1303, group: pathtraver-00, source: args, flow: list_pop_tainted, sink: path_pathlib_read_resolved, page: login_form_get, default: FileName, params: {sink0: '1000'}, header: added}
+- {number: 1304, group: pathtraver-00, source: form, flow: assign, sink: path_pathlib_exists_resolved, page: email_password_form, default: FileName, params: {}, header: added}
+- {number: 1305, group: pathtraver-00, source: cookie, flow: ternary_constant_tainted, sink: path_pathlib_exists_resolved, page: cookie_button, default: FileName, params: {image: 500px}, header: added}
+- {number: 1306, group: pathtraver-00, source: args, flow: list_pop_tainted, sink: path_pathlib_exists_resolved, page: login_form_get, default: FileName, params: {}, header: added}
