@@ -1,0 +1,23 @@
+---
+category: trustbound
+safety: safe
+probe: {benign: 'light'}
+attacks:
+  - PROBE42
+  - 'light PROBE42'
+  - ['PROBE42']
+  - {'PROBE42': 'PROBE42'}
+  - true
+  - null
+  - 42
+---
+		import flask
+
+		themes = {'light': 'theme-light', 'dark': 'theme-dark'}
+		flask.session['theme'] = themes.get(str({@ value @}), 'theme-default')
+
+		RESPONSE += (
+			'Theme saved in session.'
+		)
+
+		return RESPONSE

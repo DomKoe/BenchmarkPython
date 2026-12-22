@@ -1,0 +1,22 @@
+---
+category: trustbound
+safety: safe
+attacks:
+  - PROBE42
+  - 'light PROBE42'
+  - ['PROBE42']
+  - {'PROBE42': 'PROBE42'}
+  - true
+  - null
+  - 42
+---
+		import flask
+
+		flask.g.nickname = {@ value @}
+		flask.session['visited'] = 'yes'
+
+		RESPONSE += (
+			f'Hello {escape_for_html(str(flask.g.nickname))}'
+		)
+
+		return RESPONSE

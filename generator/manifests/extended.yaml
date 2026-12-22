@@ -1,4 +1,4 @@
-# The committed suite: the baseline plus 224 added cases.
+# The committed suite: the baseline plus 317 added cases.
 extends: baseline.yaml
 release: {version: '0.4', date: '2026-12-22', labelling: exploitability}
 cases:
@@ -226,3 +226,96 @@ cases:
 - {number: 1452, group: xxe-00, source: form_getlist, flow: async_await, sink: xxe_external_entities_on, page: product_form, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
 - {number: 1453, group: xxe-00, source: form_getlist, flow: async_gather_other, sink: xxe_external_entities_on, page: product_form, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
 - {number: 1454, group: xxe-00, source: form_getlist, flow: async_await, sink: xxe_default_parser, page: product_form, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
+- {number: 1455, group: sqli-00, source: form, flow: assign, sink: sqli_numeric_quotes, page: select_form, default: '1', params: {}, header: added}
+- {number: 1456, group: sqli-00, source: args, flow: class_field, sink: sqli_numeric_quotes, page: login_form_get, default: '1', params: {}, header: added}
+- {number: 1457, group: sqli-00, source: cookie, flow: dict_read_tainted, sink: sqli_numeric_quotes, page: cookie_button, default: '1', params: {flow0: '47999', image: 500px, cookie: '1'}, header: added}
+- {number: 1458, group: sqli-00, source: header, flow: function_relay, sink: sqli_numeric_quotes, page: ajax_header, default: '1', params: {}, header: added}
+- {number: 1459, group: sqli-00, source: wrapper_form, flow: superstring_slice, sink: sqli_numeric_quotes, page: checkbox_form, default: '1', params: {flow0: '20951'}, header: added}
+- {number: 1460, group: sqli-00, source: json_body_param, flow: match_tainted, sink: sqli_numeric_quotes, page: json_post, default: '1', params: {}, header: added}
+- {number: 1461, group: sqli-00, source: query_string, flow: copy_before_append, sink: sqli_numeric_quotes, page: login_form_get, default: '1', params: {flow0: '12238'}, header: added}
+- {number: 1462, group: sqli-00, source: form_getlist, flow: function_constant, sink: sqli_numeric_quotes, page: ajax_parameter, default: '1', params: {}, header: added}
+- {number: 1463, group: sqli-00, source: form_getlist, flow: function_relay, sink: sqli_numeric_quotes, page: ajax_parameter, default: '1', params: {}, header: added}
+- {number: 1464, group: sqli-00, source: json_body_param, flow: assign, sink: sqli_quoted_literal, page: json_post, default: bar, params: {}, header: added}
+- {number: 1465, group: sqli-00, source: form, flow: module_relay, sink: sqli_quoted_literal, page: select_form, default: bar, params: {}, header: added}
+- {number: 1466, group: sqli-00, source: header, flow: slice_concatenation, sink: sqli_quoted_literal, page: ajax_header, default: bar, params: {flow0: '87598'}, header: added}
+- {number: 1467, group: sqli-00, source: json_body_param, flow: dict_read_tainted, sink: sqli_int_cast, page: json_post, default: '1', params: {flow0: '50205'}, header: added}
+- {number: 1468, group: sqli-00, source: args, flow: async_await, sink: sqli_int_cast, page: login_form_get, default: '1', params: {}, header: added}
+- {number: 1469, group: sqli-00, source: cookie, flow: ternary_constant_tainted, sink: sqli_int_cast, page: cookie_button, default: '1', params: {image: 500px, cookie: '1'}, header: added}
+- {number: 1470, group: sqli-00, source: json_body_param, flow: list_pop_tainted, sink: sqli_column_map, page: json_post, default: username, params: {}, header: added}
+- {number: 1471, group: sqli-00, source: wrapper_query, flow: not_in_condition, sink: sqli_column_map, page: login_form_get, default: username, params: {}, header: added}
+- {number: 1472, group: cmdi-00, source: args, flow: assign, sink: cmdi_quote_nested, page: login_form_get, default: ECHOOO, params: {}, header: added}
+- {number: 1473, group: cmdi-00, source: cookie, flow: class_field, sink: cmdi_quote_nested, page: cookie_button, default: ECHOOO, params: {image: 500px, cookie: ECHOOO}, header: added}
+- {number: 1474, group: cmdi-00, source: header, flow: dict_read_tainted, sink: cmdi_quote_nested, page: ajax_header, default: ECHOOO, params: {flow0: '65541'}, header: added}
+- {number: 1475, group: cmdi-00, source: wrapper_form, flow: function_relay, sink: cmdi_quote_nested, page: checkbox_form, default: ECHOOO, params: {}, header: added}
+- {number: 1476, group: cmdi-00, source: json_body_param, flow: match_tainted, sink: cmdi_quote_nested, page: json_post, default: ECHOOO, params: {}, header: added}
+- {number: 1477, group: cmdi-00, source: form_getlist, flow: base64_round_trip, sink: cmdi_quote_nested, page: ajax_parameter, default: ECHOOO, params: {}, header: added}
+- {number: 1478, group: cmdi-00, source: query_string, flow: copy_before_append, sink: cmdi_quote_nested, page: login_form_get, default: ECHOOO, params: {flow0: '59700'}, header: added}
+- {number: 1479, group: cmdi-00, source: form, flow: async_gather_other, sink: cmdi_quote_nested, page: select_form, default: ECHOOO, params: {}, header: added}
+- {number: 1480, group: cmdi-00, source: form, flow: async_await, sink: cmdi_quote_nested, page: select_form, default: ECHOOO, params: {}, header: added}
+- {number: 1481, group: cmdi-00, source: json_body_param, flow: assign, sink: cmdi_quote_word, page: json_post, default: ECHOOO, params: {}, header: added}
+- {number: 1482, group: cmdi-00, source: form, flow: module_relay, sink: cmdi_quote_word, page: select_form, default: ECHOOO, params: {}, header: added}
+- {number: 1483, group: cmdi-00, source: header, flow: slice_concatenation, sink: cmdi_quote_word, page: ajax_header, default: ECHOOO, params: {flow0: '79479'}, header: added}
+- {number: 1484, group: cmdi-00, source: cookie, flow: ternary_constant_tainted, sink: cmdi_quote_word, page: cookie_button, default: ECHOOO, params: {image: 500px, cookie: ECHOOO}, header: added}
+- {number: 1485, group: cmdi-00, source: json_body_param, flow: dict_read_tainted, sink: cmdi_positional, page: json_post, default: ECHOOO, params: {flow0: '56934'}, header: added}
+- {number: 1486, group: cmdi-00, source: args, flow: async_await, sink: cmdi_positional, page: login_form_get, default: ECHOOO, params: {}, header: added}
+- {number: 1487, group: cmdi-00, source: wrapper_query, flow: not_in_condition, sink: cmdi_positional, page: login_form_get, default: ECHOOO, params: {}, header: added}
+- {number: 1488, group: cmdi-00, source: form_key_name, flow: list_pop_tainted, sink: cmdi_positional, page: ajax_parameter_name, default: ECHOOO, params: {}, header: added}
+- {number: 1489, group: xxe-00, source: form, flow: assign, sink: xxe_lxml_resolve_entities, page: select_form, default: <t>hello</t>, params: {}, header: added}
+- {number: 1490, group: xxe-00, source: args, flow: class_field, sink: xxe_lxml_resolve_entities, page: login_form_get, default: <t>hello</t>, params: {}, header: added}
+- {number: 1491, group: xxe-00, source: cookie, flow: dict_read_tainted, sink: xxe_lxml_resolve_entities, page: cookie_button, default: <t>hello</t>, params: {flow0: '27079', image: 500px, cookie: '%3Ct%3Ehello%3C%2Ft%3E'}, header: added}
+- {number: 1492, group: xxe-00, source: json_body_param, flow: match_tainted, sink: xxe_lxml_resolve_entities, page: json_post, default: <t>hello</t>, params: {}, header: added}
+- {number: 1493, group: xxe-00, source: header, flow: copy_before_append, sink: xxe_lxml_resolve_entities, page: ajax_header, default: <t>hello</t>, params: {flow0: '35165'}, header: added}
+- {number: 1494, group: xxe-00, source: json_body_param, flow: assign, sink: xxe_lxml_no_entities, page: json_post, default: <t>hello</t>, params: {}, header: added}
+- {number: 1495, group: xxe-00, source: form, flow: function_relay, sink: xxe_lxml_no_entities, page: select_form, default: <t>hello</t>, params: {}, header: added}
+- {number: 1496, group: xxe-00, source: wrapper_form, flow: slice_concatenation, sink: xxe_lxml_no_entities, page: checkbox_form, default: <t>hello</t>, params: {flow0: '45046'}, header: added}
+- {number: 1497, group: xxe-00, source: json_body_param, flow: dict_read_tainted, sink: xxe_elementtree, page: json_post, default: <t>hello</t>, params: {flow0: '68271'}, header: added}
+- {number: 1498, group: xxe-00, source: args, flow: module_relay, sink: xxe_elementtree, page: login_form_get, default: <t>hello</t>, params: {}, header: added}
+- {number: 1499, group: xxe-00, source: cookie, flow: ternary_constant_tainted, sink: xxe_elementtree, page: cookie_button, default: <t>hello</t>, params: {image: 500px, cookie: '%3Ct%3Ehello%3C%2Ft%3E'}, header: added}
+- {number: 1500, group: ldapi-00, source: form, flow: assign, sink: ldapi_dn_escape_filter, page: select_form, default: Ms Bar, params: {}, header: added}
+- {number: 1501, group: ldapi-00, source: args, flow: class_field, sink: ldapi_dn_escape_filter, page: login_form_get, default: Ms Bar, params: {}, header: added}
+- {number: 1502, group: ldapi-00, source: header, flow: dict_read_tainted, sink: ldapi_dn_escape_filter, page: ajax_header, default: Ms Bar, params: {flow0: '11844'}, header: added}
+- {number: 1503, group: ldapi-00, source: json_body_param, flow: match_tainted, sink: ldapi_dn_escape_filter, page: json_post, default: Ms Bar, params: {}, header: added}
+- {number: 1504, group: ldapi-00, source: cookie, flow: copy_before_append, sink: ldapi_dn_escape_filter, page: cookie_button, default: Ms Bar, params: {flow0: '38972', image: 500px, cookie: Ms+Bar}, header: added}
+- {number: 1505, group: ldapi-00, source: query_string, flow: if_constant_safe, sink: ldapi_dn_escape_filter, page: login_form_get, default: Ms Bar, params: {}, header: added}
+- {number: 1506, group: ldapi-00, source: json_body_param, flow: assign, sink: ldapi_filter_escape, page: json_post, default: Ms Bar, params: {}, header: added}
+- {number: 1507, group: ldapi-00, source: form, flow: function_relay, sink: ldapi_filter_escape, page: select_form, default: Ms Bar, params: {}, header: added}
+- {number: 1508, group: ldapi-00, source: wrapper_form, flow: slice_concatenation, sink: ldapi_filter_escape, page: checkbox_form, default: Ms Bar, params: {flow0: '91285'}, header: added}
+- {number: 1509, group: ldapi-00, source: json_body_param, flow: dict_read_tainted, sink: ldapi_character_allowlist, page: json_post, default: Ms Bar, params: {flow0: '69642'}, header: added}
+- {number: 1510, group: ldapi-00, source: args, flow: module_relay, sink: ldapi_character_allowlist, page: login_form_get, default: Ms Bar, params: {}, header: added}
+- {number: 1511, group: ldapi-00, source: cookie, flow: ternary_constant_tainted, sink: ldapi_character_allowlist, page: cookie_button, default: Ms Bar, params: {image: 500px, cookie: Ms+Bar}, header: added}
+- {number: 1512, group: trustbound-00, source: form, flow: assign, sink: trust_session_html, page: select_form, default: my-user-id, params: {}, header: added}
+- {number: 1513, group: trustbound-00, source: args, flow: dict_read_tainted, sink: trust_session_html, page: login_form_get, default: my-user-id, params: {flow0: '13246'}, header: added}
+- {number: 1514, group: trustbound-00, source: json_body_param, flow: match_tainted, sink: trust_session_html, page: json_post, default: my-user-id, params: {}, header: added}
+- {number: 1515, group: trustbound-00, source: cookie, flow: class_field, sink: trust_session_history, page: cookie_button, default: my-user-id, params: {image: 500px, cookie: my-user-id}, header: added}
+- {number: 1516, group: trustbound-00, source: header, flow: function_relay, sink: trust_session_history, page: ajax_header, default: my-user-id, params: {}, header: added}
+- {number: 1517, group: trustbound-00, source: wrapper_query, flow: not_in_condition, sink: trust_session_history, page: login_form_get, default: my-user-id, params: {}, header: added}
+- {number: 1518, group: trustbound-00, source: query_string, flow: copy_before_append, sink: trust_session_html, page: login_form_get, default: my-user-id, params: {flow0: '23880'}, header: added}
+- {number: 1519, group: trustbound-00, source: wrapper_form, flow: if_constant_safe, sink: trust_session_history, page: checkbox_form, default: my-user-id, params: {}, header: added}
+- {number: 1520, group: trustbound-00, source: json_body_param, flow: assign, sink: trust_theme_lookup, page: json_post, default: light, params: {}, header: added}
+- {number: 1521, group: trustbound-00, source: form, flow: module_relay, sink: trust_theme_lookup, page: select_form, default: light, params: {}, header: added}
+- {number: 1522, group: trustbound-00, source: args, flow: async_await, sink: trust_theme_lookup, page: login_form_get, default: light, params: {}, header: added}
+- {number: 1523, group: trustbound-00, source: json_body_param, flow: dict_read_tainted, sink: trust_request_scope, page: json_post, default: my-user-id, params: {flow0: '21242'}, header: added}
+- {number: 1524, group: trustbound-00, source: header, flow: ternary_constant_tainted, sink: trust_request_scope, page: ajax_header, default: my-user-id, params: {}, header: added}
+- {number: 1525, group: trustbound-00, source: cookie, flow: list_pop_tainted, sink: trust_request_scope, page: cookie_button, default: my-user-id, params: {image: 500px, cookie: my-user-id}, header: added}
+- {number: 1526, group: securecookie-00, source: args, flow: assign, sink: cookie_insecure, page: login_form_get, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1527, group: securecookie-00, source: header, flow: class_field, sink: cookie_insecure, page: ajax_header, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1528, group: securecookie-00, source: wrapper_form, flow: module_relay, sink: cookie_insecure, page: checkbox_form, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1529, group: securecookie-00, source: form_getlist, flow: async_await, sink: cookie_insecure, page: ajax_parameter, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1530, group: securecookie-00, source: query_string, flow: function_relay, sink: cookie_insecure, page: login_form_get, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1531, group: securecookie-00, source: form, flow: class_field, sink: cookie_secure, page: select_form, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1532, group: securecookie-00, source: cookie, flow: async_await, sink: cookie_secure, page: cookie_button, default: whatever, params: {sink0: '1000', image: 500px, cookie: whatever}, header: added}
+- {number: 1533, group: securecookie-00, source: args, flow: module_relay, sink: cookie_secure, page: login_form_get, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1534, group: securecookie-00, source: header, flow: function_relay, sink: cookie_secure, page: ajax_header, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1535, group: securecookie-00, source: wrapper_query, flow: dict_read_tainted, sink: cookie_secure, page: login_form_get, default: whatever, params: {flow0: '75305', sink0: '1000'}, header: added}
+- {number: 1536, group: securecookie-00, source: args_getlist, flow: match_tainted, sink: cookie_secure, page: login_form_get, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1537, group: securecookie-00, source: form_key_name, flow: not_in_condition, sink: cookie_secure, page: ajax_parameter_name, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1538, group: redirect-00, source: form, flow: assign, sink: redirect_leading_slash, page: select_form, default: /benchmark/, params: {}, header: added}
+- {number: 1539, group: redirect-00, source: args, flow: class_field, sink: redirect_leading_slash, page: login_form_get, default: /benchmark/, params: {}, header: added}
+- {number: 1540, group: redirect-00, source: wrapper_form, flow: dict_read_tainted, sink: redirect_leading_slash, page: checkbox_form, default: /benchmark/, params: {flow0: '65213'}, header: added}
+- {number: 1541, group: redirect-00, source: json_body_param, flow: match_tainted, sink: redirect_leading_slash, page: json_post, default: /benchmark/, params: {}, header: added}
+- {number: 1542, group: redirect-00, source: query_string, flow: copy_before_append, sink: redirect_leading_slash, page: login_form_get, default: /benchmark/, params: {flow0: '12566'}, header: added}
+- {number: 1543, group: redirect-00, source: form_getlist, flow: if_constant_safe, sink: redirect_leading_slash, page: ajax_parameter, default: /benchmark/, params: {}, header: added}
+- {number: 1544, group: redirect-00, source: json_body_param, flow: assign, sink: redirect_target_map, page: json_post, default: home, params: {}, header: added}
+- {number: 1545, group: redirect-00, source: form, flow: module_relay, sink: redirect_target_map, page: select_form, default: home, params: {}, header: added}
+- {number: 1546, group: redirect-00, source: args, flow: slice_concatenation, sink: redirect_target_map, page: login_form_get, default: home, params: {flow0: '77191'}, header: added}
+- {number: 1547, group: redirect-00, source: wrapper_query, flow: function_relay, sink: redirect_target_map, page: login_form_get, default: home, params: {}, header: added}

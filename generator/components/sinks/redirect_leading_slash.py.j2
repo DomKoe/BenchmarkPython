@@ -1,0 +1,18 @@
+---
+category: redirect
+safety: unsafe
+probe: {benign: '/benchmark/', payload: '//evil.example/', expect: '//evil.example/'}
+error_text: "Invalid URL"
+needs: [separator]
+---
+		import flask
+
+		if not isinstance({@ value @}, str) or not {@ value @}.startswith('/'):
+			RESPONSE += (
+				'Invalid URL.'
+			)
+			return RESPONSE
+
+		return flask.redirect({@ value @})
+
+		return RESPONSE

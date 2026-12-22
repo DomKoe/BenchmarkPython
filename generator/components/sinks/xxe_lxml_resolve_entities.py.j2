@@ -1,0 +1,22 @@
+---
+category: xxe
+safety: unsafe
+error_text: "There was an error reading your XML doc"
+---
+		from lxml import etree
+
+		try:
+			parser = etree.XMLParser(resolve_entities=True)
+			root = etree.fromstring({@ value @}.encode('utf-8'), parser)
+
+			out = ''.join(root.itertext())
+
+			RESPONSE += (
+				f'Your XML doc results are: <br>{escape_for_html(out)}'
+			)
+		except Exception:
+			RESPONSE += (
+				'There was an error reading your XML doc.'
+			)
+
+		return RESPONSE

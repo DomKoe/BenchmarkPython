@@ -1,0 +1,15 @@
+---
+category: trustbound
+safety: unsafe
+---
+		import flask
+
+		history = flask.session.get('history', [])
+		history.append({@ value @})
+		flask.session['history'] = history
+
+		RESPONSE += (
+			f'Items saved in session: {len(history)}'
+		)
+
+		return RESPONSE

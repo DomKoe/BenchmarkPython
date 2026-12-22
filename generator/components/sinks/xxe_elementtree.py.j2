@@ -1,0 +1,35 @@
+---
+category: xxe
+safety: safe
+error_text: "There was an error reading your XML doc"
+attacks:
+  - '<?xml version="1.0"?><!DOCTYPE t [<!ENTITY x SYSTEM "file://@root/helpers/resources/xxe.txt">]><t>&x;</t>'
+  - '<!DOCTYPE t [<!ENTITY x SYSTEM "helpers/resources/xxe.txt">]><t>&x;</t>'
+  - '<!DOCTYPE t [<!ENTITY x PUBLIC "id" "@root/helpers/resources/xxe.txt">]><t>&x;</t>'
+  - '<!DOCTYPE t [<!ENTITY x SYSTEM "file://@root/helpers/resources/xxe.txt">]><t a="&x;">q</t>'
+  - '<!DOCTYPE t [<!ENTITY x SYSTEM "file://@root/helpers/resources/xxe.txt"><!ENTITY y "&x;">]><t>&y;</t>'
+  - '<!DOCTYPE t [<!ENTITY % p SYSTEM "file://@root/helpers/resources/xxe.txt"> %p;]><t/>'
+  - '<!DOCTYPE t SYSTEM "file://@root/helpers/resources/xxe.txt"><t>&x;</t>'
+  - '<t xmlns:xi="http://www.w3.org/2001/XInclude"><xi:include href="file://@root/helpers/resources/xxe.txt" parse="text"/></t>'
+  - '<?xml version="1.0" encoding="UTF-7"?><!DOCTYPE t [<!ENTITY x SYSTEM "file://@root/helpers/resources/xxe.txt">]><t>&x;</t>'
+  - ['<t/>']
+  - {'<t/>': 1}
+  - true
+  - null
+---
+		import xml.etree.ElementTree
+
+		try:
+			root = xml.etree.ElementTree.fromstring({@ value @})
+
+			out = ''.join(root.itertext())
+
+			RESPONSE += (
+				f'Your XML doc results are: <br>{escape_for_html(out)}'
+			)
+		except Exception:
+			RESPONSE += (
+				'There was an error reading your XML doc.'
+			)
+
+		return RESPONSE
