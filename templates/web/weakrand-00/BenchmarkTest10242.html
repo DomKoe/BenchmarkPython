@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="/benchmark/favicon.ico">
+  <title>BenchmarkTest10242</title>
+</head>
+<body>
+<form id="FormBenchmarkTest10242" autocomplete="off">
+	<div><label>The value below is sent as the last part of the path of BenchmarkTest10242:</label></div>
+	<br>
+	<div><input type="text" id="BenchmarkTest10242" value="whatever" ></div>
+	<br>
+	<div><input type="submit" value="Open" ></div>
+</form>
+<script>
+document.getElementById('FormBenchmarkTest10242').addEventListener('submit', function (event) {
+	event.preventDefault();
+	window.location = '/benchmark/weakrand-00/BenchmarkTest10242/' +
+		encodeURIComponent(document.getElementById('BenchmarkTest10242').value);
+});
+</script>
+</body>
+</html>

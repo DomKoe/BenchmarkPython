@@ -518,8 +518,8 @@ def test_gate_accepts_an_empty_section():
 
 def test_the_expected_outcomes_name_cases_and_give_reasons():
     expected = probe.load_expected()
-    other = expected.pop('experimental')
-    for name, sections in (('extended', expected), ('experimental', other)):
+    others = {name: expected.pop(name) for name in ('experimental', 'fastapi')}
+    for name, sections in {'extended': expected, **others}.items():
         assert set(sections) == {'not_verifiable', 'not_reached_by_crawler'}
         names = {case.name for case in load_manifest(manifest_path(name))[1]}
         for section in sections.values():
@@ -527,8 +527,8 @@ def test_the_expected_outcomes_name_cases_and_give_reasons():
             assert all(reason.strip() for reason in section.values())
 
 
-@pytest.mark.parametrize('failing', ['extended', 'experimental', None])
-def test_the_run_fails_if_either_suite_fails_its_gate(monkeypatch, tmp_path, failing):
+@pytest.mark.parametrize('failing', ['extended', 'experimental', 'fastapi', None])
+def test_the_run_fails_if_any_suite_fails_its_gate(monkeypatch, tmp_path, failing):
     ran = []
 
     def fake(app, name, report_path, expected):
@@ -540,8 +540,9 @@ def test_the_run_fails_if_either_suite_fails_its_gate(monkeypatch, tmp_path, fai
     monkeypatch.chdir(probe.EXPECTED.parent.parent)     # the app is imported from here
 
     assert probe.main() == int(failing is not None)
-    assert [name for name, _, _ in ran] == ['extended', 'experimental']
-    assert [path for _, path, _ in ran] == ['out.json', 'out-experimental.json']
+    assert [name for name, _, _ in ran] == ['extended', 'experimental', 'fastapi']
+    assert [path for _, path, _ in ran] == ['out.json', 'out-experimental.json',
+                                            'out-fastapi.json']
 
 
 def test_attacks_name_the_repository_and_the_case():

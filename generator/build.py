@@ -38,6 +38,10 @@ def build(manifest, library=None):
     release, cases = load_manifest(manifest)
     rule = release.get('labelling', 'pattern')
     paths = layout(release)
+    framework = release.get('framework')
+    # A suite for another framework has its own module template and index pages.
+    template, index_prefix = ((f'module-{framework}.py.j2', f'{framework}-') if framework
+                            else ('module.py.j2', ''))
     files, crawler, openapi, results, index = {}, [], [], [], {}
     for case in sorted(cases, key=lambda c: c.number):
         sink = library.get('sinks', case.sink).meta
@@ -45,7 +49,9 @@ def build(manifest, library=None):
         if case.group.rsplit('-', 1)[0] != category:
             raise ValueError(f'{case.name}: sink {case.sink} does not belong in {case.group}')
         files[f"{paths['testcode']}/{case.name}.py"] = render_case(
-            case, library, _template('module.py.j2'), _template(f'header-{case.header}.txt'))
+            case, library, _template(template), _template(f'header-{case.header}.txt'))
+        if library.get('sources', case.source).meta.get('framework') != framework:
+            raise ValueError(f'{case.name}: source {case.source} is for another framework')
         for kind, name in (('sources', case.source), ('flows', case.flow)):
             helper = library.get(kind, name).meta.get('helper')
             module = helper and library.get('helpers', helper).meta.get('module')
@@ -65,7 +71,7 @@ def build(manifest, library=None):
         index.setdefault(category, []).append(f"<li><a href='{link}'>{case.name}</a></li>\n")
 
     for category, links in index.items():
-        files[f'templates/web/{category}-Index.html'] = render_text(
+        files[f'templates/web/{index_prefix}{category}-Index.html'] = render_text(
             _template('index.html.j2'),
             {'title': categories[category]['title'], 'links': ''.join(links)})
     files[paths['crawler']] = render_text(

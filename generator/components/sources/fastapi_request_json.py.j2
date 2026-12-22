@@ -1,0 +1,10 @@
+---
+framework: fastapi
+controllable: true
+send: json
+asynchronous: true
+---
+		RESPONSE = ""
+
+		data = await request.json()
+		param = data.get('{@ test @}', '') if hasattr(data, 'get') else ''

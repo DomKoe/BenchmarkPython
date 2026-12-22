@@ -1,0 +1,13 @@
+---
+framework: fastapi
+controllable: true
+send: upload
+cannot_carry: [structure]
+signature:
+  - "upload: UploadFile = File(None, alias='{@ test @}')"
+---
+		RESPONSE = ""
+
+		param = ''
+		if upload is not None:
+			param = upload.file.read().decode('utf-8')

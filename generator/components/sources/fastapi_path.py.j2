@@ -1,0 +1,14 @@
+---
+framework: fastapi
+controllable: true
+send: path
+cannot_carry: [structure]
+route_suffix: '/{item:path}'
+index_query: false
+signature:
+  - "param: str = Path(alias='item')"
+---
+		RESPONSE = ""
+
+		if not param:
+			param = ""

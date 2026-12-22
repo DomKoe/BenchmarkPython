@@ -1,0 +1,13 @@
+---
+framework: fastapi
+controllable: false
+send: query
+cannot_carry: [structure]
+only_categories: [sqli, cmdi, xss, xpathi, ldapi, redirect]
+signature:
+  - "number: int = Query(0, alias='{@ test @}')"
+probe: {sqli: {benign: '7'}, cmdi: {benign: '7'}, xss: {benign: '7'}, xpathi: {benign: '7'}, ldapi: {benign: '7'}, redirect: {benign: '7'}}
+---
+		RESPONSE = ""
+
+		param = str(number)

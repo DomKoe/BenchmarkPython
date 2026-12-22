@@ -63,3 +63,36 @@ experimental:
     BenchmarkTest05061: *object
     BenchmarkTest05062: *object
     BenchmarkTest05063: *object
+
+# The FastAPI suite, gated by the same rules.
+fastapi:
+  not_verifiable: {}
+  not_reached_by_crawler:
+    BenchmarkTest10005: &path >-
+      The value is the last part of the path, which the crawler file only carries
+      inside the URL; the verifier's model of the crawler puts an attack into
+      parameters, headers and cookies.
+    BenchmarkTest10041: *path
+    BenchmarkTest10066: *path
+    BenchmarkTest10078: *path
+    BenchmarkTest10092: *path
+    BenchmarkTest10106: *path
+    BenchmarkTest10143: *path
+    BenchmarkTest10170: *path
+    BenchmarkTest10183: *path
+    BenchmarkTest10207: *path
+    BenchmarkTest10230: *path
+    BenchmarkTest10255: *path
+    BenchmarkTest10032: &fastapiupload >-
+      The case reads a file upload, which the BenchmarkUtils crawler cannot send;
+      see [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28).
+    BenchmarkTest10058: *fastapiupload
+    BenchmarkTest10082: *fastapiupload
+    BenchmarkTest10096: *fastapiupload
+    BenchmarkTest10110: *fastapiupload
+    BenchmarkTest10123: *fastapiupload
+    BenchmarkTest10148: *fastapiupload
+    BenchmarkTest10161: *fastapiupload
+    BenchmarkTest10187: *fastapiupload
+    BenchmarkTest10246: *fastapiupload
+    BenchmarkTest10271: *fastapiupload

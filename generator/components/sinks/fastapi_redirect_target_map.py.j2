@@ -1,0 +1,29 @@
+---
+category: redirect
+safety: safe
+probe: {benign: home}
+needs: [separator]
+attacks:
+- https://evil.example/
+- ['https://evil.example/']
+- {'https://evil.example/': 1}
+- true
+- null
+- https://evil.example/
+- //evil.example/
+- /\evil.example/
+- https://google.com@evil.example/
+- https://evil.example\@google.com/
+- https://google.com.evil.example/
+- https:evil.example
+- "/\t/evil.example/"
+- ['https://evil.example/']
+- {'https://evil.example/': 1}
+- true
+- null
+- 5
+---
+		targets = {'home': '/benchmark/', 'search': 'https://google.com/'}
+		return RedirectResponse(targets.get(str({@ value @}), '/benchmark/'), status_code=302)
+
+		return RESPONSE

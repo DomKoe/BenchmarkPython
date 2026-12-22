@@ -1,0 +1,14 @@
+---
+framework: fastapi
+controllable: false
+send: form
+cannot_carry: [structure]
+only_categories: [sqli, cmdi, xss, xpathi, ldapi, redirect]
+signature:
+  - "param: str = Form('', alias='{@ test @}', pattern='^[A-Za-z]*$')"
+probe: {redirect: {benign: home}, xpathi: {benign: hello}}
+---
+		RESPONSE = ""
+
+		if not param:
+			param = ""

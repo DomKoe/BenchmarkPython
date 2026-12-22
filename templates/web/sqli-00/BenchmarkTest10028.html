@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="/benchmark/favicon.ico">
+  <title>BenchmarkTest10028</title>
+</head>
+<body>
+<form id="FormBenchmarkTest10028" autocomplete="off">
+	<div><label>The value below is sent as the last part of the path of BenchmarkTest10028:</label></div>
+	<br>
+	<div><input type="text" id="BenchmarkTest10028" value="name" ></div>
+	<br>
+	<div><input type="submit" value="Open" ></div>
+</form>
+<script>
+document.getElementById('FormBenchmarkTest10028').addEventListener('submit', function (event) {
+	event.preventDefault();
+	window.location = '/benchmark/sqli-00/BenchmarkTest10028/' +
+		encodeURIComponent(document.getElementById('BenchmarkTest10028').value);
+});
+</script>
+</body>
+</html>

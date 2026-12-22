@@ -1,0 +1,38 @@
+---
+category: redirect
+safety: safe
+error_text: [Invalid URL, Error parsing URL]
+needs: [separator]
+attacks:
+- https://evil.example/
+- //evil.example/
+- /\evil.example/
+- https://google.com@evil.example/
+- https://evil.example\@google.com/
+- https://google.com.evil.example/
+- https:evil.example
+- "/\t/evil.example/"
+- ['https://evil.example/']
+- {'https://evil.example/': 1}
+- true
+- null
+- 5
+---
+		import urllib.parse
+
+		try:
+			url = urllib.parse.urlparse({@ value @})
+			if url.netloc not in ['google.com'] or url.scheme != 'https':
+				RESPONSE += (
+					'Invalid URL.'
+				)
+				return RESPONSE
+		except:
+			RESPONSE += (
+				'Error parsing URL.'
+			)
+			return RESPONSE
+
+		return RedirectResponse({@ value @}, status_code=302)
+
+		return RESPONSE

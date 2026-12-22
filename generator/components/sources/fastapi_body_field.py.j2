@@ -1,0 +1,13 @@
+---
+framework: fastapi
+controllable: true
+send: json_text
+cannot_carry: [structure]
+cross_site: false
+signature:
+  - "param: str = Body('', embed=True, alias='{@ test @}')"
+---
+		RESPONSE = ""
+
+		if not param:
+			param = ""

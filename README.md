@@ -17,6 +17,17 @@ A separate suite covers server-side request forgery (CWE 918), server-side templ
 
 The SSRF cases' permitted destination is a backend on loopback that is not part of the application. Its port is 5000 unless `BENCHMARK_SERVICE_PORT` says otherwise; without one, a harmless request to these cases answers `Request failed`.
 
+### FastAPI suite
+
+The same kinds of flaw in a second framework: 297 cases from 10001 in `testcode_fastapi/`, in twelve categories the BenchmarkUtils scorer already knows, with `expectedresults-fastapi-0.1.csv`, `data/benchmark-crawler-fastapi.xml` and `data/openapi-fastapi.yaml`. Score it on its own; the main results do not list these cases. It has its own application, `app_fastapi.py`; the Flask application does not serve it. No ASGI server is among the requirements, so install one, then run from the repository root, on loopback only:
+
+```shell
+pip install uvicorn
+uvicorn app_fastapi:app --host 127.0.0.1 --port 8000
+```
+
+Labels are verified in process through Starlette's test client, not against a running server.
+
 Requires Python 3.12 or newer. `requirements.txt` holds what the application needs; `requirements-tools.txt` adds the analysis tools.
 The OWASP Benchmark Project is a Python test suite designed to verify the speed and accuracy of vulnerability detection tools. It is a fully runnable open source web application that can be analyzed by any type of Application Security Testing (AST) tool, including SAST, DAST (like <a href="https://www.zaproxy.org/">ZAP</a>), and IAST tools. The intent is that all the vulnerabilities deliberately included in and scored by the Benchmark are actually exploitable so it's a fair test for any kind of application vulnerability detection tool.
 

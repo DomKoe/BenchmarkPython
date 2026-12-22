@@ -1,0 +1,12 @@
+---
+framework: fastapi
+controllable: true
+send: query
+cannot_carry: [structure]
+signature:
+  - "param: str = Query('', alias='{@ test @}')"
+---
+		RESPONSE = ""
+
+		if not param:
+			param = ""

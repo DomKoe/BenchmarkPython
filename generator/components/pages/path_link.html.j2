@@ -1,0 +1,46 @@
+---
+
+---
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="/benchmark/favicon.ico">
+  <title>{@ test @}</title>
+</head>
+<body>
+<form id="Form{@ test @}" autocomplete="off">
+	<div><label>The value below is sent as the last part of the path of {@ test @}:</label></div>
+	<br>
+	<div><input type="text" id="{@ test @}" value="{@ default|html @}" ></div>
+	<br>
+	<div><input type="submit" value="Open" ></div>
+</form>
+<script>
+document.getElementById('Form{@ test @}').addEventListener('submit', function (event) {
+	event.preventDefault();
+	window.location = '/benchmark/{@ group @}/{@ test @}/' +
+		encodeURIComponent(document.getElementById('{@ test @}').value);
+});
+</script>
+</body>
+</html>
+%%crawler%%
+    <benchmarkTest URL="https://localhost:8443/benchmark/{@ group @}/{@ test @}/{@ default|urlencode|xml @}" tcName="{@ test @}" tcType="SERVLET">
+    </benchmarkTest>
+%%openapi%%
+  /{@ group @}/{@ test @}/{item}:
+    get:
+      operationId: dopath_{@ number @}
+      parameters:
+      - in: path
+        name: item
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_01.code

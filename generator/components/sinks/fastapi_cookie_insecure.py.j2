@@ -1,0 +1,26 @@
+---
+{category: securecookie, safety: unsafe, decides: sink}
+---
+		import io
+		import helpers.utils
+
+		input = ''
+		if isinstance({@ value @}, str):
+			input = {@ value @}.encode('utf-8')
+		elif isinstance({@ value @}, io.IOBase):
+			input = {@ value @}.read({@ sink0 @})
+
+		cookie = 'SomeCookie'
+		value = input.decode('utf-8')
+
+		RESPONSE += (
+			f'Created cookie: \'{cookie}\' with value \'{helpers.utils.escape_for_html(value)}\' and secure flag set to false.'
+		)
+
+		RESPONSE = HTMLResponse(RESPONSE)
+		RESPONSE.set_cookie(cookie, value,
+			path=request.url.path,
+			secure=False,
+			httponly=True)
+
+		return RESPONSE

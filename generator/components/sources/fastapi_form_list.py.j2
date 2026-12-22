@@ -1,0 +1,13 @@
+---
+framework: fastapi
+controllable: true
+send: form
+cannot_carry: [structure]
+signature:
+  - "values: list[str] = Form([], alias='{@ test @}')"
+---
+		RESPONSE = ""
+
+		param = ""
+		if values:
+			param = values[0]
