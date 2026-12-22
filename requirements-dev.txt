@@ -1,3 +1,4 @@
 -r requirements.txt
+-r verify/requirements.txt
 pytest==8.4.2
 pyflakes==3.4.0

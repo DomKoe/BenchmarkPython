@@ -136,6 +136,12 @@ specific; a broad entry hides a success.
        pytest
        verify/run.sh        # needs Docker
 
+   `verify/run.sh` probes twice: through the frameworks' test clients, and then
+   with the apps served on loopback inside the container (`probe.py --http`). A
+   case that differs between the two fails the run unless `verify/expected.yaml`
+   lists it under `http:` as `{differs: [fields], reason: ...}`. Fix the verifier
+   instead if its model of the test client is wrong.
+
 4. `verify/run.sh` must report your case as `confirmed`. Its report is
    `verify/out/verification.json`. If the category's standard probe does not fit
    your sink, set `probe:` in the sink header; `generator/categories.yaml` shows

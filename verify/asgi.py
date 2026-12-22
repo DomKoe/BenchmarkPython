@@ -25,8 +25,9 @@ import httpx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-# Not allowed in a header value: the control characters except the tab.
-CONTROL = re.compile(r'[\x00-\x08\x0a-\x1f\x7f]')
+# What uvicorn's parser (h11) refuses in a header value. It hands on the other
+# control characters; checked against it in tests/test_served.py.
+CONTROL = re.compile(r'[\x00\x0a-\x0d]')
 
 
 class CannotSend(Exception):

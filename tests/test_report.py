@@ -79,3 +79,38 @@ def test_the_experimental_suite_has_a_section_of_its_own():
     assert 'an object: 05002.' in section
     assert text.endswith(PROSE)
     assert report.render(text, results(), expected, other) == text
+
+
+def test_the_run_over_http_is_counted_and_its_differences_explained():
+    first = results()
+    second = results(not_probed=['BenchmarkTest00657'])
+    second['cases'][1] = {**second['cases'][1], 'skipped': 1}
+    listed = {'BenchmarkTest00002': {'differs': ['skipped'], 'reason': 'the listed difference'}}
+
+    text = report.render(PROSE, first, {**EXPECTED, 'http': listed},
+                         served={'extended': second})
+
+    section = text.split('## Over HTTP')[1]
+    assert '| Suite | Cases compared |' in section
+    assert '| extended | 2 | 1 | 1 |' in section
+    assert 'Not probed: 00657.' in section
+    assert 'the listed difference (skipped): 00002.' in section
+    assert text.endswith(PROSE)
+
+
+def test_no_difference_over_http_is_said_so():
+    text = report.render(PROSE, results(), EXPECTED, served={'extended': results(not_probed=[])})
+    section = text.split('## Over HTTP')[1]
+    assert 'No case differs' in section
+    assert 'Not probed: none.' in section
+
+
+@pytest.mark.parametrize('change, listed', [
+    ({'skipped': 1}, {}),                                           # a difference not listed
+    ({}, {'BenchmarkTest00002': {'differs': ['skipped'], 'reason': 'r'}})])      # none found
+def test_reports_that_do_not_match_the_list_are_not_written_up(change, listed):
+    second = results(not_probed=[])
+    second['cases'][1] = {**second['cases'][1], **change}
+    with pytest.raises(ValueError, match='BenchmarkTest00002'):
+        report.render(PROSE, results(), {**EXPECTED, 'http': listed},
+                      served={'extended': second})

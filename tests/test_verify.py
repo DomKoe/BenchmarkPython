@@ -520,11 +520,16 @@ def test_the_expected_outcomes_name_cases_and_give_reasons():
     expected = probe.load_expected()
     others = {name: expected.pop(name) for name in ('experimental', 'fastapi')}
     for name, sections in {'extended': expected, **others}.items():
-        assert set(sections) == {'not_verifiable', 'not_reached_by_crawler'}
+        assert set(sections) == {'not_verifiable', 'not_reached_by_crawler', 'http'}
         names = {case.name for case in load_manifest(manifest_path(name))[1]}
+        http = sections.pop('http')
         for section in sections.values():
             assert set(section) <= names
             assert all(reason.strip() for reason in section.values())
+        assert set(http) <= names
+        for entry in http.values():
+            assert set(entry['differs']) <= set(probe.COMPARED) and entry['differs']
+            assert entry['reason'].strip()
 
 
 @pytest.mark.parametrize('failing', ['extended', 'experimental', 'fastapi', None])
@@ -568,3 +573,21 @@ def test_the_run_fails_and_says_so_if_an_attack_gate_does(monkeypatch, tmp_path,
 
     assert probe.main() == 1
     assert json.loads((tmp_path / 'out.json').read_text())[key] == ['something']
+
+
+def test_with_http_each_suite_is_compared_with_its_first_report(monkeypatch, tmp_path):
+    ran = []
+
+    def fake(app, name, report_path, expected, first):
+        ran.append((name, report_path.name, first.name))
+        return int(name == 'experimental')
+
+    monkeypatch.setattr(probe, 'run_suite', fake)
+    monkeypatch.setattr('sys.argv', ['probe.py', '--http', '--report', str(tmp_path / 'out.json')])
+    monkeypatch.chdir(probe.EXPECTED.parent.parent)     # the app is imported from here
+
+    assert probe.main() == 1
+    assert ran == [('extended', 'out-http.json', 'out.json'),
+                   ('experimental', 'out-http-experimental.json', 'out-experimental.json'),
+                   ('fastapi', 'out-http-fastapi.json', 'out-fastapi.json')]
+    assert probe.TRANSPORT is None

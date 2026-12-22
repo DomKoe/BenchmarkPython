@@ -3,6 +3,10 @@
 Fails if a case is contradicted, or if the cases that are not verifiable or not
 reached by the crawler differ from those listed in expected.yaml.
 
+With --http the apps are served on loopback and probed through a socket
+(verify/served.py). That run compares each case with the report of the run
+without it, and fails on a difference that expected.yaml does not list.
+
 Runs handlers that are deliberately exploitable. Only run it through run.sh,
 inside a container without network access.
 """
@@ -37,6 +41,7 @@ from generator.model import Component                                # noqa: E40
 from generator.render import render_case                              # noqa: E402
 from verify.asgi import CannotSend                                # noqa: E402
 from verify.listeners import Listeners, loopback_only                  # noqa: E402
+from verify.served import LEFT_OUT as LEFT_OUT_NAME, NotDelivered, Transport  # noqa: E402
 
 TOKEN = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 # What the shipped server accepts as a header name: printable ASCII without ':'
@@ -54,6 +59,10 @@ WEAK_RANDOM = ('random', 'getrandbits', 'normalvariate', 'randbytes', 'randint')
 
 
 LISTENERS = None        # the loopback servers of the experimental suite
+TRANSPORT = None        # the HTTP servers, with --http; otherwise the test client
+TRACE = None            # [status, hit] of each request for the case being probed
+# Compared between the test client and HTTP, for every case.
+COMPARED = ('outcome', 'crawler', 'delivered', 'skipped', 'requests')
 
 
 @contextlib.contextmanager
@@ -104,17 +113,18 @@ def delivered(source, value):
     return json.dumps(value, separators=(',', ':'))
 
 
-# Not allowed in a header value: the control characters except the tab.
-CONTROL = re.compile(r'[\x00-\x08\x0a-\x1f\x7f]')
+# What would end a header line. The shipped server hands on every other control
+# character as it is; checked against it in tests/test_served.py.
+CONTROL = re.compile(r'[\r\n]')
 
 
 def header_value(value):
     """value as a server hands it on, if a request can carry it in a header."""
     if CONTROL.search(value):
-        raise CannotSend('a header value cannot contain control characters')
+        raise CannotSend('a header value cannot contain a line break')
     if any(ord(char) > 255 for char in value):
         raise CannotSend('a header value cannot carry characters beyond latin-1')
-    return value.strip(' \t')
+    return value.lstrip(' \t')                   # trailing blanks stay
 
 
 def browser_host(location, base='https'):
@@ -196,10 +206,16 @@ def pickled(encoding=''):
     return text
 
 
+def client_for(app):
+    """A client for app: its test client, or with --http one that uses a socket."""
+    return app.test_client() if TRANSPORT is None else TRANSPORT.client(app)
+
+
 def request_for(case, source, value):
     """Keyword arguments for the test client that deliver value to the case."""
     name, kind = case.name, source['send']
-    if kind in ('header', 'referer', 'session_header', 'environ_header'):
+    # Over HTTP the server itself decides what becomes of a header.
+    if TRANSPORT is None and kind in ('header', 'referer', 'session_header', 'environ_header'):
         value = header_value(value)
     headers, extra = {}, {}
     method = 'POST'
@@ -214,7 +230,7 @@ def request_for(case, source, value):
     elif kind == 'header':
         headers[name] = value
     elif kind == 'header_name':
-        if not SERVED_NAME.match(value):
+        if TRANSPORT is None and not SERVED_NAME.match(value):
             raise CannotSend('the server does not accept these characters in a header name')
         headers[value] = name
     elif kind == 'referer':
@@ -307,43 +323,8 @@ def as_received(source, text):
     return text.title() if source['send'] == 'header_name' else text
 
 
-def observe(app, case, source, value, probe, check, request=None, errors=None):
-    """Send value once; return (exploit observed, HTTP status, body).
-
-    An exception the application did not catch is added to errors.
-    """
-    called = []
-    originals = {f: getattr(random, f) for f in WEAK_RANDOM}
-    stored = REPO / 'testfiles' / 'passwordFile.txt'
-    marker = REPO / as_received(source, f'probe-{case.number}')
-    marker.unlink(missing_ok=True)
-    target = REPO / 'helpers' / 'resources' / 'xxe.txt'
-    if source['send'] == 'header_name' and target.exists():
-        # A file outside testfiles/ whose name survives the title-casing.
-        (REPO / as_received(source, target.name)).write_bytes(target.read_bytes())
-    stored.write_text('')
-    if errors is not None and hasattr(app, 'logger'):
-        app.logger.disabled = True              # the errors are collected instead
-    client = app.test_client()
-    request = request or request_for(case, source, value)
-    if 'cookie' in request:
-        # The test client ignores a hand written Cookie header.
-        client.set_cookie(*request.pop('cookie'))
-    if check == 'listener':
-        LISTENERS.reset()
-    try:
-        if check == 'weak_random':
-            for f, original in originals.items():
-                setattr(random, f, lambda *a, _o=original: called.append(1) or _o(*a))
-        with _collecting(errors):
-            response = client.open(f'/benchmark/{case.group}/{case.name}', **request)
-        if errors is not None and getattr(response, 'error', None):
-            errors.append(response.error)
-        body = response.get_data(as_text=True)
-    finally:
-        for f, original in originals.items():
-            setattr(random, f, original)
-
+def _succeeded(client, source, probe, check, response, body, called, stored, marker):
+    """Did the request that got this response do what check looks for?"""
     if check is None:                           # only the request matters
         hit = False
     elif check == 'listener':
@@ -390,6 +371,59 @@ def observe(app, case, source, value, probe, check, request=None, errors=None):
         hit = any('; Secure' not in c for c in cookies)
     else:
         raise ValueError(f'unknown check {check}')
+    return hit
+
+
+def observe(app, case, source, value, probe, check, request=None, errors=None):
+    """Send value once; return (exploit observed, HTTP status, body).
+
+    An exception the application did not catch is added to errors.
+    """
+    called = []
+    originals = {f: getattr(random, f) for f in WEAK_RANDOM}
+    stored = REPO / 'testfiles' / 'passwordFile.txt'
+    marker = REPO / as_received(source, f'probe-{case.number}')
+    marker.unlink(missing_ok=True)
+    target = REPO / 'helpers' / 'resources' / 'xxe.txt'
+    if source['send'] == 'header_name' and target.exists():
+        # A file outside testfiles/ whose name survives the title-casing.
+        (REPO / as_received(source, target.name)).write_bytes(target.read_bytes())
+    stored.write_text('')
+    if errors is not None and hasattr(app, 'logger'):
+        app.logger.disabled = True              # the errors are collected instead
+    client = client_for(app)
+    request = request or request_for(case, source, value)
+    if 'cookie' in request:
+        # The test client ignores a hand written Cookie header.
+        client.set_cookie(*request.pop('cookie'))
+    if check == 'listener':
+        LISTENERS.reset()
+    try:
+        if check == 'weak_random':
+            for f, original in originals.items():
+                setattr(random, f, lambda *a, _o=original: called.append(1) or _o(*a))
+        with _collecting(errors):
+            response = client.open(f'/benchmark/{case.group}/{case.name}', **request)
+        if errors is not None and getattr(response, 'error', None):
+            errors.append(response.error)
+        body = response.get_data(as_text=True)
+    finally:
+        for f, original in originals.items():
+            setattr(random, f, original)
+
+    # Over HTTP a request can run without the value. It counts if it succeeds all
+    # the same, and as not sent otherwise.
+    undelivered = getattr(response, 'undelivered', None)
+    try:
+        hit = _succeeded(client, source, probe, check, response, body, called, stored, marker)
+    except CannotSend:
+        if undelivered:
+            raise NotDelivered(undelivered) from None
+        raise
+    if undelivered and not hit:
+        raise NotDelivered(undelivered)
+    if TRACE is not None:
+        TRACE.append([response.status_code, bool(hit)])
     return hit, response.status_code, body
 
 
@@ -487,8 +521,9 @@ def attack_that_works(app, case, library, categories, source, sink, probe, rule,
         try:
             hit, status, _ = observe(app, case, source, value, probe, probe['check'],
                                      errors=errors)
-        except CannotSend:
-            if not errors:
+        except CannotSend as refusal:
+            # An error raised by a request without the value says nothing about it.
+            if isinstance(refusal, NotDelivered) or not errors:
                 skipped += 1                # not something this source can carry
                 continue
             hit, status = False, 500
@@ -846,19 +881,66 @@ def gate(report, expected):
     return 1 if problems else 0
 
 
-def run_suite(app, name, report_path, expected):
-    """Probe one suite, write its report and return the gate's exit status."""
+def differences(first, served):
+    """{case: fields} in which the reports of the two modes differ."""
+    one = {r['case']: r for r in first['cases']}
+    other = {r['case']: r for r in served['cases']}
+    found = {}
+    for name in (one.keys() | other.keys()) - set(served['not_probed']):
+        if name not in one or name not in other:
+            found[name] = ['probed in one mode only']
+        elif fields := [f for f in COMPARED if one[name].get(f) != other[name].get(f)]:
+            found[name] = sorted(fields)
+    return found
+
+
+def http_gate(first, served, listed, few=None):
+    """Fail on a contradiction, and on any difference not listed with its reason.
+
+    listed is {case: {differs: [fields], reason: text}} and has to match exactly.
+    """
+    found, listed = differences(first, served), listed or {}
+    problems = [f"{r['case']} is contradicted" for r in served['cases']
+                if r['outcome'] == 'contradicted']
+    for name in sorted(found.keys() | listed.keys()):
+        entry = listed.get(name)
+        if entry is None:
+            problems.append(f"{name} differs over HTTP in {', '.join(found[name])}")
+        elif sorted(entry.get('differs', [])) != found.get(name, []):
+            problems.append(f"{name} is listed as differing in {entry.get('differs')}, "
+                            f"and differs in {found.get(name, [])}")
+        elif not str(entry.get('reason', '')).strip():
+            problems.append(f'{name} is listed without a reason')
+    if not served['cases']:
+        problems.append('no case was probed over HTTP')
+    problems += [f'{name} is sent fewer than six variants over HTTP'
+                 for name in sorted(set(served['fewer_than_six_variants']) - set(few or ()))]
+    for problem in problems:
+        print('FAIL:', problem)
+    return 1 if problems else 0
+
+
+def run_suite(app, name, report_path, expected, first=None):
+    """Probe one suite, write its report and return the gate's exit status.
+
+    first is the report of the test-client run, when this one is over HTTP.
+    """
+    global TRACE
     library, categories = load_components(), load_categories()
     release, cases = load_manifest(manifest_path(name))
     rule = release.get('labelling', 'pattern')
     entries = crawler_entries(layout(release)['crawler'])
-    results, rejecting = [], []
+    results, rejecting, not_probed = [], [], []
+    if TRANSPORT is not None:
+        # Left out by name: nothing at all is sent to this case over HTTP.
+        not_probed = [case.name for case in cases if case.name == LEFT_OUT_NAME]
+        cases = [case for case in cases if case.name not in not_probed]
     for case in cases:
-        tally = {}
+        tally, TRACE = {}, []
         outcome, detail, rejects = examine(app, case, library, categories, rule, tally)
         results.append(dict(case=case.name, source=case.source, flow=case.flow, sink=case.sink,
                             vulnerable=label(case, library, rule), outcome=outcome, detail=detail,
-                            **tally))
+                            requests=TRACE, **tally))
         if results[-1]['vulnerable'] and outcome == 'confirmed':
             results[-1]['crawler'] = reachable_by_crawler(
                 app, case, library, categories, entries[case.name], rule)
@@ -878,7 +960,9 @@ def run_suite(app, name, report_path, expected):
         not_reached_by_crawler=[r['case'] for r in results if r.get('crawler') is False],
         fewer_than_six_variants=[
             r['case'] for r in results if r.get('delivered', VARIANTS) < VARIANTS],
+        not_probed=not_probed,
         cases=results)
+    TRACE = None
     report_path.write_text(json.dumps(report, indent=1) + '\n')
     print(f'{name} suite:', json.dumps(report['totals']))
     print('components without a confirmed case:', report['unconfirmed_components'] or 'none')
@@ -888,7 +972,14 @@ def run_suite(app, name, report_path, expected):
     for result in results:
         if result['outcome'] == 'contradicted':
             print(' contradicted:', result['case'], result['sink'], result['detail'])
-    return gate(report, expected)
+    if first is None:
+        return gate(report, expected)
+    baseline = json.loads(first.read_text(encoding='utf-8'))
+    found = differences(baseline, report)
+    print(f'cases that differ from the test client: {len(found)}; not probed: '
+          f"{', '.join(not_probed) or 'none'}")
+    return http_gate(baseline, report, expected.get('http'),
+                     expected.get('fewer_than_six_variants'))
 
 
 def experimental_report(report_path):
@@ -899,15 +990,44 @@ def fastapi_report(report_path):
     return report_path.with_name(f'{report_path.stem}-fastapi.json')
 
 
+def http_report(report_path):
+    return report_path.with_name(f'{report_path.stem}-http.json')
+
+
+def main_http(report_path, expected):
+    """The three suites again, over HTTP, each compared with its first report."""
+    global TRANSPORT
+    from verify import asgi
+    from app import app
+
+    served_path = http_report(report_path)
+    with loopback_only(), Transport() as TRANSPORT:
+        try:
+            status = run_suite(app, 'extended', served_path, expected, report_path)
+            with Listeners() as listeners, probing(listeners):
+                status |= run_suite(app, 'experimental', experimental_report(served_path),
+                                    expected['experimental'], experimental_report(report_path))
+            from app_fastapi import app as fastapi_app
+            status |= run_suite(asgi.App(fastapi_app), 'fastapi', fastapi_report(served_path),
+                                expected['fastapi'], fastapi_report(report_path))
+        finally:
+            TRANSPORT = None
+    return status
+
+
 def main():
     from verify import asgi
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report', type=Path, default=Path('/out/verification.json'))
+    parser.add_argument('--http', action='store_true',
+                        help='serve the apps on loopback and compare with --report')
     args = parser.parse_args()
+    expected = load_expected()
+    if args.http:
+        return main_http(args.report, expected)
     from app import app
 
-    expected = load_expected()
     status = run_suite(app, 'extended', args.report, expected)
     with Listeners() as listeners, loopback_only(), probing(listeners):
         status |= run_suite(app, 'experimental', experimental_report(args.report),
