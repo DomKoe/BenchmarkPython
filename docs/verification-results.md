@@ -248,7 +248,8 @@ another outcome.
 - **A header name or path value that does not arrive.** The server answers such
   a request, but the handler does not get the value: werkzeug drops a name with
   `_` and splits or truncates others, and no `{item:path}` route receives a path
-  value with a line break. The HTTP client counts these as not sent.
+  value with a line break. Such a request still runs the handler, so it counts if it
+  succeeds all the same, and as not sent otherwise.
 
 `tests/test_served.py` checks the header models against both servers. The run
 over HTTP does not repeat the two gates on the attack lists (the unsafe

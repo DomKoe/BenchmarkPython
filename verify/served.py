@@ -47,7 +47,7 @@ TIMEOUT = 60
 
 
 class NotDelivered(CannotSend):
-    """The request was answered, but the value did not get to the handler."""
+    """A request without success whose value did not get to the handler."""
 
 
 class NoAnswer(Exception):
@@ -76,9 +76,10 @@ class Headers:
 
 
 class Response:
-    def __init__(self, status, headers, body, error):
+    def __init__(self, status, headers, body, error, undelivered):
         self.status_code, self.headers = status, Headers(headers)
         self._body, self.error = body, error
+        self.undelivered = undelivered      # why the handler lacks the value, or None
 
     def get_data(self, as_text=False):
         return self._body.decode('utf-8', 'replace') if as_text else self._body
@@ -244,12 +245,11 @@ class Client:
                 raise NoAnswer(f'{type(error).__name__}: {error}') from error
         if not server.reached:
             raise CannotSend(f'the server refused the request ({response.status})')
-        if server.missing:
-            raise NotDelivered('the server does not hand this header to the application'
-                               if server.missing == 'header' else
-                               'no route receives this path value')
+        undelivered = server.missing and {
+            'header': 'the server does not hand this header to the application',
+            'path': 'no route receives this path value'}[server.missing]
         self._received += response.headers.get_all('Set-Cookie') or []
-        return Response(response.status, response.headers, body, server.error)
+        return Response(response.status, response.headers, body, server.error, undelivered)
 
     def _app_callable(self):
         return self._app.app if isinstance(self._app, asgi.App) else self._app

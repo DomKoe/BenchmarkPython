@@ -323,43 +323,8 @@ def as_received(source, text):
     return text.title() if source['send'] == 'header_name' else text
 
 
-def observe(app, case, source, value, probe, check, request=None, errors=None):
-    """Send value once; return (exploit observed, HTTP status, body).
-
-    An exception the application did not catch is added to errors.
-    """
-    called = []
-    originals = {f: getattr(random, f) for f in WEAK_RANDOM}
-    stored = REPO / 'testfiles' / 'passwordFile.txt'
-    marker = REPO / as_received(source, f'probe-{case.number}')
-    marker.unlink(missing_ok=True)
-    target = REPO / 'helpers' / 'resources' / 'xxe.txt'
-    if source['send'] == 'header_name' and target.exists():
-        # A file outside testfiles/ whose name survives the title-casing.
-        (REPO / as_received(source, target.name)).write_bytes(target.read_bytes())
-    stored.write_text('')
-    if errors is not None and hasattr(app, 'logger'):
-        app.logger.disabled = True              # the errors are collected instead
-    client = client_for(app)
-    request = request or request_for(case, source, value)
-    if 'cookie' in request:
-        # The test client ignores a hand written Cookie header.
-        client.set_cookie(*request.pop('cookie'))
-    if check == 'listener':
-        LISTENERS.reset()
-    try:
-        if check == 'weak_random':
-            for f, original in originals.items():
-                setattr(random, f, lambda *a, _o=original: called.append(1) or _o(*a))
-        with _collecting(errors):
-            response = client.open(f'/benchmark/{case.group}/{case.name}', **request)
-        if errors is not None and getattr(response, 'error', None):
-            errors.append(response.error)
-        body = response.get_data(as_text=True)
-    finally:
-        for f, original in originals.items():
-            setattr(random, f, original)
-
+def _succeeded(client, source, probe, check, response, body, called, stored, marker):
+    """Did the request that got this response do what check looks for?"""
     if check is None:                           # only the request matters
         hit = False
     elif check == 'listener':
@@ -406,6 +371,57 @@ def observe(app, case, source, value, probe, check, request=None, errors=None):
         hit = any('; Secure' not in c for c in cookies)
     else:
         raise ValueError(f'unknown check {check}')
+    return hit
+
+
+def observe(app, case, source, value, probe, check, request=None, errors=None):
+    """Send value once; return (exploit observed, HTTP status, body).
+
+    An exception the application did not catch is added to errors.
+    """
+    called = []
+    originals = {f: getattr(random, f) for f in WEAK_RANDOM}
+    stored = REPO / 'testfiles' / 'passwordFile.txt'
+    marker = REPO / as_received(source, f'probe-{case.number}')
+    marker.unlink(missing_ok=True)
+    target = REPO / 'helpers' / 'resources' / 'xxe.txt'
+    if source['send'] == 'header_name' and target.exists():
+        # A file outside testfiles/ whose name survives the title-casing.
+        (REPO / as_received(source, target.name)).write_bytes(target.read_bytes())
+    stored.write_text('')
+    if errors is not None and hasattr(app, 'logger'):
+        app.logger.disabled = True              # the errors are collected instead
+    client = client_for(app)
+    request = request or request_for(case, source, value)
+    if 'cookie' in request:
+        # The test client ignores a hand written Cookie header.
+        client.set_cookie(*request.pop('cookie'))
+    if check == 'listener':
+        LISTENERS.reset()
+    try:
+        if check == 'weak_random':
+            for f, original in originals.items():
+                setattr(random, f, lambda *a, _o=original: called.append(1) or _o(*a))
+        with _collecting(errors):
+            response = client.open(f'/benchmark/{case.group}/{case.name}', **request)
+        if errors is not None and getattr(response, 'error', None):
+            errors.append(response.error)
+        body = response.get_data(as_text=True)
+    finally:
+        for f, original in originals.items():
+            setattr(random, f, original)
+
+    # Over HTTP a request can run without the value. It counts if it succeeds all
+    # the same, and as not sent otherwise.
+    undelivered = getattr(response, 'undelivered', None)
+    try:
+        hit = _succeeded(client, source, probe, check, response, body, called, stored, marker)
+    except CannotSend:
+        if undelivered:
+            raise NotDelivered(undelivered) from None
+        raise
+    if undelivered and not hit:
+        raise NotDelivered(undelivered)
     if TRACE is not None:
         TRACE.append([response.status_code, bool(hit)])
     return hit, response.status_code, body

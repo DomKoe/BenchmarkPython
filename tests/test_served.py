@@ -83,13 +83,14 @@ def test_the_server_decides_the_case_of_a_header_name(transport):
     'https://evil.example',         # split at the colon
     ''])
 def test_a_header_name_the_server_does_not_hand_on_counts_as_not_sent(transport, name):
-    with pytest.raises(served.NotDelivered, match='header'):
-        transport.client(echo_app()).open('/', headers={name: 'v'})
+    response = transport.client(echo_app()).open('/', headers={name: 'v'})
+    assert 'header' in response.undelivered
 
 
 def test_a_header_name_the_server_does_hand_on_is_delivered(transport):
     got = dict(received(transport, headers={'a"b(c)': 'v'})['headers'])
     assert got['A"B(C)'] == 'v'
+    assert transport.client(echo_app()).open('/', headers={'fine': 'v'}).undelivered is None
 
 
 @pytest.mark.parametrize('headers', [{'a': 'x\r\nb: y'}, {'a\nb': 'x'}, {'a': '\u0100'}])
@@ -185,8 +186,8 @@ def test_a_path_value_no_route_receives_counts_as_not_sent(transport, value):
     def item(value: str):
         return value
 
-    with pytest.raises(served.NotDelivered, match='path'):
-        transport.client(asgi.App(app)).open('/item', path_value=value)
+    missed = transport.client(asgi.App(app)).open('/item', path_value=value)
+    assert 'path' in missed.undelivered
     found = transport.client(asgi.App(app)).open('/item', path_value='a/../b')
     assert found.get_data(as_text=True) == 'a/../b'
 
@@ -234,20 +235,69 @@ def test_the_fastapi_header_model_is_what_uvicorn_does(transport, value):
     assert modelled(model, value) == over_http(transport, header_app(), value)
 
 
-def test_an_attack_that_did_not_arrive_is_skipped_even_if_its_request_failed(monkeypatch):
-    def observe(app, case, source, value, probe_, check, request=None, errors=None):
-        errors.append('KeyError: from the request the server changed')
-        raise served.NotDelivered('the server does not hand this header to the application')
-    monkeypatch.setattr(probe, 'observe', observe)
+# A request the server changed still runs the handler, and may still succeed.
+
+def mangled(transport, monkeypatch, answer, value, check='body'):
+    """observe() for a header name the server does not hand on."""
+    monkeypatch.setattr(probe, 'TRANSPORT', transport)
+    app = flask.Flask(__name__)
+    app.add_url_rule('/benchmark/xss-00/BenchmarkTest00001', 'case', answer, methods=['POST'])
+    case = Case(number=1, group='xss-00', source='s', flow='f', sink='k', page='p')
+    errors = []
+    return probe.observe(app, case, {'send': 'header_name'}, value,
+                         {'expect': 'SUCCESS'}, check, errors=errors)
+
+
+def when_the_header_is_absent():
+    return 'SUCCESS' if 'Two Words' not in flask.request.headers else 'no'
+
+
+def test_a_success_of_a_changed_request_counts(transport, monkeypatch):
+    assert mangled(transport, monkeypatch, when_the_header_is_absent, 'two words')[0] is True
+
+
+@pytest.mark.parametrize('answer, check', [
+    (lambda: 'no', 'body'), (when_the_header_is_absent, None),
+    (lambda: 'x', 'insecure_cookie')])         # the check itself has nothing to read
+def test_a_changed_request_without_success_counts_as_not_sent(
+        transport, monkeypatch, answer, check):
+    monkeypatch.setattr(probe, 'TRACE', [])
+    with pytest.raises(served.NotDelivered):
+        mangled(transport, monkeypatch, answer, 'two words', check)
+    assert probe.TRACE == []
+
+
+def judged(monkeypatch, transport, answer):
+    """attack_that_works() over HTTP with one attack the server does not hand on."""
+    monkeypatch.setattr(probe, 'TRANSPORT', transport)
+    app = flask.Flask(__name__)
+    app.add_url_rule('/benchmark/xss-00/BenchmarkTest00001', 'case', answer, methods=['POST'])
+    case = Case(number=1, group='xss-00', source='s', flow='f', sink='k', page='p')
     monkeypatch.setattr(probe, 'prepare', lambda *a: (None, None, None, 'first'))
-    monkeypatch.setattr(probe, 'attack_list', lambda *a: [])
+    monkeypatch.setattr(probe, 'attack_list', lambda *a: ['two words'])
     monkeypatch.setattr(probe, 'meta', lambda *a: {})
     tally = {}
-    case = Case(number=1, group='xss-00', source='s', flow='f', sink='k', page='p')
-    source, sink = {'send': 'form'}, {'category': 'xss'}
-    assert probe.attack_that_works(None, case, None, {'xss': {}}, source, sink,
-                                   {'check': 'body'}, 'pattern', tally) == (None, [])
-    assert tally == {'delivered': 0, 'skipped': 1}
+    found = probe.attack_that_works(
+        app, case, None, {'xss': {}}, {'send': 'header_name'}, {'category': 'xss'},
+        {'check': 'body', 'expect': 'SUCCESS'}, 'pattern', tally)
+    return found, tally
+
+
+def test_an_attack_that_works_only_because_the_server_changed_it_is_found(
+        transport, monkeypatch):
+    def answer():
+        return 'SUCCESS' if 'Two Words' not in flask.request.headers and (
+            'First' not in flask.request.headers) else 'no'
+    assert judged(monkeypatch, transport, answer)[0] == ('two words', [])
+
+
+def test_an_attack_that_did_not_arrive_is_skipped_even_if_its_request_failed(
+        transport, monkeypatch):
+    def answer():
+        if 'First' not in flask.request.headers:
+            raise KeyError('from the request the server changed')
+        return 'no'
+    assert judged(monkeypatch, transport, answer) == ((None, []), {'delivered': 1, 'skipped': 1})
 
 
 def test_an_exception_of_a_fastapi_handler_is_reported_with_its_text(transport):
