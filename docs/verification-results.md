@@ -251,7 +251,9 @@ another outcome.
   value with a line break. Such a request still runs the handler, so it counts if it
   succeeds all the same, and as not sent otherwise.
 
-`tests/test_served.py` checks the header models against both servers. The run
+`tests/test_served.py` checks the header models against both servers. The HTTP
+client sends one request and, unlike the test client, never sends a cookie the
+server set back to the server; it only reads the Flask session from it. The run
 over HTTP does not repeat the two gates on the attack lists (the unsafe
 counterparts and the direct attacks on safe sinks), which test the lists rather
 than the transport. It speaks plain HTTP/1.1, not TLS, and does not try to

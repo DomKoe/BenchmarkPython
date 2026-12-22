@@ -30,6 +30,7 @@ import yaml
 
 from generator.build import manifest_path
 from generator.model import load_components, load_manifest, meta
+from verify.probe import differences
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCUMENT = ROOT / 'docs' / 'verification-results.md'
@@ -178,8 +179,12 @@ def section(name, results, expected):
     return '\n\n'.join(blocks) + '\n\n'
 
 
-def over_http(served, expected):
-    """The section for the run of probe.py --http. served maps suite names to its reports."""
+def over_http(served, first, expected):
+    """The section for the run of probe.py --http.
+
+    served and first map suite names to the reports with and without --http.
+    Raise ValueError unless they differ exactly as expected.yaml lists.
+    """
     rows, not_probed, differing = [], [], {}
     for name, results in served.items():
         totals = results['totals']
@@ -187,6 +192,11 @@ def over_http(served, expected):
                     f"{totals['not verifiable']:,} |")
         not_probed += results['not_probed']
         listed = (expected if name == 'extended' else expected.get(name, {})).get('http') or {}
+        found = differences(first[name], results)
+        if wrong := sorted(case for case in found.keys() | listed.keys()
+                           if found.get(case) != sorted(listed.get(case, {}).get('differs', []))):
+            raise ValueError(f'{name} suite over HTTP does not differ as listed in '
+                             f"expected.yaml: {', '.join(wrong)}")
         for case, entry in listed.items():
             differing[case] = f"{entry['reason'].rstrip('.')} ({', '.join(entry['differs'])})"
     blocks = [
@@ -198,7 +208,7 @@ def over_http(served, expected):
              'delivered and skipped, and the status and result of every request. A '
              'contradicted case or a difference not listed in `verify/expected.yaml` fails '
              'the run.'),
-        '\n'.join(['| Suite | Cases probed | Confirmed | Not verifiable |', '|---|---|---|---|',
+        '\n'.join(['| Suite | Cases compared | Confirmed | Not verifiable |', '|---|---|---|---|',
                    *rows]),
         wrap(f"Not probed: {numbers(not_probed) or 'none'}."),
         by_reason(differing, differing) if differing
@@ -217,7 +227,8 @@ def render(document, results, expected, other=None, fastapi=None, served=None):
     sections = ''.join(section(name, report, expected[name])
                        for name, report in (('experimental', other), ('fastapi', fastapi)) if report)
     if served:
-        sections += over_http(served, expected)
+        first = {'extended': results, 'experimental': other, 'fastapi': fastapi}
+        sections += over_http(served, first, expected)
     return generated(results, expected) + sections + document[document.index(MARKER):]
 
 

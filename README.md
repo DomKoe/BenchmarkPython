@@ -28,7 +28,7 @@ python app_fastapi.py
 
 It serves `https://localhost:8443/benchmark/fastapi-sqli-Index.html` (and the other categories) on loopback only, with a certificate made for that run, so a browser warns about it. The Flask application uses the same port: run one at a time. `h11` is held at 0.14.0 because the `mitmproxy` in `requirements-tools.txt` allows no newer one; that version has a request smuggling flaw behind a proxy ([CVE-2025-43859](https://github.com/advisories/GHSA-vqfr-h8mv-ghfj)). `verify/run.sh` also uses it, under the uvicorn pinned in `verify/requirements.txt`, to serve the app on loopback inside a container without network access.
 
-Labels are verified in process through Starlette's test client, not against a running server.
+`verify/run.sh` checks the labels in process through Starlette's test client, and again against the app served by uvicorn on loopback inside its container.
 
 Requires Python 3.12 or newer. `requirements.txt` holds what the application needs; `requirements-tools.txt` adds the analysis tools.
 The OWASP Benchmark Project is a Python test suite designed to verify the speed and accuracy of vulnerability detection tools. It is a fully runnable open source web application that can be analyzed by any type of Application Security Testing (AST) tool, including SAST, DAST (like <a href="https://www.zaproxy.org/">ZAP</a>), and IAST tools. The intent is that all the vulnerabilities deliberately included in and scored by the Benchmark are actually exploitable so it's a fair test for any kind of application vulnerability detection tool.

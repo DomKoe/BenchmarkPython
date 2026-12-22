@@ -911,6 +911,8 @@ def http_gate(first, served, listed, few=None):
                             f"and differs in {found.get(name, [])}")
         elif not str(entry.get('reason', '')).strip():
             problems.append(f'{name} is listed without a reason')
+    if not served['cases']:
+        problems.append('no case was probed over HTTP')
     problems += [f'{name} is sent fewer than six variants over HTTP'
                  for name in sorted(set(served['fewer_than_six_variants']) - set(few or ()))]
     for problem in problems:

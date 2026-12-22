@@ -22,8 +22,13 @@ the process stays observable. Debug is off. The apps are deliberately
 exploitable: only verify/run.sh, in a container without network access, should
 serve them.
 
-Request bytes are written by hand. What arrives is up to the server; only a line
-break, which would make a different request, is refused here.
+Request bytes are written by hand. What arrives is up to the server. Refused here
+is only what would make a different request (a line break, a second
+Content-Length or Cookie header) and, as the test client does, a path value that
+is a dot segment.
+
+A client sends one probe. Unlike the test client, it never sends a cookie the
+server set back to the server; it only reads the session from it.
 '''
 import asyncio
 import contextlib
@@ -88,9 +93,9 @@ class Response:
 class _Server:
     """A server pointed at the app of the client in use, and what it saw of a request."""
 
-    def reset(self, app, names, segment):
-        """Expect these header names, and this last part of the path, to arrive."""
-        self.app, self.names, self.segment = app, names, segment
+    def reset(self, app, headers, segment):
+        """Expect these headers, and this last part of the path, to arrive."""
+        self.app, self.headers, self.segment = app, headers, segment
         self.reached, self.error, self.missing = False, None, None
 
 
@@ -98,7 +103,7 @@ class _Flask(_Server):
     """One werkzeug server, as app.run() makes it."""
 
     def __init__(self):
-        self.reset(None, [], None)
+        self.reset(None, {}, None)
         logging.getLogger('werkzeug').disabled = True
         self.server = make_server('127.0.0.1', 0, self, threaded=True)
         self.port = self.server.server_port
@@ -108,7 +113,10 @@ class _Flask(_Server):
 
     def __call__(self, environ, start_response):
         self.reached = True
-        if any('HTTP_' + name.upper().replace('-', '_') not in environ for name in self.names):
+        # werkzeug drops a name with '_', removes leading blanks and joins the
+        # values of names it cannot tell apart.
+        if any('_' in name or environ.get('HTTP_' + name.upper().replace('-', '_'))
+               != value.lstrip(' \t') for name, value in self.headers.items()):
             self.missing = 'header'
         return self.app(environ, start_response)
 
@@ -124,7 +132,7 @@ class _Asgi(_Server):
     def __init__(self):
         import uvicorn                  # only the verify image and development have it
 
-        self.reset(None, [], None)
+        self.reset(None, {}, None)
         sock = socket.socket()
         sock.bind(('127.0.0.1', 0))
         self.port = sock.getsockname()[1]
@@ -147,7 +155,7 @@ class _Asgi(_Server):
 
     async def _dispatch(self, scope, receive, send):
         self.reached = True
-        sent = {name for name, _ in scope['headers']}
+        sent = set(scope['headers'])
         held = []
 
         async def hold(message):
@@ -159,7 +167,8 @@ class _Asgi(_Server):
             await self.app(scope, receive, hold)
         except Exception as error:              # handed to the client, not swallowed
             self.error = f'{type(error).__name__}: {error}'
-        if any(name.lower().encode('latin-1') not in sent for name in self.names):
+        if any((name.lower().encode('latin-1'), value.strip(' \t').encode('latin-1')) not in sent
+               for name, value in self.headers.items()):
             self.missing = 'header'
         # The router leaves in the scope what the route it chose was given.
         elif self.segment is not None and self.segment not in scope.get('path_params', {}).values():
@@ -198,6 +207,8 @@ class Client:
              json=None, content_type=None, path_value=None):
         if LEFT_OUT in path:
             raise CannotSend('this case is left out: nothing is sent to it')
+        if path_value in ('.', '..'):
+            raise CannotSend('clients remove dot segments from a path')
         if path_value is not None:
             path += '/' + urllib.parse.quote(path_value, safe='')
         if query_string:
@@ -215,6 +226,8 @@ class Client:
 
         own = dict(headers or {})
         given = {name.lower() for name in own}
+        if 'content-length' in given or ('cookie' in given and self._cookies):
+            raise CannotSend('the client writes Content-Length and Cookie itself')
         lines = [(name, value) for name, value in (
             ('Host', f'localhost:{self._server.port}'), ('User-Agent', 'benchmark-verify'),
             ('Connection', 'close'), ('Content-Type', kind)) if value and name.lower() not in given]
@@ -227,12 +240,12 @@ class Client:
             [_bytes(method), b' ', _bytes(path), b' HTTP/1.1\r\n']
             + [_bytes(name) + b': ' + _bytes(value) + b'\r\n' for name, value in lines]
             + [b'\r\n', body or b''])
-        names = [name for name in own if name.lower() not in ('content-type', 'content-length')]
-        return self._exchange(request, method, names, path_value)
+        expected = {name: value for name, value in own.items() if name.lower() != 'content-type'}
+        return self._exchange(request, method, expected, path_value)
 
-    def _exchange(self, request, method, names, segment):
+    def _exchange(self, request, method, expected, segment):
         server = self._server
-        server.reset(self._app_callable(), names, segment)
+        server.reset(self._app_callable(), expected, segment)
         with socket.create_connection(('127.0.0.1', server.port), timeout=TIMEOUT) as sock:
             # A server may answer and close before it has read everything.
             with contextlib.suppress(BrokenPipeError, ConnectionResetError):

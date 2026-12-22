@@ -200,7 +200,10 @@ def test_a_path_value_no_route_receives_counts_as_not_sent(transport, value):
 
 
 # What each test client is allowed to refuse is what the server does not hand on.
-VALUES = [f'a{chr(code)}b' for code in (*range(32), 127, 128, 160, 0x2019)] + [' a ', '\ta\t']
+# Control characters and blanks inside, at the start and at the end of a value.
+ODD = [chr(code) for code in (*range(32), 127, 128, 133, 160)]
+VALUES = [f'{a}{c}{b}' for c in ODD for a, b in (('a', 'b'), ('', 'a'), ('a', ''))] + [
+    '\u2019', ' a ', '\ta\t', ' \x0ca', 'a\x0c ']
 
 
 def header_app():
@@ -364,7 +367,8 @@ def test_the_suite_over_http_records_the_case_as_not_probed(transport, monkeypat
     first.write_text(json.dumps({'cases': [dict(case=case.name, outcome='not verifiable')]}))
 
     app = echo_app()
-    assert probe.run_suite(app, 'extended', tmp_path / 'out.json', {}, first) == 0
+    # The gate fails: with that case left out, nothing was probed.
+    assert probe.run_suite(app, 'extended', tmp_path / 'out.json', {}, first) == 1
     report = json.loads((tmp_path / 'out.json').read_text())
     assert report['not_probed'] == [case.name]
     assert report['cases'] == []
@@ -429,3 +433,34 @@ def test_fewer_than_six_variants_over_http_fails_unless_allowed():
     second = report(result('A'), fewer_than_six_variants=['A'])
     assert probe.http_gate(first, second, {}) == 1
     assert probe.http_gate(first, second, {}, {'A': 'r'}) == 0
+
+
+# A header the client writes itself must not go out a second time.
+
+@pytest.mark.parametrize('name', ['Content-Length', 'content-length', 'Cookie'])
+def test_a_header_the_client_writes_itself_is_not_sent_twice(transport, name):
+    app = echo_app()
+    client = transport.client(app)
+    client.set_cookie('a', '1')
+    with pytest.raises(CannotSend, match='client writes'):
+        client.open('/', method='POST', data={'n': 'v'}, headers={name: '7'})
+    assert app.seen == []
+
+
+@pytest.mark.parametrize('sent', [{'under_score': 'v', 'under-score': 'v'},
+                                  {'two-words': 'v', 'TWO-WORDS': 'w'}])
+def test_a_header_name_counts_only_with_its_own_value(transport, sent):
+    assert transport.client(echo_app()).open('/', headers=sent).undelivered
+
+
+@pytest.mark.parametrize('value', ['.', '..'])
+def test_a_dot_segment_is_refused_as_the_test_client_refuses_it(transport, value):
+    with pytest.raises(CannotSend, match='dot segments'):
+        transport.client(fast_app()).open('/item', path_value=value)
+
+
+def test_a_run_that_probed_nothing_fails_the_gate(capsys):
+    first = report(result('A'))
+    assert probe.http_gate(first, report(not_probed=['A']), {}) == 1
+    assert probe.http_gate(report(), report(), {}) == 1
+    assert 'no case' in capsys.readouterr().out
