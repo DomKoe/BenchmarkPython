@@ -66,8 +66,10 @@ The probe payload must also survive the flows your sink is used with. If a flow
 splits the value at a space or escapes quotes, choose a payload without them.
 Otherwise the probe fails because of the flow and says nothing about the sink.
 
-A safe case whose flow drops the value can still be `not verifiable`: the sink
-then gets the flow's fixed value, and may always fail on it.
+A safe case whose flow drops the value may leave the sink with a fixed value it
+always fails on. The verifier then records what the sink reads for three
+different client values, and confirms the case if the text is the same each time
+and free of the attack. It stays `not verifiable` if that cannot be observed.
 
 ## Example: add a SQL injection sink
 

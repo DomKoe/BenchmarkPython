@@ -5,9 +5,9 @@ container without network access.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 1,230 |
+| Confirmed | 1,298 |
 | Contradicted | 0 |
-| Not verifiable | 76 |
+| Not verifiable | 8 |
 
 Every unsafe sink, controllable source and value-preserving flow was confirmed
 by at least one vulnerable case, so each probe path is known to work. The
@@ -39,6 +39,17 @@ crawler.
   `success_text`, the answer must contain it. So a probe that fails only
   because the sink always fails does not count. This shows that this probe does
   not work, not that no attack exists.
+- 68 safe cases are confirmed in a second way, because their sink fails on
+  everything: by the declared source and flow the client value never reaches it,
+  so it gets a fixed value such as `bob`, which it cannot process or refuses.
+  The verifier renders each of these cases in memory with its sink replaced by a
+  line that records the variable the sink reads. It sends the attack, the
+  harmless value and a random one. All three must give the same text, without
+  the attack in it, and for a source the client controls, the source must have
+  received what was sent. The case's detail shows the recorded value. This shows
+  that the three values do not reach the sink, not that the sink works: these
+  cases never run it on an accepted value. A flow that let only some other,
+  particular value through would not be noticed.
 - A sink that declares `rejects_all` must refuse the harmless request too. Its
   cases are confirmed, and listed in the report under
   `safe_because_every_input_is_rejected`. If it accepts the harmless value, the
@@ -52,23 +63,7 @@ crawler.
 
 ## Not verifiable
 
-The report gives a reason for each case. There are three groups.
-
-**68 safe cases whose sink always takes its error path.** By the declared source
-and flow, the client value does not reach the sink. The sink gets a fixed value
-such as `bob` instead, which it cannot process or refuses. The probe fails, but
-so does every harmless request, so running the case does not show that the sink
-works. The labels are unchanged; nothing observed speaks against them.
-
-| Sink | Cases |
-|---|---|
-| `codeinj_eval`, `codeinj_eval_literal_only`, `codeinj_exec`, `codeinj_exec_literal_only` | 5 each |
-| `deser_pickle_loads` | 7 |
-| `deser_yaml_load` | 4 |
-| `deser_yaml_safe_load` | 14 |
-| `redirect_allowlist` | 5 |
-| `xxe_default_parser` | 6 |
-| `xxe_external_entities_on` | 12 |
+The report gives a reason for each case. There are two groups.
 
 **4 cases that read their value from an HTTP header *name*** (00657 to 00660). The
 server changes the letter case of names and does not accept some characters the

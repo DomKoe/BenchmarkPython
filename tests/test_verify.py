@@ -1,4 +1,6 @@
 """Outcomes of the verifier, checked against a tiny fake app."""
+import dataclasses
+import functools
 import json
 import re
 import socket
@@ -318,3 +320,117 @@ def test_probe_fields_are_known():
     known = {'payload', 'benign', 'check', 'expect'}
     assert all(set(s.meta.get('probe', {})) <= known for s in sinks())
     assert all(set(c['probe']) <= known for c in load_categories().values())
+
+
+# A safe case whose sink fails: what reaches the sink is observed instead.
+
+def observed(flow_body, taint='drops', source=None, source_body=None, value_name='param'):
+    """verify() for a case whose sink always fails, with a source and flow that run."""
+    source_body = source_body or (
+        '\t\tRESPONSE = ""\n'
+        '\t\tparam = request.form.get("{@ test @}", "")\n')
+    library = Library()
+    library.add(load_components().get('handlers', 'passthrough'))
+    library.add(Component('sources', 's', {'controllable': True, 'send': 'form', **(source or {})},
+                          source_body))
+    direct = {'direct': True} if value_name == 'param' and not flow_body else {}
+    library.add(Component('flows', 'f', {'taint': taint, **direct}, flow_body))
+    library.add(Component('sinks', 'k', {'category': 'xss', 'safety': 'safe', 'error_text': 'Failed'},
+                          '\t\treturn "Failed"\n'))
+    app = flask.Flask(__name__)
+    app.add_url_rule('/benchmark/xss-00/BenchmarkTest00001', methods=['GET', 'POST'],
+                     view_func=lambda: 'Failed', endpoint='case')
+    return probe.verify(app, CASE, library, CATEGORIES)
+
+
+@pytest.mark.parametrize('flow', [
+    '\t\tbar = "bob"\n',
+    '\t\tbar = "safe!" if param else "safe!"\n',
+])
+def test_a_dropped_value_is_confirmed_and_reported(flow):
+    outcome, detail = observed(flow)
+    assert outcome == 'confirmed'
+    assert detail.endswith(f'the sink receives {"bob" if "bob" in flow else "safe!"!r} '
+                           'whatever the client sends')
+
+
+def test_a_value_dropped_by_the_source_is_confirmed():
+    body = '\t\tRESPONSE = ""\n\t\tbar = "12345"\n'
+    outcome, detail = observed('', taint='preserves', source={'controllable': False},
+                               source_body=body, value_name='bar')
+    assert outcome == 'confirmed'
+    assert "'12345'" in detail
+
+
+@pytest.mark.parametrize('flow', [
+    '\t\tbar = param\n',                                        # passes it through
+    '\t\timport html\n\t\tbar = html.escape(param)\n',          # transforms it
+    '\t\tbar = param.upper()\n',
+    '\t\tbar = str(len(param))\n',                              # derived from it
+    '\t\tbar = "bob" if param == "<b>" else param\n',           # drops only the payload
+    '\t\tbar = "bob" if param in ("<b>", "hello") else param\n',  # and the harmless value
+    '\t\tbar = "constant <B> text"\n',                          # constant holds the payload
+    '\t\tbar = len(param) * 0\n',                               # not text
+])
+def test_a_value_that_is_not_shown_to_be_dropped_is_not_confirmed(flow):
+    outcome, detail = observed(flow)
+    assert outcome == 'not verifiable'
+    assert 'not observed' in detail
+
+
+def test_the_direct_flow_is_observed_on_the_source_variable():
+    outcome, detail = observed('')
+    assert outcome == 'not verifiable'
+    assert 'depends on' in detail
+
+
+@pytest.mark.parametrize('flow, reason', [
+    ('\t\tif param != "<b>":\n\t\t\traise ValueError\n\t\tbar = "bob"\n', '500'),
+    ('\t\tif param != "<b>":\n\t\t\treturn "early"\n\t\tbar = "bob"\n', 'not reached'),
+])
+def test_a_flow_that_cannot_be_observed_is_not_verifiable(flow, reason):
+    outcome, detail = observed(flow)
+    assert outcome == 'not verifiable'
+    assert reason in detail
+
+
+def test_a_source_that_does_not_deliver_the_value_is_not_verifiable():
+    body = '\t\tRESPONSE = ""\n\t\tparam = request.form.get("wrong name", "")\n'
+    outcome, detail = observed('\t\tbar = "bob"\n', source_body=body)
+    assert outcome == 'not verifiable'
+    assert 'did not receive' in detail
+
+
+def test_a_flow_said_to_keep_the_value_is_not_confirmed():
+    assert observed('\t\tbar = "bob"\n', taint='preserves')[0] == 'not verifiable'
+
+
+# The 68 cases listed in the audit (safe, and the sink fails on what it gets).
+DROPPED = [
+    156, 157, 263, 344, 600, 345, 423, 893, 987, 1165, 264, 346, 347, 424, 602, 162, 603, 988,
+    1166, 1167, 349, 508, 509, 826, 1096, 1172, 1230, 513, 608, 995, 1099, 81, 514, 609, 901, 902,
+    903, 996, 997, 999, 1100, 1101, 1102, 1174, 1228, 420, 815, 1091, 1159, 1160, 291, 459, 538,
+    850, 1024, 1122, 206, 461, 540, 679, 759, 851, 1025, 1252, 1254, 1256, 1258, 1260]
+
+
+@functools.cache
+def real_suite():
+    return load_components(), load_categories(), load_manifest(manifest_path('extended'))[1]
+
+
+def observe_real(number, **change):
+    library, categories, cases = real_suite()
+    case = next(c for c in cases if c.number == number)
+    case = dataclasses.replace(case, **change)
+    sink, source, settings, payload = probe.prepare(case, library, categories, 'exploitability')
+    return source, probe.sink_input(case, library, source, settings, payload, 'exploitability')
+
+
+@pytest.mark.parametrize('number', DROPPED)
+def test_the_listed_cases_drop_the_client_value(number):
+    source, value = observe_real(number)
+    assert isinstance(value, str)
+    if source['controllable']:
+        # The same delivery with a flow that keeps the value must be noticed.
+        with pytest.raises(probe.NotObserved, match='depends on'):
+            observe_real(number, flow='assign')
