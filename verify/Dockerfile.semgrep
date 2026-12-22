@@ -4,7 +4,7 @@
 # them into this repository or publish the image.
 FROM semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
 ARG RULES_COMMIT=bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3
-ADD https://github.com/semgrep/semgrep-rules/archive/bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3.tar.gz /tmp/rules.tar.gz
+ADD https://github.com/semgrep/semgrep-rules/archive/${RULES_COMMIT}.tar.gz /tmp/rules.tar.gz
 RUN mkdir /rules \
 	&& tar -xzf /tmp/rules.tar.gz -C /rules --strip-components=1 "semgrep-rules-$RULES_COMMIT/python" \
 	&& chmod -R a+rX /rules \

@@ -2,14 +2,18 @@
 
 Bandit was run over the three suites and scored with BenchmarkUtils. The numbers
 below hold for the version named here, with default settings; another
-configuration will give other numbers. `verify/score.sh` can also run Semgrep;
-Semgrep results are not included here, pending a licence decision.
+configuration will give other numbers. Semgrep results are not included here,
+pending a licence decision.
 
 To reproduce, with Docker:
 
 ```sh
 verify/score.sh
 ```
+
+`verify/score.sh --semgrep` also runs Semgrep. Its rules have their own licence,
+the [Semgrep Rules License v1.0](https://semgrep.dev/legal/rules-license): check
+that it covers your use, and what you do with the results, before using the flag.
 
 Raw output, scorecards, `summary.md`, `disagreements.csv` and `sample.csv` are
 written to `verify/out/tools/`, which is not committed. The script is run on
@@ -23,7 +27,7 @@ demand, not in CI.
 | Scorer | BenchmarkUtils commit `347a6689dcdd784397ca862a25b6b10fe1c37947` with [categories.patch](benchmarkutils/categories.patch) |
 | Expected results | `expectedresults-0.4.csv`, `expectedresults-experimental-0.1.csv`, `expectedresults-fastapi-0.1.csv` |
 
-- The containers run without network access. Tools, rules and the scorer are
+- The containers run without network access. The tool and the scorer are
   fetched when the images are built.
 - Bandit sees only the case files of one suite (`testcode*/`), not
   `helpers/` or the applications.
@@ -54,9 +58,6 @@ difference of zero.
 **Rules that report a construct.** Some rules report an import or a call whatever
 reaches it, for example Bandit's `B404` (`import subprocess`) and `B301`
 (`pickle.loads`). They count for safe and vulnerable cases alike.
-
-The tables of ignored findings leave out findings that carry no CWE, which are
-not security checks.
 
 ## Overall
 

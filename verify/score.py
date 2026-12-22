@@ -5,7 +5,7 @@ Usage: python3 verify/score.py verify/out/tools
 The counts come from the per-case CSV files the BenchmarkUtils scorer writes.
 They are checked against the expected results and against an independent reading
 of the tools' own output; any difference, unscanned file or scan error stops the
-run. Writes summary.md, disagreements.csv and sample.csv next to the input.
+run. Semgrep is summarised only if it was run. Writes summary.md, disagreements.csv and sample.csv next to the input.
 
 Only the standard library is used.
 '''
@@ -14,6 +14,7 @@ import hashlib
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 SUITES = {'main': 'testcode', 'experimental': 'testcode_experimental',
@@ -48,6 +49,15 @@ def bandit_findings(raw, files):
         sys.exit(f'{raw}: Bandit errors {report["errors"][:3]}, '
                  f'{len(files - scanned)} files not scanned')
     sarif = json.loads((raw / 'bandit.sarif').read_text())
+    # The checks above are on the JSON report, the scorer reads the SARIF one,
+    # and each comes from its own run of Bandit: they must hold the same findings.
+    in_json = Counter((number(r['filename']), r['test_id']) for r in report['results'])
+    in_sarif = Counter(
+        (number(r['locations'][0]['physicalLocation']['artifactLocation']['uri']), r['ruleId'])
+        for run in sarif['runs'] for r in run['results'])
+    if in_json != in_sarif:
+        differ = sorted((in_json - in_sarif) + (in_sarif - in_json), key=str)
+        sys.exit(f'{raw}: Bandit JSON and SARIF reports differ: {differ[:5]}')
     found = {}
     for run in sarif['runs']:
         cwes = {}
@@ -78,6 +88,14 @@ def semgrep_findings(raw, files):
         rule = result['check_id'].removeprefix('rules.python.')
         found.setdefault(number(result['path']), set()).add((rule, cwe))
     return report, report['version'], found
+
+
+def tools_run(directory):
+    '''Bandit always runs; Semgrep only when score.sh was asked for it.'''
+    tools = [('Bandit', bandit_findings)]
+    if (directory / 'raw' / 'semgrep.json').exists():
+        tools.append(('Semgrep', semgrep_findings))
+    return tools
 
 
 def scored(directory, tool, expected):
@@ -190,7 +208,7 @@ def main():
         expected = expected_results(directory)
         files = {number(p.name) for p in (directory / 'src' / code).glob('BenchmarkTest*.py')}
         assert files == expected.keys(), suite
-        for tool, read in (('Bandit', bandit_findings), ('Semgrep', semgrep_findings)):
+        for tool, read in tools_run(directory):
             _, version, found = read(directory / 'raw', files)
             flagged = scored(directory, tool, expected)
             own = {n: any(c == expected[n][2] for _, c in found.get(n, ())) for n in expected}

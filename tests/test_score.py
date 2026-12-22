@@ -1,4 +1,8 @@
 """verify/score.py: the counting and the choice of disagreements to review."""
+import json
+
+import pytest
+
 from verify import score
 
 
@@ -20,3 +24,60 @@ def test_sample_is_stable_balanced_and_leaves_out_case_657():
     assert not any(row[3] == 'BenchmarkTest00657' for row in chosen)
     assert sum(row[4] == 'false positive' for row in chosen) == score.PER_TOOL // 2
     assert {row[2] for row in chosen} == {'sqli', 'xss', 'cmdi'}
+
+
+def bandit_reports(raw, json_results, sarif_results, errors=(), scanned=('1', '2')):
+    path = './BenchmarkTest0000{}.py'
+    (raw / 'bandit.json').write_text(json.dumps({
+        'errors': list(errors),
+        'metrics': {path.format(n): {} for n in scanned},
+        'results': [{'filename': path.format(n), 'test_id': rule} for n, rule in json_results]}))
+    results = [{'ruleId': rule, 'locations': [{'physicalLocation': {
+        'artifactLocation': {'uri': path.format(n)}}}]} for n, rule in sarif_results]
+    (raw / 'bandit.sarif').write_text(json.dumps({'runs': [{
+        'tool': {'driver': {'version': '1', 'rules': [
+            {'id': 'B1', 'properties': {'tags': ['external/cwe/cwe-89']}}]}},
+        'results': results}]}))
+
+
+FILES = {'BenchmarkTest00001', 'BenchmarkTest00002'}
+
+
+def test_bandit_findings_reads_reports_that_agree(tmp_path):
+    bandit_reports(tmp_path, [('1', 'B1')], [('1', 'B1')])
+    assert score.bandit_findings(tmp_path, FILES)[2] == {'BenchmarkTest00001': {('B1', 89)}}
+
+
+@pytest.mark.parametrize('in_json, in_sarif', [
+    ([('1', 'B1')], []),                                # finding missing from SARIF
+    ([], [('1', 'B1')]),                                # finding missing from JSON
+    ([('1', 'B1')], [('2', 'B1')]),                     # another case
+    ([('1', 'B1'), ('1', 'B1')], [('1', 'B1')]),        # another count
+])
+def test_bandit_findings_stops_when_the_two_reports_differ(tmp_path, in_json, in_sarif):
+    bandit_reports(tmp_path, in_json, in_sarif)
+    with pytest.raises(SystemExit, match='differ'):
+        score.bandit_findings(tmp_path, FILES)
+
+
+@pytest.mark.parametrize('fault', [{'errors': ['bad']}, {'scanned': ('1',)}])
+def test_bandit_findings_stops_on_a_scan_error_or_unscanned_file(tmp_path, fault):
+    bandit_reports(tmp_path, [], [], **fault)
+    with pytest.raises(SystemExit):
+        score.bandit_findings(tmp_path, FILES)
+
+
+@pytest.mark.parametrize('errors, scanned', [(['bad'], ['1', '2']), ([], ['1'])])
+def test_semgrep_findings_stops_on_a_scan_error_or_unscanned_file(tmp_path, errors, scanned):
+    (tmp_path / 'semgrep.json').write_text(json.dumps({
+        'errors': errors, 'results': [], 'version': '1',
+        'paths': {'scanned': [f'BenchmarkTest0000{n}.py' for n in scanned]}}))
+    with pytest.raises(SystemExit):
+        score.semgrep_findings(tmp_path, FILES)
+
+
+def test_semgrep_is_summarised_only_if_it_ran(tmp_path):
+    (tmp_path / 'raw').mkdir()
+    assert [tool for tool, _ in score.tools_run(tmp_path)] == ['Bandit']
+    (tmp_path / 'raw' / 'semgrep.json').write_text('{}')
+    assert [tool for tool, _ in score.tools_run(tmp_path)] == ['Bandit', 'Semgrep']
