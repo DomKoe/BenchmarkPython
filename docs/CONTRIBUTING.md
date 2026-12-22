@@ -71,6 +71,11 @@ always fails on. The verifier then records what the sink reads for three
 different client values, and confirms the case if the text is the same each time
 and free of the attack. It stays `not verifiable` if that cannot be observed.
 
+This only looks at the variable handed to the sink. So the sink's code must read
+it as `{@ value @}` and must not name `param`, `bar`, `request` or `session`
+anywhere else, not even in a string or a comment. Otherwise the verifier does not
+confirm the case this way.
+
 ## Example: add a SQL injection sink
 
 1. Create `generator/components/sinks/sqli_executescript.py.j2`. Indent the code

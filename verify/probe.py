@@ -32,6 +32,8 @@ TOKEN = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 # (it ends the name) and '_' (dropped). This is wider than TOKEN, the characters
 # RFC 9110 allows. Checked against the server in tests/test_verify.py.
 SERVED_NAME = re.compile(r'^[!-9;-^`-~]+$')
+SINK_VALUE = re.compile(r'\{@\s*value\s*@\}')
+CLIENT_DATA = re.compile(r'\b(param|bar|request|session)\b')
 WEAK_RANDOM = ('random', 'getrandbits', 'normalvariate', 'randbytes', 'randint')
 
 
@@ -277,13 +279,25 @@ def recording_app(case, library, record):
     return app
 
 
+def reads_only_its_value(body):
+    """Does the sink's code read client data only where it says {@ value @}?
+
+    Only that variable is observed, so another way in would go unnoticed.
+    """
+    rest, found = SINK_VALUE.subn('', body)
+    return found > 0 and not CLIENT_DATA.search(rest)
+
+
 def sink_input(case, library, source, probe, payload, rule='pattern'):
     """The value that reaches the sink, if it does not come from the client.
 
     Sends the attack, the harmless value and an unrelated one. Raises
     NotObserved unless all three put the same text, free of the attack, in the
-    variable the sink reads.
+    variable the sink reads, and that variable is the only way the sink can
+    read client data.
     """
+    if not reads_only_its_value(library.get('sinks', case.sink).body):
+        raise NotObserved('the sink may read client data other than through its value')
     records = []
     app = recording_app(case, library, lambda *seen: records.append(seen))
     entered = []
@@ -299,7 +313,7 @@ def sink_input(case, library, source, probe, payload, rule='pattern'):
         if source['controllable'] and param != as_received(source, value):
             raise NotObserved('the source did not receive the value sent')
         if not isinstance(entering, (str, bytes)):
-            raise NotObserved(f'the sink receives a {type(entering).__name__}, not text')
+            raise NotObserved(f'the sink receives a value of type {type(entering).__name__}, not text')
         entered.append(entering)
     if len({(type(v), v) for v in entered}) != 1:
         raise NotObserved('what the sink receives depends on the client value')
