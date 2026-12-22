@@ -2,6 +2,8 @@
 import ast
 import re
 
+import pytest
+
 from conftest import RESULTS, ROOT, expected_results
 from generator.build import build, manifest_path
 from generator.model import label, load_components, load_manifest
@@ -66,3 +68,37 @@ def test_every_case_is_in_every_artefact():
     assert names(r'(?m)^  /[a-z]+-\d\d/(BenchmarkTest\d+):', [built['data/openapi.yaml']]) == cases
     indexes = [text for path, text in built.items() if path.endswith('-Index.html')]
     assert names(r">(BenchmarkTest\d+)</a>", indexes) == cases
+
+
+NEW_SOURCES = ('upload_param', 'json_body_param', 'session_param', 'wsgi_environ_param')
+
+
+@pytest.mark.parametrize('source', NEW_SOURCES)
+def test_new_sources_have_their_coverage(source):
+    _, cases = load_manifest(manifest_path('extended'))
+    results = expected_results()
+    for vulnerable in (True, False):
+        found = [case for case in cases
+                 if case.source == source and results[case.name][1] is vulnerable]
+        assert len({case.flow for case in found}) >= 4, vulnerable
+        assert len({results[case.name][0] for case in found}) >= 8, vulnerable
+
+
+def test_session_fed_trust_cases_are_not_safe():
+    """These handlers put the client header into the session before the sink runs."""
+    library = load_components()
+    _, cases = load_manifest(manifest_path('extended'))
+    results = expected_results()
+    stores = {'session_value_input', 'session_tainted_input_safe_constant',
+              'session_flag_input'}
+    assert [case.number for case in cases
+            if results[case.name][0] == 'trustbound' and not results[case.name][1]
+            and library.get('sources', case.source).meta.get('handler') in stores] == []
+
+
+def test_session_param_is_not_paired_with_trustbound():
+    """Its header is already in the session the probe searches, whatever the flow does."""
+    _, cases = load_manifest(manifest_path('extended'))
+    results = expected_results()
+    assert [case.number for case in cases
+            if case.source == 'session_param' and results[case.name][0] == 'trustbound'] == []

@@ -1,6 +1,6 @@
-# The committed suite: the baseline plus 76 added cases.
+# The committed suite: the baseline plus 140 added cases.
 extends: baseline.yaml
-release: {version: '0.3', date: '2026-12-22', labelling: exploitability}
+release: {version: '0.4', date: '2026-12-22', labelling: exploitability}
 cases:
 - {number: 1231, group: sqli-00, source: session, flow: none, sink: sqli_string_format, page: session_header, default: bar, params: {}, header: added}
 - {number: 1232, group: sqli-00, source: session_discarded_other_key, flow: none, sink: sqli_string_format, page: session_header, default: bar, params: {}, header: added}
@@ -78,3 +78,67 @@ cases:
 - {number: 1304, group: pathtraver-00, source: form, flow: assign, sink: path_pathlib_exists_resolved, page: email_password_form, default: FileName, params: {}, header: added}
 - {number: 1305, group: pathtraver-00, source: cookie, flow: ternary_constant_tainted, sink: path_pathlib_exists_resolved, page: cookie_button, default: FileName, params: {image: 500px}, header: added}
 - {number: 1306, group: pathtraver-00, source: args, flow: list_pop_tainted, sink: path_pathlib_exists_resolved, page: login_form_get, default: FileName, params: {}, header: added}
+- {number: 1307, group: cmdi-00, source: upload_param, flow: assign, sink: cmdi_arg_list, page: upload_form, default: ECHOOO, params: {}, header: added}
+- {number: 1308, group: cmdi-00, source: upload_param, flow: if_constant_safe, sink: cmdi_arg_list, page: upload_form, default: ECHOOO, params: {}, header: added}
+- {number: 1309, group: codeinj-00, source: upload_param, flow: always_true_condition, sink: codeinj_eval, page: upload_form, default: '''ECHOOO''', params: {}, header: added}
+- {number: 1310, group: codeinj-00, source: upload_param, flow: list_pop_safe, sink: codeinj_eval, page: upload_form, default: '''ECHOOO''', params: {}, header: added}
+- {number: 1311, group: deserialization-00, source: upload_param, flow: thing_factory, sink: deser_yaml_load, page: upload_form, default: 'text: safe data', params: {}, header: added}
+- {number: 1312, group: deserialization-00, source: upload_param, flow: dict_read_tainted, sink: deser_yaml_safe_load_raw_output, page: upload_form, default: 'text: safe data', params: {flow0: '1312'}, header: added}
+- {number: 1313, group: ldapi-00, source: upload_param, flow: list_pop_tainted, sink: ldapi_uid_filter, page: upload_form, default: Ms Bar, params: {}, header: added}
+- {number: 1314, group: ldapi-00, source: upload_param, flow: match_safe, sink: ldapi_uid_filter, page: upload_form, default: Ms Bar, params: {}, header: added}
+- {number: 1315, group: pathtraver-00, source: upload_param, flow: slice_concatenation, sink: path_open_read, page: upload_form, default: FileName, params: {flow0: '1315', sink0: '1000'}, header: added}
+- {number: 1316, group: pathtraver-00, source: upload_param, flow: base64_round_trip, sink: path_pathlib_read_resolved, page: upload_form, default: FileName, params: {sink0: '1000'}, header: added}
+- {number: 1317, group: sqli-00, source: upload_param, flow: config_read_tainted, sink: sqli_string_format, page: upload_form, default: bar, params: {flow0: '1317'}, header: added}
+- {number: 1318, group: sqli-00, source: upload_param, flow: ternary_constant_safe, sink: sqli_string_format, page: upload_form, default: bar, params: {}, header: added}
+- {number: 1319, group: xpathi-00, source: upload_param, flow: match_tainted, sink: xpath_lxml_fstring, page: upload_form, default: '2222', params: {}, header: added}
+- {number: 1320, group: xpathi-00, source: upload_param, flow: ternary_constant_tainted, sink: xpath_lxml_variables, page: upload_form, default: '2222', params: {}, header: added}
+- {number: 1321, group: xxe-00, source: upload_param, flow: not_in_condition, sink: xxe_external_entities_on, page: upload_form, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
+- {number: 1322, group: xxe-00, source: upload_param, flow: dict_overwritten_safe, sink: xxe_external_entities_on, page: upload_form, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {flow0: '1322'}, header: added}
+- {number: 1323, group: cmdi-00, source: json_body_param, flow: superstring_slice, sink: cmdi_arg_list, page: json_post, default: ECHOOO, params: {flow0: '1323'}, header: added}
+- {number: 1324, group: cmdi-00, source: json_body_param, flow: copy_before_append, sink: cmdi_arg_list, page: json_post, default: ECHOOO, params: {flow0: '1324'}, header: added}
+- {number: 1325, group: codeinj-00, source: json_body_param, flow: assign, sink: codeinj_eval, page: json_post, default: '''ECHOOO''', params: {}, header: added}
+- {number: 1326, group: codeinj-00, source: json_body_param, flow: always_true_condition, sink: codeinj_eval_literal_only, page: json_post, default: '''ECHOOO''', params: {}, header: added}
+- {number: 1327, group: deserialization-00, source: json_body_param, flow: thing_factory, sink: deser_yaml_load, page: json_post, default: 'text: safe data', params: {}, header: added}
+- {number: 1328, group: deserialization-00, source: json_body_param, flow: config_read_safe, sink: deser_pickle_loads, page: json_post, default: gAWVCQAAAAAAAACMBWhlbGxvlC4=, params: {flow0: '1328'}, header: added}
+- {number: 1329, group: ldapi-00, source: json_body_param, flow: dict_read_tainted, sink: ldapi_uid_filter, page: json_post, default: Ms Bar, params: {flow0: '1329'}, header: added}
+- {number: 1330, group: ldapi-00, source: json_body_param, flow: if_constant_safe, sink: ldapi_uid_filter, page: json_post, default: Ms Bar, params: {}, header: added}
+- {number: 1331, group: pathtraver-00, source: json_body_param, flow: list_pop_tainted, sink: path_open_read, page: json_post, default: FileName, params: {sink0: '1000'}, header: added}
+- {number: 1332, group: pathtraver-00, source: json_body_param, flow: list_pop_safe, sink: path_open_read, page: json_post, default: FileName, params: {sink0: '1000'}, header: added}
+- {number: 1333, group: sqli-00, source: json_body_param, flow: slice_concatenation, sink: sqli_string_format, page: json_post, default: bar, params: {flow0: '1333'}, header: added}
+- {number: 1334, group: sqli-00, source: json_body_param, flow: base64_round_trip, sink: sqli_parameterised, page: json_post, default: bar, params: {}, header: added}
+- {number: 1335, group: xpathi-00, source: json_body_param, flow: config_read_tainted, sink: xpath_lxml_fstring, page: json_post, default: '2222', params: {flow0: '1335'}, header: added}
+- {number: 1336, group: xpathi-00, source: json_body_param, flow: match_safe, sink: xpath_lxml_fstring, page: json_post, default: '2222', params: {}, header: added}
+- {number: 1337, group: xxe-00, source: json_body_param, flow: match_tainted, sink: xxe_external_entities_on, page: json_post, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
+- {number: 1338, group: xxe-00, source: json_body_param, flow: ternary_constant_tainted, sink: xxe_default_parser, page: json_post, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
+- {number: 1339, group: cmdi-00, source: session_param, flow: not_in_condition, sink: cmdi_shell_string, page: session_header, default: ECHOOO, params: {}, header: added}
+- {number: 1340, group: cmdi-00, source: session_param, flow: ternary_constant_safe, sink: cmdi_shell_string, page: session_header, default: ECHOOO, params: {}, header: added}
+- {number: 1341, group: codeinj-00, source: session_param, flow: superstring_slice, sink: codeinj_exec, page: session_header, default: '''ECHOOO''~', params: {flow0: '1341'}, header: added}
+- {number: 1342, group: codeinj-00, source: session_param, flow: dict_overwritten_safe, sink: codeinj_exec, page: session_header, default: '''ECHOOO''', params: {flow0: '1342'}, header: added}
+- {number: 1343, group: deserialization-00, source: session_param, flow: assign, sink: deser_pickle_loads, page: session_header, default: gAWVCQAAAAAAAACMBWhlbGxvlC4=, params: {}, header: added}
+- {number: 1344, group: deserialization-00, source: session_param, flow: always_true_condition, sink: deser_yaml_safe_load_raw_output, page: session_header, default: 'text: safe data', params: {}, header: added}
+- {number: 1345, group: ldapi-00, source: session_param, flow: thing_factory, sink: ldapi_compound_filter, page: session_header, default: Ms Bar, params: {}, header: added}
+- {number: 1346, group: ldapi-00, source: session_param, flow: copy_before_append, sink: ldapi_compound_filter, page: session_header, default: Ms Bar, params: {flow0: '1346'}, header: added}
+- {number: 1347, group: pathtraver-00, source: session_param, flow: dict_read_tainted, sink: path_pathlib_read, page: session_header, default: FileName, params: {flow0: '1347', sink0: '1000'}, header: added}
+- {number: 1348, group: pathtraver-00, source: session_param, flow: list_pop_tainted, sink: path_pathlib_read_resolved, page: session_header, default: FileName, params: {sink0: '1000'}, header: added}
+- {number: 1349, group: sqli-00, source: session_param, flow: slice_concatenation, sink: sqli_string_format, page: session_header, default: bar, params: {flow0: '1349'}, header: added}
+- {number: 1350, group: sqli-00, source: session_param, flow: config_read_safe, sink: sqli_string_format, page: session_header, default: bar, params: {flow0: '1350'}, header: added}
+- {number: 1351, group: xpathi-00, source: session_param, flow: base64_round_trip, sink: xpath_lxml_concat, page: session_header, default: '2222', params: {}, header: added}
+- {number: 1352, group: xpathi-00, source: session_param, flow: config_read_tainted, sink: xpath_lxml_variables, page: session_header, default: '2222', params: {flow0: '1352'}, header: added}
+- {number: 1353, group: xxe-00, source: session_param, flow: match_tainted, sink: xxe_external_entities_on, page: session_header, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
+- {number: 1354, group: xxe-00, source: session_param, flow: if_constant_safe, sink: xxe_external_entities_on, page: session_header, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
+- {number: 1355, group: cmdi-00, source: wsgi_environ_param, flow: ternary_constant_tainted, sink: cmdi_shell_string, page: ajax_header_environ, default: ECHOOO, params: {}, header: added}
+- {number: 1356, group: cmdi-00, source: wsgi_environ_param, flow: list_pop_safe, sink: cmdi_shell_string, page: ajax_header_environ, default: ECHOOO, params: {}, header: added}
+- {number: 1357, group: codeinj-00, source: wsgi_environ_param, flow: not_in_condition, sink: codeinj_exec, page: ajax_header_environ, default: '''ECHOOO''', params: {}, header: added}
+- {number: 1358, group: codeinj-00, source: wsgi_environ_param, flow: superstring_slice, sink: codeinj_exec_literal_only, page: ajax_header_environ, default: '''ECHOOO''~', params: {flow0: '1358'}, header: added}
+- {number: 1359, group: deserialization-00, source: wsgi_environ_param, flow: assign, sink: deser_pickle_loads, page: ajax_header_environ, default: gAWVCQAAAAAAAACMBWhlbGxvlC4=, params: {}, header: added}
+- {number: 1360, group: deserialization-00, source: wsgi_environ_param, flow: match_safe, sink: deser_pickle_loads, page: ajax_header_environ, default: gAWVCQAAAAAAAACMBWhlbGxvlC4=, params: {}, header: added}
+- {number: 1361, group: ldapi-00, source: wsgi_environ_param, flow: always_true_condition, sink: ldapi_compound_filter, page: ajax_header_environ, default: Ms Bar, params: {}, header: added}
+- {number: 1362, group: ldapi-00, source: wsgi_environ_param, flow: ternary_constant_safe, sink: ldapi_compound_filter, page: ajax_header_environ, default: Ms Bar, params: {}, header: added}
+- {number: 1363, group: pathtraver-00, source: wsgi_environ_param, flow: thing_factory, sink: path_pathlib_read, page: ajax_header_environ, default: FileName, params: {sink0: '1000'}, header: added}
+- {number: 1364, group: pathtraver-00, source: wsgi_environ_param, flow: dict_overwritten_safe, sink: path_pathlib_read, page: ajax_header_environ, default: FileName, params: {flow0: '1364', sink0: '1000'}, header: added}
+- {number: 1365, group: sqli-00, source: wsgi_environ_param, flow: dict_read_tainted, sink: sqli_string_format, page: ajax_header_environ, default: bar, params: {flow0: '1365'}, header: added}
+- {number: 1366, group: sqli-00, source: wsgi_environ_param, flow: list_pop_tainted, sink: sqli_parameterised, page: ajax_header_environ, default: bar, params: {}, header: added}
+- {number: 1367, group: xpathi-00, source: wsgi_environ_param, flow: slice_concatenation, sink: xpath_lxml_concat, page: ajax_header_environ, default: '2222', params: {flow0: '1367'}, header: added}
+- {number: 1368, group: xpathi-00, source: wsgi_environ_param, flow: copy_before_append, sink: xpath_lxml_concat, page: ajax_header_environ, default: '2222', params: {flow0: '1368'}, header: added}
+- {number: 1369, group: xxe-00, source: wsgi_environ_param, flow: base64_round_trip, sink: xxe_external_entities_on, page: ajax_header_environ, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
+- {number: 1370, group: xxe-00, source: wsgi_environ_param, flow: config_read_tainted, sink: xxe_default_parser, page: ajax_header_environ, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {flow0: '1370'}, header: added}

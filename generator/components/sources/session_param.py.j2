@@ -1,0 +1,7 @@
+---
+{controllable: true, handler: session_value_input, send: session_header, cross_site: false}
+---
+		RESPONSE = ""
+
+		import flask
+		param = flask.session.get('{@ test @}_value', '')

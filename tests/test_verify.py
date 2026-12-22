@@ -283,8 +283,8 @@ def test_yaml_attack_survives_the_flow_of_a_safe_case(case):
         yaml.safe_load(value)
 
 
-def test_yaml_attack_is_checked_for_all_eight_cases():
-    assert [case.number for case in safe_yaml_cases()] == [79, 80, 271, 434, 435, 828, 904, 998]
+def test_yaml_attack_is_checked_for_the_listed_cases():
+    assert [case.number for case in safe_yaml_cases()] == [79, 80, 271, 434, 435, 828, 904, 998, 1312, 1344]
 
 
 def sinks():

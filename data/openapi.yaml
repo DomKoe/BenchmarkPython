@@ -8,7 +8,7 @@ info:
   license:
     name: GNU GPL 3.0
     url: https://choosealicense.com/licenses/gpl-3.0/
-  version: "0.3"
+  version: "0.4"
 servers:
 - url: https://localhost:8443/benchmark
 paths:
@@ -28450,4 +28450,1172 @@ paths:
           content:
             text/html: {}
     x-uiTemplate: UI_HTML_get_01.code
+
+  /cmdi-00/BenchmarkTest01307:
+    post:
+      operationId: doupload_1307
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01307:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /cmdi-00/BenchmarkTest01308:
+    post:
+      operationId: doupload_1308
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01308:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /codeinj-00/BenchmarkTest01309:
+    post:
+      operationId: doupload_1309
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01309:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /codeinj-00/BenchmarkTest01310:
+    post:
+      operationId: doupload_1310
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01310:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /deserialization-00/BenchmarkTest01311:
+    post:
+      operationId: doupload_1311
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01311:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /deserialization-00/BenchmarkTest01312:
+    post:
+      operationId: doupload_1312
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01312:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /ldapi-00/BenchmarkTest01313:
+    post:
+      operationId: doupload_1313
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01313:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /ldapi-00/BenchmarkTest01314:
+    post:
+      operationId: doupload_1314
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01314:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /pathtraver-00/BenchmarkTest01315:
+    post:
+      operationId: doupload_1315
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01315:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /pathtraver-00/BenchmarkTest01316:
+    post:
+      operationId: doupload_1316
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01316:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /sqli-00/BenchmarkTest01317:
+    post:
+      operationId: doupload_1317
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01317:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /sqli-00/BenchmarkTest01318:
+    post:
+      operationId: doupload_1318
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01318:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /xpathi-00/BenchmarkTest01319:
+    post:
+      operationId: doupload_1319
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01319:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /xpathi-00/BenchmarkTest01320:
+    post:
+      operationId: doupload_1320
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01320:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /xxe-00/BenchmarkTest01321:
+    post:
+      operationId: doupload_1321
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01321:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /xxe-00/BenchmarkTest01322:
+    post:
+      operationId: doupload_1322
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01322:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /cmdi-00/BenchmarkTest01323:
+    post:
+      operationId: dojson_1323
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01323:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /cmdi-00/BenchmarkTest01324:
+    post:
+      operationId: dojson_1324
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01324:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /codeinj-00/BenchmarkTest01325:
+    post:
+      operationId: dojson_1325
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01325:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /codeinj-00/BenchmarkTest01326:
+    post:
+      operationId: dojson_1326
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01326:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /deserialization-00/BenchmarkTest01327:
+    post:
+      operationId: dojson_1327
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01327:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /deserialization-00/BenchmarkTest01328:
+    post:
+      operationId: dojson_1328
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01328:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /ldapi-00/BenchmarkTest01329:
+    post:
+      operationId: dojson_1329
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01329:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /ldapi-00/BenchmarkTest01330:
+    post:
+      operationId: dojson_1330
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01330:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /pathtraver-00/BenchmarkTest01331:
+    post:
+      operationId: dojson_1331
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01331:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /pathtraver-00/BenchmarkTest01332:
+    post:
+      operationId: dojson_1332
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01332:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /sqli-00/BenchmarkTest01333:
+    post:
+      operationId: dojson_1333
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01333:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /sqli-00/BenchmarkTest01334:
+    post:
+      operationId: dojson_1334
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01334:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /xpathi-00/BenchmarkTest01335:
+    post:
+      operationId: dojson_1335
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01335:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /xpathi-00/BenchmarkTest01336:
+    post:
+      operationId: dojson_1336
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01336:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /xxe-00/BenchmarkTest01337:
+    post:
+      operationId: dojson_1337
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01337:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /xxe-00/BenchmarkTest01338:
+    post:
+      operationId: dojson_1338
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01338:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /cmdi-00/BenchmarkTest01339:
+    get:
+      operationId: doheader_1339
+      parameters:
+      - in: header
+        name: BenchmarkTest01339
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /cmdi-00/BenchmarkTest01340:
+    get:
+      operationId: doheader_1340
+      parameters:
+      - in: header
+        name: BenchmarkTest01340
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /codeinj-00/BenchmarkTest01341:
+    get:
+      operationId: doheader_1341
+      parameters:
+      - in: header
+        name: BenchmarkTest01341
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /codeinj-00/BenchmarkTest01342:
+    get:
+      operationId: doheader_1342
+      parameters:
+      - in: header
+        name: BenchmarkTest01342
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /deserialization-00/BenchmarkTest01343:
+    get:
+      operationId: doheader_1343
+      parameters:
+      - in: header
+        name: BenchmarkTest01343
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /deserialization-00/BenchmarkTest01344:
+    get:
+      operationId: doheader_1344
+      parameters:
+      - in: header
+        name: BenchmarkTest01344
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /ldapi-00/BenchmarkTest01345:
+    get:
+      operationId: doheader_1345
+      parameters:
+      - in: header
+        name: BenchmarkTest01345
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /ldapi-00/BenchmarkTest01346:
+    get:
+      operationId: doheader_1346
+      parameters:
+      - in: header
+        name: BenchmarkTest01346
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /pathtraver-00/BenchmarkTest01347:
+    get:
+      operationId: doheader_1347
+      parameters:
+      - in: header
+        name: BenchmarkTest01347
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /pathtraver-00/BenchmarkTest01348:
+    get:
+      operationId: doheader_1348
+      parameters:
+      - in: header
+        name: BenchmarkTest01348
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /sqli-00/BenchmarkTest01349:
+    get:
+      operationId: doheader_1349
+      parameters:
+      - in: header
+        name: BenchmarkTest01349
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /sqli-00/BenchmarkTest01350:
+    get:
+      operationId: doheader_1350
+      parameters:
+      - in: header
+        name: BenchmarkTest01350
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /xpathi-00/BenchmarkTest01351:
+    get:
+      operationId: doheader_1351
+      parameters:
+      - in: header
+        name: BenchmarkTest01351
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /xpathi-00/BenchmarkTest01352:
+    get:
+      operationId: doheader_1352
+      parameters:
+      - in: header
+        name: BenchmarkTest01352
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /xxe-00/BenchmarkTest01353:
+    get:
+      operationId: doheader_1353
+      parameters:
+      - in: header
+        name: BenchmarkTest01353
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /xxe-00/BenchmarkTest01354:
+    get:
+      operationId: doheader_1354
+      parameters:
+      - in: header
+        name: BenchmarkTest01354
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code
+
+  /cmdi-00/BenchmarkTest01355:
+    post:
+      operationId: doheader_1355
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01355-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /cmdi-00/BenchmarkTest01356:
+    post:
+      operationId: doheader_1356
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01356-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /codeinj-00/BenchmarkTest01357:
+    post:
+      operationId: doheader_1357
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01357-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /codeinj-00/BenchmarkTest01358:
+    post:
+      operationId: doheader_1358
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01358-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /deserialization-00/BenchmarkTest01359:
+    post:
+      operationId: doheader_1359
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01359-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /deserialization-00/BenchmarkTest01360:
+    post:
+      operationId: doheader_1360
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01360-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /ldapi-00/BenchmarkTest01361:
+    post:
+      operationId: doheader_1361
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01361-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /ldapi-00/BenchmarkTest01362:
+    post:
+      operationId: doheader_1362
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01362-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /pathtraver-00/BenchmarkTest01363:
+    post:
+      operationId: doheader_1363
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01363-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /pathtraver-00/BenchmarkTest01364:
+    post:
+      operationId: doheader_1364
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01364-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /sqli-00/BenchmarkTest01365:
+    post:
+      operationId: doheader_1365
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01365-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /sqli-00/BenchmarkTest01366:
+    post:
+      operationId: doheader_1366
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01366-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /xpathi-00/BenchmarkTest01367:
+    post:
+      operationId: doheader_1367
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01367-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /xpathi-00/BenchmarkTest01368:
+    post:
+      operationId: doheader_1368
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01368-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /xxe-00/BenchmarkTest01369:
+    post:
+      operationId: doheader_1369
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01369-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /xxe-00/BenchmarkTest01370:
+    post:
+      operationId: doheader_1370
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01370-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
 
