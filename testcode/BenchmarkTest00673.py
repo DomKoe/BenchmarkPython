@@ -35,7 +35,6 @@ def init(app):
 		superstring = f'49441{param}abcd'
 		bar = superstring[len('49441'):len(superstring)-5]
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'%s\' and otherarg is \'%s\'' % (bar, otherarg)

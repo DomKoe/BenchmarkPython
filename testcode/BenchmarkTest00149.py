@@ -36,7 +36,6 @@ def init(app):
 		
 		bar = markupsafe.escape(param)
 
-
 		RESPONSE += (
 			'The value of the bar parameter is now in a custom header.'
 		)

@@ -41,7 +41,6 @@ def init(app):
 		conf95902.set('section95902', 'keyB-95902', param)
 		bar = conf95902.get('section95902', 'keyA-95902')
 
-
 		RESPONSE += (
 			'The value of the bar parameter is now in a custom header.'
 		)

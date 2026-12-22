@@ -33,7 +33,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import elementpath
 		import xml.etree.ElementTree as ET
 		import helpers.utils
@@ -55,5 +54,4 @@ def init(app):
 
 
 		return RESPONSE
-
 

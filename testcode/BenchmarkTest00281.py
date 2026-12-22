@@ -39,7 +39,6 @@ def init(app):
 		if 'should' in bar:
 			bar = param
 
-
 		dict = {}
 		dict['bar'] = bar
 		dict['otherarg'] = 'this is it'

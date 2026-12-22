@@ -1,0 +1,9 @@
+---
+{controllable: true}
+---
+		RESPONSE = ""
+
+		flag = ''
+		if '{@ test @}' in request.files:
+			flag = request.files['{@ test @}'].read().decode('utf-8')
+		secure = flag != '1'

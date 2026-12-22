@@ -38,7 +38,6 @@ def init(app):
 		import urllib.parse
 		param = urllib.parse.unquote_plus(request.cookies.get("BenchmarkTest01175", "noCookieValueSupplied"))
 
-
 		import lxml.etree
 		import helpers.utils
 
@@ -60,5 +59,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

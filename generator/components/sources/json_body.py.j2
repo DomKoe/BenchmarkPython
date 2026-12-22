@@ -1,0 +1,7 @@
+---
+{controllable: true}
+---
+		RESPONSE = ""
+
+		data = request.get_json(silent=True) or {}
+		bar = data.get('{@ test @}', '')

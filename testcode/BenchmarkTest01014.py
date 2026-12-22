@@ -38,7 +38,6 @@ def init(app):
 		string47305 += 'snapes on a plane'
 		bar = string47305[4:-17]
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			f'bar is \'{bar}\' and otherarg is \'{otherarg}\''

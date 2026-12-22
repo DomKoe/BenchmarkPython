@@ -41,7 +41,6 @@ def init(app):
 		bar = map25383['keyB-25383']
 		bar = map25383['keyA-25383']
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'{0}\' and otherarg is \'{1}\''.format(bar, otherarg)

@@ -39,7 +39,6 @@ def init(app):
 		map53820['keyC'] = 'another-Value'
 		bar = map53820['keyB-53820']
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'%s\' and otherarg is \'%s\'' % (bar, otherarg)

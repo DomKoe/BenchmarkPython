@@ -1,0 +1,8 @@
+---
+{controllable: true}
+---
+		RESPONSE = ""
+
+		bar = ''
+		if '{@ test @}' in request.files:
+			bar = request.files['{@ test @}'].read().decode('utf-8')

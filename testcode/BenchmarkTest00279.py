@@ -43,7 +43,6 @@ def init(app):
 		copy += 'SomeOKString'
 		bar = copy
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'{0}\' and otherarg is \'{1}\''.format(bar, otherarg)

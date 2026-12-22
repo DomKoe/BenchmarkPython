@@ -35,7 +35,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import base64
 		import secrets
 		from helpers.utils import mysession
@@ -57,5 +56,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

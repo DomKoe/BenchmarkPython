@@ -33,8 +33,6 @@ def init(app):
 		if values:
 			param = values[0]
 
-
-
 		RESPONSE += (
 			'The value of the param parameter is now in a custom header.'
 		)
@@ -43,5 +41,4 @@ def init(app):
 		
 
 		return RESPONSE
-
 

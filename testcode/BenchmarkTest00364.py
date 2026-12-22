@@ -37,7 +37,6 @@ def init(app):
 		import helpers.utils
 		bar = helpers.utils.escape_for_html(param)
 
-
 		dict = {}
 		dict['bar'] = bar
 		dict['otherarg'] = 'this is it'

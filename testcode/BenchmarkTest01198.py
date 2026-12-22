@@ -34,7 +34,6 @@ def init(app):
 		if headers:
 			param = headers[0]
 
-
 		import lxml.etree
 		import helpers.utils
 
@@ -62,5 +61,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

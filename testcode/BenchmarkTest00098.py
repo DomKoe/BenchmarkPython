@@ -41,7 +41,6 @@ def init(app):
 		conf43475.set('section43475', 'keyB-43475', param)
 		bar = conf43475.get('section43475', 'keyB-43475')
 
-
 		dict = {}
 		dict['bar'] = bar
 		dict['otherarg'] = 'this is it'

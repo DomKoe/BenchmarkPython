@@ -34,7 +34,6 @@ def init(app):
 		if headers:
 			param = headers[0]
 
-
 		import helpers.ldap
 		import ldap3
 
@@ -63,5 +62,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

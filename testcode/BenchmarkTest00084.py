@@ -45,7 +45,6 @@ def init(app):
 			case _:
 				bar = 'bob\'s your uncle'
 
-
 		RESPONSE += (
 			f'Parameter value: {bar}'
 		)

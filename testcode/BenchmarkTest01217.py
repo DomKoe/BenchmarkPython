@@ -41,7 +41,6 @@ def init(app):
 		
 		param = urllib.parse.unquote_plus(param)
 
-
 		import elementpath
 		import xml.etree.ElementTree as ET
 		import helpers.utils
@@ -69,5 +68,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

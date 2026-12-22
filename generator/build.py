@@ -32,7 +32,8 @@ def build(manifest, library=None):
         category = sink['category']
         if case.group.rsplit('-', 1)[0] != category:
             raise ValueError(f'{case.name}: sink {case.sink} does not belong in {case.group}')
-        files[f'testcode/{case.name}.py'] = render_case(case, library, _template('module.py.j2'))
+        files[f'testcode/{case.name}.py'] = render_case(
+            case, library, _template('module.py.j2'), _template(f'header-{case.header}.txt'))
         page, crawler_entry, openapi_entry = render_page(case, library)
         files[f'templates/web/{case.group}/{case.name}.html'] = page
         crawler.append(crawler_entry)

@@ -36,7 +36,6 @@ def init(app):
 		if 'should' in bar:
 			bar = param
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'{0}\' and otherarg is \'{1}\''.format(bar, otherarg)

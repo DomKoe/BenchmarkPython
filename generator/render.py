@@ -36,18 +36,17 @@ def _context(case, library):
     return context
 
 
-def render_case(case, library, module_template):
+def render_case(case, library, module_template, header):
     """The Python module for one test case."""
     context = _context(case, library)
     blocks = [_component(library, kind, name, context).strip('\n')
               for kind, name in (('sources', case.source), ('flows', case.flow),
                                  ('sinks', case.sink))]
-    helpers = [_component(library, kind, name, context)
-               for kind, name in (('sources', case.source), ('sinks', case.sink))
-               if library.get(kind, name).meta.get('has_helpers')]
+    helper = library.get('sources', case.source).meta.get('helper')
     return render_text(module_template, {
         **context,
-        'helpers': helpers,
+        'header': header,
+        'helper': _component(library, 'helpers', helper, context) if helper else '',
         'get_handler': _component(library, 'handlers', context['handler'], context).rstrip(),
         'post_body': '\n\n'.join(block for block in blocks if block),
     })

@@ -36,7 +36,6 @@ def init(app):
 		
 		bar = html.escape(param)
 
-
 		dict = {}
 		dict['bar'] = bar
 		dict['otherarg'] = 'this is it'

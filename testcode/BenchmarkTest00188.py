@@ -36,7 +36,6 @@ def init(app):
 		superstring = f'20259{param}abcd'
 		bar = superstring[len('20259'):len(superstring)-5]
 
-
 		dict = {}
 		dict['bar'] = bar
 		dict['otherarg'] = 'this is it'

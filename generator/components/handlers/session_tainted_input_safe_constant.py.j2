@@ -1,0 +1,7 @@
+---
+
+---
+		import flask
+		flask.session['{@ test @}_tainted'] = request.headers.get('{@ test @}', '')
+		flask.session['{@ test @}_safe'] = '12345'
+		return {@ test @}_post()

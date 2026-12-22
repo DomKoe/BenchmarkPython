@@ -1,0 +1,8 @@
+---
+{controllable: false}
+---
+		RESPONSE = ""
+
+		if '{@ test @}' in request.files:
+			request.files['{@ test @}'].read()  # read and discard
+		bar = '12345'

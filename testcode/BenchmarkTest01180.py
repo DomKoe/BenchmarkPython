@@ -32,7 +32,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import helpers.utils
 
 		if '../' in param:
@@ -63,5 +62,4 @@ def init(app):
 				pass # "// we tried..."
 
 		return RESPONSE
-
 

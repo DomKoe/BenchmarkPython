@@ -45,7 +45,6 @@ def init(app):
 			case _:
 				bar = 'bob\'s your uncle'
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'%s\' and otherarg is \'%s\'' % (bar, otherarg)

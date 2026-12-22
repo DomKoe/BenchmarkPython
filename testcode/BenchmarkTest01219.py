@@ -41,7 +41,6 @@ def init(app):
 		
 		param = urllib.parse.unquote_plus(param)
 
-
 		import random
 		from helpers.utils import mysession
 
@@ -62,5 +61,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

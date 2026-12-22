@@ -30,7 +30,6 @@ def init(app):
 
 		param = request.stream
 
-
 		import hashlib, base64
 		import io, helpers.utils
 
@@ -58,5 +57,4 @@ def init(app):
 		f.close()
 
 		return RESPONSE
-
 

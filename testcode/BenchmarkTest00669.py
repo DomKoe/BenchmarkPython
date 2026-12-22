@@ -37,7 +37,6 @@ def init(app):
 		string40799 += 'snapes on a plane'
 		bar = string40799[4:-17]
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'{0}\' and otherarg is \'{1}\''.format(bar, otherarg)

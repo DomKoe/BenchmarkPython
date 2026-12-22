@@ -32,7 +32,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import flask
 		import urllib.parse
 
@@ -52,5 +51,4 @@ def init(app):
 		return flask.redirect(param)
 
 		return RESPONSE
-
 

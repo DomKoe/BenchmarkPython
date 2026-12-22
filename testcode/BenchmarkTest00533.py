@@ -38,7 +38,6 @@ def init(app):
 		tmp = base64.b64encode(param.encode('utf-8'))
 		bar = base64.b64decode(tmp).decode('utf-8')
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'%s\' and otherarg is \'%s\'' % (bar, otherarg)

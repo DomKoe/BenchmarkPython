@@ -35,7 +35,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import pathlib
 		import helpers.utils
 
@@ -53,5 +52,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

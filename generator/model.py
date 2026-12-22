@@ -5,7 +5,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent
-KINDS = ('handlers', 'sources', 'flows', 'sinks', 'pages')
+KINDS = ('handlers', 'helpers', 'sources', 'flows', 'sinks', 'pages')
 
 
 @dataclass
@@ -46,6 +46,7 @@ class Case:
     page: str
     default: str = ''   # harmless value the web page and crawler send
     params: dict = field(default_factory=dict)
+    header: str = 'original'   # file header in templates/header-<name>.txt
 
     @property
     def name(self):

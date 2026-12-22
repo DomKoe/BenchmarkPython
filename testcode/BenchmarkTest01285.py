@@ -17,7 +17,6 @@ PURPOSE. See the GNU General Public License for more details.
 from flask import redirect, url_for, request, make_response, render_template
 from helpers.utils import escape_for_html
 
-
 def init(app):
 
 	@app.route('/benchmark/trustbound-00/BenchmarkTest01285', methods=['GET'])
@@ -31,9 +30,12 @@ def init(app):
 		bar = request.environ.get('HTTP_X_BENCHMARKTEST01285_FLAG', '')
 
 		import flask
+
 		flask.session[bar] = '12345'
+
 		RESPONSE += (
-			f'Item: \'{escape_for_html(bar)}\' with value: 12345 saved in session.'
+			f'Item: \'{escape_for_html(bar)}'
+			'\' with value: 12345 saved in session.'
 		)
 
 		return RESPONSE

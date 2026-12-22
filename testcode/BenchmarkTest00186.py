@@ -37,7 +37,6 @@ def init(app):
 		
 		bar = markupsafe.escape(param)
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			f'bar is \'{bar}\' and otherarg is \'{otherarg}\''

@@ -17,7 +17,6 @@ PURPOSE. See the GNU General Public License for more details.
 from flask import redirect, url_for, request, make_response, render_template
 from helpers.utils import escape_for_html
 
-
 def init(app):
 
 	@app.route('/benchmark/securecookie-00/BenchmarkTest01296', methods=['GET'])

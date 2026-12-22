@@ -33,7 +33,6 @@ def init(app):
 		if values:
 			param = values[0]
 
-
 		import xml.dom.minidom
 		import xml.sax.handler
 
@@ -61,5 +60,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

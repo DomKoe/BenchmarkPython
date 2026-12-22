@@ -17,7 +17,6 @@ PURPOSE. See the GNU General Public License for more details.
 from flask import redirect, url_for, request, make_response, render_template
 from helpers.utils import escape_for_html
 
-
 def init(app):
 
 	@app.route('/benchmark/xxe-00/BenchmarkTest01259', methods=['GET'])
@@ -35,6 +34,7 @@ def init(app):
 
 		try:
 			parser = xml.sax.make_parser()
+			# all features are disabled by default
 			parser.setFeature(xml.sax.handler.feature_external_ges, True)
 
 			doc = xml.dom.minidom.parseString(bar, parser)

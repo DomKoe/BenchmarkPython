@@ -33,7 +33,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import yaml
 
 		try:
@@ -48,5 +47,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

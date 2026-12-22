@@ -30,7 +30,6 @@ def init(app):
 
 		param = request.stream
 
-
 		import random
 		from helpers.utils import mysession
 
@@ -51,5 +50,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

@@ -40,7 +40,6 @@ def init(app):
 		copy += 'SomeOKString'
 		bar = copy
 
-
 		RESPONSE += (
 			'The value of the bar parameter is now in a custom header.'
 		)

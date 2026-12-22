@@ -43,7 +43,6 @@ def init(app):
 		bar = map40477['keyB-40477']
 		bar = map40477['keyA-40477']
 
-
 		dict = {}
 		dict['bar'] = bar
 		dict['otherarg'] = 'this is it'

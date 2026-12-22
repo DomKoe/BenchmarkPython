@@ -35,7 +35,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import os
 		import subprocess
 		import helpers.utils
@@ -55,5 +54,4 @@ def init(app):
 		)
 
 		return RESPONSE
-
 

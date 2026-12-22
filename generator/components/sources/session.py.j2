@@ -1,0 +1,7 @@
+---
+{controllable: true, handler: session_value_input}
+---
+		RESPONSE = ""
+
+		import flask
+		bar = flask.session.get('{@ test @}_value', '')

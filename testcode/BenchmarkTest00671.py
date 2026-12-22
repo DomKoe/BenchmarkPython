@@ -41,7 +41,6 @@ def init(app):
 		conf39424.set('section39424', 'keyB-39424', param)
 		bar = conf39424.get('section39424', 'keyA-39424')
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'%s\' and otherarg is \'%s\'' % (bar, otherarg)

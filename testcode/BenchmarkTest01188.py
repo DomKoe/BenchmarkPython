@@ -33,7 +33,6 @@ def init(app):
 		if values:
 			param = values[0]
 
-
 		try:
 			exec(param)
 		except:
@@ -42,5 +41,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

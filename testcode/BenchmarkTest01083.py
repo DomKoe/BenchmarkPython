@@ -37,7 +37,6 @@ def init(app):
 		if param:
 			bar = param.split(' ')[0]
 
-
 		RESPONSE += (
 			'The value of the bar parameter is now in a custom header.'
 		)

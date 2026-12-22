@@ -41,7 +41,6 @@ def init(app):
 		else:
 			bar = param
 
-
 		RESPONSE += (
 			'The value of the bar parameter is now in a custom header.'
 		)

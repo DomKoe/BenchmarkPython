@@ -1,0 +1,7 @@
+---
+{controllable: true, handler: session_value_input, helper: unwrap}
+---
+		RESPONSE = ""
+
+		import flask
+		bar = _{@ test @}_unwrap(flask.session.get('{@ test @}_value'))

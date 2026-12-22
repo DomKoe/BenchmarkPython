@@ -39,7 +39,6 @@ def init(app):
 		
 		bar = html.escape(param)
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'%s\' and otherarg is \'%s\'' % (bar, otherarg)

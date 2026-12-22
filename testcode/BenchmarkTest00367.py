@@ -38,7 +38,6 @@ def init(app):
 		
 		bar = "This_should_always_happen" if 7 * 18 + num > 200 else param
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'%s\' and otherarg is \'%s\'' % (bar, otherarg)

@@ -34,7 +34,6 @@ def init(app):
 				param = name
 				break
 
-
 		import pathlib
 		import helpers.utils
 
@@ -52,5 +51,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

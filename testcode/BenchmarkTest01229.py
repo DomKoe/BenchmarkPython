@@ -32,7 +32,6 @@ def init(app):
 		scr = helpers.separate_request.request_wrapper(request)
 		param = scr.get_safe_value("BenchmarkTest01229")
 
-
 		import helpers.db_sqlite
 
 		sql = f'SELECT username from USERS where password = ?'
@@ -45,5 +44,4 @@ def init(app):
 		con.close()
 
 		return RESPONSE
-
 

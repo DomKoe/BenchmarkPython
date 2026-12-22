@@ -32,7 +32,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import helpers.utils
 
 		fileName = None
@@ -64,5 +63,4 @@ def init(app):
 				pass # "// we tried..."
 
 		return RESPONSE
-
 

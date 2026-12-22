@@ -8,7 +8,8 @@ import re
 import sys
 from pathlib import Path
 
-from generator.build import build, manifest_path
+from generator.build import build, manifest_path, results_name
+from generator.model import load_manifest
 
 REPO = Path(__file__).resolve().parent.parent
 # Files the generator owns completely: any of these it did not produce is stale.
@@ -47,6 +48,11 @@ def main(argv=None):
     parser.add_argument('--check', action='store_true', help='report differences, write nothing')
     args = parser.parse_args(argv)
     files = build(manifest_path(args.manifest))
+    if args.manifest == 'extended':
+        # The baseline keeps its own expected results, so it can be scored alone.
+        release, _ = load_manifest(manifest_path('baseline'))
+        name = results_name(release)
+        files[name] = build(manifest_path('baseline'))[name]
     changed, stale = differences(files) if args.check else write(files)
     verb = 'differ' if args.check else 'written'
     print(f'{len(files)} files generated, {len(changed)} {verb}, {len(stale)} stale')

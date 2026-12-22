@@ -1,0 +1,61 @@
+---
+
+---
+---
+
+---
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <script src="/benchmark/js/jquery.min.js"></script>
+  <script type="text/javascript" src="/benchmark/js/js.cookie.js"></script>
+  <script src="/benchmark/js/testsuiteutils.js"></script>
+  <link rel="icon" type="image/png" href="/benchmark/favicon.ico">
+  <title>{@ test @}</title>
+</head>
+<body>
+<form id="Form{@ test @}" autocomplete="off">
+	<div><label>A JSON request will be sent with the property '{@ test @}':</label></div>
+	<br>
+	<div><input type="text" id="{@ test @}" value="{@ default|html @}" ></div>
+	<br>
+	<div><input type="submit" value="Send JSON" ></div>
+</form>
+<pre id="result"></pre>
+<script>
+document.getElementById('Form{@ test @}').addEventListener('submit', function (event) {
+	event.preventDefault();
+	fetch('/benchmark/{@ group @}/{@ test @}', {
+		method: 'POST',
+		headers: {'Content-Type': 'application/json'},
+		body: JSON.stringify({'{@ test @}': document.getElementById('{@ test @}').value})
+	}).then(function (response) { return response.text(); })
+	  .then(function (text) { document.getElementById('result').textContent = text; });
+});
+</script>
+</body>
+</html>
+%%crawler%%
+    <benchmarkTest URL="https://localhost:8443/benchmark/{@ group @}/{@ test @}" tcName="{@ test @}" tcType="SERVLET">
+    </benchmarkTest>
+%%openapi%%
+  /{@ group @}/{@ test @}:
+    post:
+      operationId: dojson_{@ number @}
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                {@ test @}:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code

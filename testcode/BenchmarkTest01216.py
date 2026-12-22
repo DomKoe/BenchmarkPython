@@ -35,7 +35,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import pickle
 		import base64
 		import helpers.utils
@@ -55,5 +54,4 @@ def init(app):
 		)
 
 		return RESPONSE
-
 

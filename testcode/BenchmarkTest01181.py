@@ -32,7 +32,6 @@ def init(app):
 		if not param:
 			param = ""
 
-
 		import os
 		import helpers.utils
 
@@ -43,5 +42,4 @@ def init(app):
 			RESPONSE += ( f"File \'{escape_for_html(fileName)}\' does not exist." )
 
 		return RESPONSE
-
 

@@ -1,0 +1,6 @@
+---
+
+---
+		import flask
+		flask.session['{@ test @}_flag'] = request.headers.get('{@ test @}', '')
+		return {@ test @}_post()

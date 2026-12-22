@@ -34,7 +34,6 @@ def init(app):
 		if headers:
 			param = headers[0]
 
-
 		import random
 		from helpers.utils import mysession
 
@@ -55,5 +54,4 @@ def init(app):
 			)
 
 		return RESPONSE
-
 

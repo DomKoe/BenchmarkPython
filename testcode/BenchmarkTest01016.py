@@ -42,7 +42,6 @@ def init(app):
 		conf78259.set('section78259', 'keyB-78259', param)
 		bar = conf78259.get('section78259', 'keyB-78259')
 
-
 		otherarg = "static text"
 		RESPONSE += (
 			'bar is \'{0}\' and otherarg is \'{1}\''.format(bar, otherarg)

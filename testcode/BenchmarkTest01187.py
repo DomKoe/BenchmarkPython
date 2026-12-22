@@ -33,7 +33,6 @@ def init(app):
 		if values:
 			param = values[0]
 
-
 		from flask import make_response
 		import io
 		import helpers.utils
@@ -58,5 +57,4 @@ def init(app):
 			httponly=True)
 
 		return RESPONSE
-
 

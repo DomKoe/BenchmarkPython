@@ -41,6 +41,7 @@ def init(app):
 
 		try:
 			parser = xml.sax.make_parser()
+			# all features are disabled by default
 			parser.setFeature(xml.sax.handler.feature_external_ges, True)
 
 			doc = xml.dom.minidom.parseString(bar, parser)

@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 
-def expected_results(path=ROOT / 'expectedresults-0.1.csv'):
+def expected_results(path=ROOT / 'expectedresults-0.2.csv'):
     """Return {test name: (category, vulnerable, cwe)}."""
     with open(path, newline='') as handle:
         return {r[0]: (r[1], r[2] == 'true', int(r[3]))
