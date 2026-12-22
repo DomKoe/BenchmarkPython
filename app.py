@@ -24,7 +24,9 @@ app = Flask(__name__)
 
 app.secret_key = b'if you need this you are doing something wrong'
 
-test_files = [f'testcode.{file}' for file in filter(lambda str: str.startswith('Benchmark'), os.listdir('testcode'))]
+# The experimental suite is served too; no main page links to it.
+test_files = [f'{package}.{file}' for package in ('testcode', 'testcode_experimental')
+	for file in filter(lambda str: str.startswith('Benchmark'), os.listdir(package))]
 
 for test in test_files:
 	if not test.endswith('__.py') and test.endswith('.py'):

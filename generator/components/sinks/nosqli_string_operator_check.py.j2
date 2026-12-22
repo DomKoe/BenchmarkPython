@@ -1,0 +1,24 @@
+---
+category: nosqli
+safety: unsafe
+error_text: ["Query failed", "Rejected"]
+probe: {payload: {$ne: null}}
+needs: [structure]
+---
+		import helpers.db_mongo
+		import helpers.utils
+
+		if isinstance({@ value @}, str) and '$' in {@ value @}:
+			RESPONSE += 'Rejected.'
+			return RESPONSE
+
+		try:
+			found = list(helpers.db_mongo.users().find({'username': {@ value @}}))
+		except Exception:
+			RESPONSE += 'Query failed.'
+			return RESPONSE
+
+		for user in found:
+			RESPONSE += helpers.utils.escape_for_html(user['username']) + ' '
+
+		return RESPONSE

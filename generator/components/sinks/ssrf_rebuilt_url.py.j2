@@ -1,0 +1,30 @@
+---
+category: ssrf
+safety: safe
+error_text: ["Request failed", "Rejected"]
+---
+		import urllib.parse
+		import helpers.outbound
+		import helpers.utils
+
+		try:
+			parts = urllib.parse.urlsplit({@ value @} if isinstance({@ value @}, str) else '')
+		except ValueError:
+			parts = urllib.parse.urlsplit('')
+		if (parts.scheme != 'http' or parts.netloc != helpers.outbound.NETLOC
+				or parts.path not in ('/status', '/health')):
+			RESPONSE += 'Rejected.'
+			return RESPONSE
+
+		url = helpers.outbound.SERVICE + parts.path
+
+		try:
+			with helpers.outbound.direct.open(url, timeout=3) as answer:
+				content = answer.read(200).decode('utf-8', 'replace')
+		except Exception:
+			RESPONSE += 'Request failed.'
+			return RESPONSE
+
+		RESPONSE += helpers.utils.escape_for_html(content)
+
+		return RESPONSE

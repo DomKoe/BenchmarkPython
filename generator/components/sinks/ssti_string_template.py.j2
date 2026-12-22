@@ -1,0 +1,14 @@
+---
+category: ssti
+safety: safe
+error_text: Template failed
+---
+		import string
+		import markupsafe
+
+		try:
+			RESPONSE += string.Template('<p>Hello $name</p>').substitute(name=markupsafe.escape({@ value @}))
+		except Exception:
+			RESPONSE += 'Template failed.'
+
+		return RESPONSE

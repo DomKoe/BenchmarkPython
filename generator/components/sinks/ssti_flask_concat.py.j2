@@ -1,0 +1,13 @@
+---
+category: ssti
+safety: unsafe
+error_text: Template failed
+---
+		import flask
+
+		try:
+			RESPONSE += flask.render_template_string('<p>Hello ' + {@ value @} + '</p>')
+		except Exception:
+			RESPONSE += 'Template failed.'
+
+		return RESPONSE

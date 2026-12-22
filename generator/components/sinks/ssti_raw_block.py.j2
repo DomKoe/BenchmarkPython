@@ -1,0 +1,14 @@
+---
+category: ssti
+safety: unsafe
+error_text: Template failed
+probe: {payload: '{%endraw%}PROBE{{6*7}}{%raw%}'}
+---
+		import flask
+
+		try:
+			RESPONSE += flask.render_template_string('{% raw %}' + {@ value @} + '{% endraw %}')
+		except Exception:
+			RESPONSE += 'Template failed.'
+
+		return RESPONSE

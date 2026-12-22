@@ -1,0 +1,91 @@
+# The experimental suite: ssrf, ssti and nosqli, which the BenchmarkUtils scorer
+# does not know without the patch in docs/benchmarkutils/.
+release: {suite: experimental, version: '0.1', date: '2026-12-22', labelling: exploitability}
+cases:
+- {number: 5001, group: ssrf-00, source: form, flow: assign, sink: ssrf_urlopen, page: checkbox_form, default: 'http://127.0.0.1:5000/status', params: {}, header: added}
+- {number: 5002, group: ssrf-00, source: args, flow: function_relay, sink: ssrf_urlopen, page: login_form_get, default: 'http://127.0.0.1:5000/status', params: {}, header: added}
+- {number: 5003, group: ssrf-00, source: cookie, flow: if_constant_safe, sink: ssrf_urlopen, page: cookie_button, default: 'http://127.0.0.1:5000/status', params: {image: 500px}, header: added}
+- {number: 5004, group: ssrf-00, source: header, flow: class_field, sink: ssrf_host_concat, page: ajax_header, default: '127.0.0.1:5000', params: {}, header: added}
+- {number: 5005, group: ssrf-00, source: form_getlist, flow: module_relay, sink: ssrf_host_concat, page: product_form, default: '127.0.0.1:5000', params: {}, header: added}
+- {number: 5006, group: ssrf-00, source: args_getlist, flow: match_safe, sink: ssrf_host_concat, page: login_form_get, default: '127.0.0.1:5000', params: {}, header: added}
+- {number: 5007, group: ssrf-00, source: wrapper_form, flow: async_await, sink: ssrf_http_client, page: checkbox_form, default: '127.0.0.1:5000', params: {}, header: added}
+- {number: 5008, group: ssrf-00, source: json_body_param, flow: dict_read_tainted, sink: ssrf_http_client, page: json_post, default: '127.0.0.1:5000', params: {flow0: '5008'}, header: added}
+- {number: 5009, group: ssrf-00, source: form, flow: function_constant, sink: ssrf_http_client, page: checkbox_form, default: '127.0.0.1:5000', params: {}, header: added}
+- {number: 5010, group: ssrf-00, source: args, flow: base64_round_trip, sink: ssrf_substring_check, page: login_form_get, default: 'http://127.0.0.1:5000/status', params: {}, header: added}
+- {number: 5011, group: ssrf-00, source: cookie, flow: slice_concatenation, sink: ssrf_substring_check, page: cookie_button, default: 'http://127.0.0.1:5000/status', params: {flow0: '5011', image: 500px}, header: added}
+- {number: 5012, group: ssrf-00, source: header, flow: class_other_field, sink: ssrf_substring_check, page: ajax_header, default: 'http://127.0.0.1:5000/status', params: {}, header: added}
+- {number: 5013, group: ssrf-00, source: form_getlist, flow: direct, sink: ssrf_denylist, page: product_form, default: 'http://127.0.0.1:5000/status', params: {}, header: added}
+- {number: 5014, group: ssrf-00, source: args_getlist, flow: assign, sink: ssrf_denylist, page: login_form_get, default: 'http://127.0.0.1:5000/status', params: {}, header: added}
+- {number: 5015, group: ssrf-00, source: wrapper_form, flow: module_constant, sink: ssrf_denylist, page: checkbox_form, default: 'http://127.0.0.1:5000/status', params: {}, header: added}
+- {number: 5016, group: ssrf-00, source: json_body_param, flow: function_relay, sink: ssrf_key_map, page: json_post, default: 'status', params: {}, header: added}
+- {number: 5017, group: ssrf-00, source: form, flow: class_field, sink: ssrf_key_map, page: checkbox_form, default: 'status', params: {}, header: added}
+- {number: 5018, group: ssrf-00, source: args, flow: module_relay, sink: ssrf_key_map, page: login_form_get, default: 'status', params: {}, header: added}
+- {number: 5019, group: ssrf-00, source: cookie, flow: async_await, sink: ssrf_exact_url, page: cookie_button, default: 'http://127.0.0.1:5000/status', params: {image: 500px}, header: added}
+- {number: 5020, group: ssrf-00, source: header, flow: dict_read_tainted, sink: ssrf_exact_url, page: ajax_header, default: 'http://127.0.0.1:5000/status', params: {flow0: '5020'}, header: added}
+- {number: 5021, group: ssrf-00, source: form_getlist, flow: base64_round_trip, sink: ssrf_exact_url, page: product_form, default: 'http://127.0.0.1:5000/status', params: {}, header: added}
+- {number: 5022, group: ssrf-00, source: args_getlist, flow: slice_concatenation, sink: ssrf_rebuilt_url, page: login_form_get, default: 'http://127.0.0.1:5000/status', params: {flow0: '5022'}, header: added}
+- {number: 5023, group: ssrf-00, source: wrapper_form, flow: direct, sink: ssrf_rebuilt_url, page: checkbox_form, default: 'http://127.0.0.1:5000/status', params: {}, header: added}
+- {number: 5024, group: ssrf-00, source: json_body_param, flow: assign, sink: ssrf_rebuilt_url, page: json_post, default: 'http://127.0.0.1:5000/status', params: {}, header: added}
+- {number: 5025, group: ssrf-00, source: form, flow: function_relay, sink: ssrf_query_value, page: checkbox_form, default: 'status', params: {}, header: added}
+- {number: 5026, group: ssrf-00, source: args, flow: class_field, sink: ssrf_query_value, page: login_form_get, default: 'status', params: {}, header: added}
+- {number: 5027, group: ssrf-00, source: cookie, flow: module_relay, sink: ssrf_query_value, page: cookie_button, default: 'status', params: {image: 500px}, header: added}
+- {number: 5028, group: ssti-00, source: header, flow: async_await, sink: ssti_flask_concat, page: ajax_header, default: 'SafeText', params: {}, header: added}
+- {number: 5029, group: ssti-00, source: form_getlist, flow: dict_read_tainted, sink: ssti_flask_concat, page: product_form, default: 'SafeText', params: {flow0: '5029'}, header: added}
+- {number: 5030, group: ssti-00, source: args_getlist, flow: async_gather_other, sink: ssti_flask_concat, page: login_form_get, default: 'SafeText', params: {}, header: added}
+- {number: 5031, group: ssti-00, source: wrapper_form, flow: base64_round_trip, sink: ssti_jinja_fstring, page: checkbox_form, default: 'SafeText', params: {}, header: added}
+- {number: 5032, group: ssti-00, source: json_body_param, flow: slice_concatenation, sink: ssti_jinja_fstring, page: json_post, default: 'SafeText', params: {flow0: '5032'}, header: added}
+- {number: 5033, group: ssti-00, source: form, flow: copy_before_append, sink: ssti_jinja_fstring, page: checkbox_form, default: 'SafeText', params: {flow0: '5033'}, header: added}
+- {number: 5034, group: ssti-00, source: args, flow: direct, sink: ssti_jinja_template, page: login_form_get, default: 'SafeText', params: {}, header: added}
+- {number: 5035, group: ssti-00, source: cookie, flow: assign, sink: ssti_jinja_template, page: cookie_button, default: 'SafeText', params: {image: 500px}, header: added}
+- {number: 5036, group: ssti-00, source: header, flow: config_read_safe, sink: ssti_jinja_template, page: ajax_header, default: 'SafeText', params: {flow0: '5036'}, header: added}
+- {number: 5037, group: ssti-00, source: form_getlist, flow: function_relay, sink: ssti_brace_strip, page: product_form, default: 'SafeText', params: {}, header: added}
+- {number: 5038, group: ssti-00, source: args_getlist, flow: class_field, sink: ssti_brace_strip, page: login_form_get, default: 'SafeText', params: {}, header: added}
+- {number: 5039, group: ssti-00, source: wrapper_form, flow: if_constant_safe, sink: ssti_brace_strip, page: checkbox_form, default: 'SafeText', params: {}, header: added}
+- {number: 5040, group: ssti-00, source: json_body_param, flow: module_relay, sink: ssti_raw_block, page: json_post, default: 'SafeText', params: {}, header: added}
+- {number: 5041, group: ssti-00, source: form, flow: async_await, sink: ssti_raw_block, page: checkbox_form, default: 'SafeText', params: {}, header: added}
+- {number: 5042, group: ssti-00, source: args, flow: match_safe, sink: ssti_raw_block, page: login_form_get, default: 'SafeText', params: {}, header: added}
+- {number: 5043, group: ssti-00, source: cookie, flow: dict_read_tainted, sink: ssti_context_value, page: cookie_button, default: 'SafeText', params: {flow0: '5043', image: 500px}, header: added}
+- {number: 5044, group: ssti-00, source: header, flow: base64_round_trip, sink: ssti_context_value, page: ajax_header, default: 'SafeText', params: {}, header: added}
+- {number: 5045, group: ssti-00, source: form_getlist, flow: slice_concatenation, sink: ssti_context_value, page: product_form, default: 'SafeText', params: {flow0: '5045'}, header: added}
+- {number: 5046, group: ssti-00, source: args_getlist, flow: direct, sink: ssti_environment_value, page: login_form_get, default: 'SafeText', params: {}, header: added}
+- {number: 5047, group: ssti-00, source: wrapper_form, flow: assign, sink: ssti_environment_value, page: checkbox_form, default: 'SafeText', params: {}, header: added}
+- {number: 5048, group: ssti-00, source: json_body_param, flow: function_relay, sink: ssti_environment_value, page: json_post, default: 'SafeText', params: {}, header: added}
+- {number: 5049, group: ssti-00, source: form, flow: class_field, sink: ssti_brace_reject, page: checkbox_form, default: 'SafeText', params: {}, header: added}
+- {number: 5050, group: ssti-00, source: args, flow: module_relay, sink: ssti_brace_reject, page: login_form_get, default: 'SafeText', params: {}, header: added}
+- {number: 5051, group: ssti-00, source: cookie, flow: async_await, sink: ssti_brace_reject, page: cookie_button, default: 'SafeText', params: {image: 500px}, header: added}
+- {number: 5052, group: ssti-00, source: header, flow: dict_read_tainted, sink: ssti_string_template, page: ajax_header, default: 'SafeText', params: {flow0: '5052'}, header: added}
+- {number: 5053, group: ssti-00, source: form_getlist, flow: base64_round_trip, sink: ssti_string_template, page: product_form, default: 'SafeText', params: {}, header: added}
+- {number: 5054, group: ssti-00, source: args_getlist, flow: slice_concatenation, sink: ssti_string_template, page: login_form_get, default: 'SafeText', params: {flow0: '5054'}, header: added}
+- {number: 5055, group: nosqli-00, source: json_body, flow: none, sink: nosqli_find_value, page: json_post, default: 'User01', params: {}, header: added}
+- {number: 5056, group: nosqli-00, source: json_body_param, flow: direct, sink: nosqli_find_value, page: json_post, default: 'User01', params: {}, header: added}
+- {number: 5057, group: nosqli-00, source: json_body_param, flow: assign, sink: nosqli_find_value, page: json_post, default: 'User01', params: {}, header: added}
+- {number: 5058, group: nosqli-00, source: form, flow: direct, sink: nosqli_find_value, page: checkbox_form, default: 'User01', params: {}, header: added}
+- {number: 5059, group: nosqli-00, source: header, flow: assign, sink: nosqli_find_value, page: ajax_header, default: 'User01', params: {}, header: added}
+- {number: 5060, group: nosqli-00, source: json_body_param, flow: function_constant, sink: nosqli_find_value, page: json_post, default: 'User01', params: {}, header: added}
+- {number: 5061, group: nosqli-00, source: json_body, flow: none, sink: nosqli_string_operator_check, page: json_post, default: 'User01', params: {}, header: added}
+- {number: 5062, group: nosqli-00, source: json_body_param, flow: function_relay, sink: nosqli_string_operator_check, page: json_post, default: 'User01', params: {}, header: added}
+- {number: 5063, group: nosqli-00, source: json_body_param, flow: class_field, sink: nosqli_string_operator_check, page: json_post, default: 'User01', params: {}, header: added}
+- {number: 5064, group: nosqli-00, source: args, flow: function_relay, sink: nosqli_string_operator_check, page: login_form_get, default: 'User01', params: {}, header: added}
+- {number: 5065, group: nosqli-00, source: cookie, flow: class_field, sink: nosqli_string_operator_check, page: cookie_button, default: 'User01', params: {image: 500px}, header: added}
+- {number: 5066, group: nosqli-00, source: json_body_param, flow: class_other_field, sink: nosqli_string_operator_check, page: json_post, default: 'User01', params: {}, header: added}
+- {number: 5067, group: nosqli-00, source: wrapper_form, flow: module_relay, sink: nosqli_json_filter, page: checkbox_form, default: 'User01', params: {}, header: added}
+- {number: 5068, group: nosqli-00, source: json_body_param, flow: async_await, sink: nosqli_json_filter, page: json_post, default: 'User01', params: {}, header: added}
+- {number: 5069, group: nosqli-00, source: form, flow: module_constant, sink: nosqli_json_filter, page: checkbox_form, default: 'User01', params: {}, header: added}
+- {number: 5070, group: nosqli-00, source: args, flow: dict_read_tainted, sink: nosqli_json_value, page: login_form_get, default: '"User01"', params: {flow0: '5070'}, header: added}
+- {number: 5071, group: nosqli-00, source: cookie, flow: base64_round_trip, sink: nosqli_json_value, page: cookie_button, default: '"User01"', params: {image: 500px}, header: added}
+- {number: 5072, group: nosqli-00, source: header, flow: async_gather_other, sink: nosqli_json_value, page: ajax_header, default: '"User01"', params: {}, header: added}
+- {number: 5073, group: nosqli-00, source: form_getlist, flow: slice_concatenation, sink: nosqli_regex, page: product_form, default: 'User01', params: {flow0: '5073'}, header: added}
+- {number: 5074, group: nosqli-00, source: args_getlist, flow: direct, sink: nosqli_regex, page: login_form_get, default: 'User01', params: {}, header: added}
+- {number: 5075, group: nosqli-00, source: wrapper_form, flow: copy_before_append, sink: nosqli_regex, page: checkbox_form, default: 'User01', params: {flow0: '5075'}, header: added}
+- {number: 5076, group: nosqli-00, source: json_body_param, flow: assign, sink: nosqli_str_value, page: json_post, default: 'User01', params: {}, header: added}
+- {number: 5077, group: nosqli-00, source: form, flow: function_relay, sink: nosqli_str_value, page: checkbox_form, default: 'User01', params: {}, header: added}
+- {number: 5078, group: nosqli-00, source: args, flow: class_field, sink: nosqli_str_value, page: login_form_get, default: 'User01', params: {}, header: added}
+- {number: 5079, group: nosqli-00, source: cookie, flow: module_relay, sink: nosqli_type_check, page: cookie_button, default: 'User01', params: {image: 500px}, header: added}
+- {number: 5080, group: nosqli-00, source: header, flow: async_await, sink: nosqli_type_check, page: ajax_header, default: 'User01', params: {}, header: added}
+- {number: 5081, group: nosqli-00, source: form_getlist, flow: dict_read_tainted, sink: nosqli_type_check, page: product_form, default: 'User01', params: {flow0: '5081'}, header: added}
+- {number: 5082, group: nosqli-00, source: args_getlist, flow: base64_round_trip, sink: nosqli_eq_value, page: login_form_get, default: 'User01', params: {}, header: added}
+- {number: 5083, group: nosqli-00, source: wrapper_form, flow: slice_concatenation, sink: nosqli_eq_value, page: checkbox_form, default: 'User01', params: {flow0: '5083'}, header: added}
+- {number: 5084, group: nosqli-00, source: json_body_param, flow: direct, sink: nosqli_eq_value, page: json_post, default: 'User01', params: {}, header: added}
+- {number: 5085, group: nosqli-00, source: form, flow: assign, sink: nosqli_regex_escaped, page: checkbox_form, default: 'User01', params: {}, header: added}
+- {number: 5086, group: nosqli-00, source: args, flow: function_relay, sink: nosqli_regex_escaped, page: login_form_get, default: 'User01', params: {}, header: added}
+- {number: 5087, group: nosqli-00, source: cookie, flow: class_field, sink: nosqli_regex_escaped, page: cookie_button, default: 'User01', params: {image: 500px}, header: added}

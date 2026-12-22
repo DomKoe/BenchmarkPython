@@ -1,0 +1,19 @@
+---
+category: nosqli
+safety: safe
+error_text: ["Query failed"]
+---
+		import re
+		import helpers.db_mongo
+		import helpers.utils
+
+		try:
+			found = list(helpers.db_mongo.users().find({'username': {'$regex': r'\A' + re.escape(str({@ value @})) + r'\Z'}}))
+		except Exception:
+			RESPONSE += 'Query failed.'
+			return RESPONSE
+
+		for user in found:
+			RESPONSE += helpers.utils.escape_for_html(user['username']) + ' '
+
+		return RESPONSE

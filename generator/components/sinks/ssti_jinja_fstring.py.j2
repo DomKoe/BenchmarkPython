@@ -1,0 +1,13 @@
+---
+category: ssti
+safety: unsafe
+error_text: Template failed
+---
+		import jinja2
+
+		try:
+			RESPONSE += jinja2.Environment(autoescape=True).from_string(f'<p>Hello {{@ value @}}</p>').render()
+		except Exception:
+			RESPONSE += 'Template failed.'
+
+		return RESPONSE
