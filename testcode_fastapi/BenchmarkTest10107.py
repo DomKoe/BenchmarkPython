@@ -37,8 +37,12 @@ def init(app):
 
 	@app.api_route('/benchmark/xss-00/BenchmarkTest10107', methods=['GET', 'POST'],
 		response_class=HTMLResponse)
-	def BenchmarkTest10107_post(request: Request, param: Any = Body('', embed=True, alias='BenchmarkTest10107')):
+	def BenchmarkTest10107_post(request: Request, values: list[str] = Query([], alias='BenchmarkTest10107')):
 		RESPONSE = ""
+
+		param = ""
+		if values:
+			param = values[0]
 
 		bar = asyncio.run(_BenchmarkTest10107_collect(param))
 

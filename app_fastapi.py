@@ -14,7 +14,8 @@ PURPOSE. See the GNU General Public License for more details.
   Created: 2026
 
 The FastAPI suite's application, apart from app.py. Run it from the repository
-root. It is deliberately vulnerable: keep it on loopback.
+root: it serves https://localhost:8443/benchmark/, the address in the crawler and
+OpenAPI files. It is deliberately vulnerable: keep it on loopback.
 '''
 import importlib
 import os
@@ -56,7 +57,14 @@ def redirected():
 
 
 if __name__ == '__main__':
-    # An ASGI server is not among the requirements; install one to serve the app.
-    import uvicorn
+    import tempfile
 
-    uvicorn.run(app, host='127.0.0.1', port=8000)
+    # An ASGI server is not among the requirements; install uvicorn to serve the app.
+    import uvicorn
+    from werkzeug.serving import make_ssl_devcert
+
+    # A certificate for this run only, as 'flask run --cert=adhoc' makes one. The
+    # cases set secure cookies for localhost, so plain HTTP would not do.
+    with tempfile.TemporaryDirectory() as folder:
+        certificate, key = make_ssl_devcert(os.path.join(folder, 'benchmark'), host='localhost')
+        uvicorn.run(app, host='127.0.0.1', port=8443, ssl_certfile=certificate, ssl_keyfile=key)

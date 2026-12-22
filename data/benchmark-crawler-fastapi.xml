@@ -359,8 +359,10 @@
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/xss-00/BenchmarkTest10106/SafeText" tcName="BenchmarkTest10106" tcType="SERVLET">
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/xss-00/BenchmarkTest10107" tcName="BenchmarkTest10107" tcType="SPRINGWS">
-        <formparam name="BenchmarkTest10107" value="SafeText"/>
+    <benchmarkTest URL="https://localhost:8443/benchmark/xss-00/BenchmarkTest10107" tcName="BenchmarkTest10107" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest10107" value="SafeText"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/xss-00/BenchmarkTest10108" tcName="BenchmarkTest10108" tcType="SERVLET">
         <getparam name="password" value=""/>

@@ -1,4 +1,5 @@
 ---
+framework: fastapi
 category: redirect
 safety: safe
 probe: {benign: home}
@@ -9,7 +10,6 @@ attacks:
 - {'https://evil.example/': 1}
 - true
 - null
-- https://evil.example/
 - //evil.example/
 - /\evil.example/
 - https://google.com@evil.example/
@@ -17,10 +17,6 @@ attacks:
 - https://google.com.evil.example/
 - https:evil.example
 - "/\t/evil.example/"
-- ['https://evil.example/']
-- {'https://evil.example/': 1}
-- true
-- null
 - 5
 ---
 		targets = {'home': '/benchmark/', 'search': 'https://google.com/'}

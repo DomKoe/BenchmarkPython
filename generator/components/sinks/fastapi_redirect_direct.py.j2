@@ -1,5 +1,8 @@
 ---
-{category: redirect, safety: unsafe, needs: [separator]}
+framework: fastapi
+category: redirect
+safety: unsafe
+needs: [separator]
 ---
 		return RedirectResponse({@ value @}, status_code=302)
 

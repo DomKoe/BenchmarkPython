@@ -29,8 +29,11 @@ def init(app):
 
 	@app.api_route('/benchmark/xss-00/BenchmarkTest10079', methods=['GET', 'POST'],
 		response_class=HTMLResponse)
-	def BenchmarkTest10079_post(request: Request, param: Any = Body('', embed=True, alias='BenchmarkTest10079')):
+	async def BenchmarkTest10079_post(request: Request):
 		RESPONSE = ""
+
+		data = await request.json()
+		param = data.get('BenchmarkTest10079', '') if hasattr(data, 'get') else ''
 
 		bar = _BenchmarkTest10079_prepare(param)
 

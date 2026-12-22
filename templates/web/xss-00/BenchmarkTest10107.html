@@ -1,6 +1,3 @@
----
-
----
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -12,24 +9,18 @@
   <title>BenchmarkTest10107</title>
 </head>
 <body>
-<form id="FormBenchmarkTest10107" autocomplete="off">
-	<div><label>A JSON request will be sent with the property 'BenchmarkTest10107':</label></div>
+<form action="/benchmark/xss-00/BenchmarkTest10107" method="GET" id="FormBenchmarkTest10107" autocomplete="off">
+	<div><label>Please enter your details:</label></div>
 	<br>
-	<div><input type="text" id="BenchmarkTest10107" value="SafeText" ></div>
+	<div><label>Username:</label></div>
+	<div><input type="text" id="username" name="username" ></div>
+	<div><label>Password:</label></div>
+	<div><input type="text" id="password" name="password" value="" ></div>
+	<div>&nbsp;</div>
+	<div><label>Parameter: BenchmarkTest10107 <br>Value:</label>
+	<input type="text" id="BenchmarkTest10107" name="BenchmarkTest10107" value="SafeText" ></div>
 	<br>
-	<div><input type="submit" value="Send JSON" ></div>
+	<div><input type="submit" value="Login" ></div>
 </form>
-<pre id="result"></pre>
-<script>
-document.getElementById('FormBenchmarkTest10107').addEventListener('submit', function (event) {
-	event.preventDefault();
-	fetch('/benchmark/xss-00/BenchmarkTest10107', {
-		method: 'POST',
-		headers: {'Content-Type': 'application/json'},
-		body: JSON.stringify({'BenchmarkTest10107': document.getElementById('BenchmarkTest10107').value})
-	}).then(function (response) { return response.text(); })
-	  .then(function (text) { document.getElementById('result').textContent = text; });
-});
-</script>
 </body>
 </html>

@@ -81,7 +81,7 @@ cases:
 - {number: 10076, group: codeinj-00, source: fastapi_header, flow: direct, sink: codeinj_eval_literal_only, page: ajax_header, default: "'ECHOOO'", params: {}, header: added}
 - {number: 10077, group: codeinj-00, source: fastapi_cookie, flow: async_gather_other, sink: codeinj_eval_literal_only, page: cookie_button, default: "'ECHOOO'", params: {image: "500px", cookie: "%27ECHOOO%27"}, header: added}
 - {number: 10078, group: xss-00, source: fastapi_path, flow: assign, sink: xss_concat, page: path_link, default: "SafeText", params: {}, header: added}
-- {number: 10079, group: xss-00, source: fastapi_body_any, flow: function_relay, sink: xss_concat, page: json_post, default: "SafeText", params: {}, header: added}
+- {number: 10079, group: xss-00, source: fastapi_request_json, flow: function_relay, sink: xss_concat, page: json_post, default: "SafeText", params: {}, header: added}
 - {number: 10080, group: xss-00, source: fastapi_query_list, flow: class_field, sink: xss_concat, page: login_form_get, default: "SafeText", params: {}, header: added}
 - {number: 10081, group: xss-00, source: fastapi_request_json, flow: module_relay, sink: xss_concat, page: json_post, default: "SafeText", params: {}, header: added}
 - {number: 10082, group: xss-00, source: fastapi_upload, flow: dict_read_tainted, sink: xss_concat, page: upload_form, default: "SafeText", params: {flow0: "10082"}, header: added}
@@ -95,7 +95,7 @@ cases:
 - {number: 10090, group: xss-00, source: fastapi_cookie, flow: config_read_safe, sink: xss_fstring, page: cookie_button, default: "SafeText", params: {flow0: "10090", image: "500px"}, header: added}
 - {number: 10091, group: xss-00, source: fastapi_int_query, flow: class_field, sink: xss_fstring, page: login_form_get, default: "7", params: {}, header: added}
 - {number: 10092, group: xss-00, source: fastapi_path, flow: module_relay, sink: xss_percent_format, page: path_link, default: "SafeText", params: {}, header: added}
-- {number: 10093, group: xss-00, source: fastapi_body_any, flow: dict_read_tainted, sink: xss_percent_format, page: json_post, default: "SafeText", params: {flow0: "10093"}, header: added}
+- {number: 10093, group: xss-00, source: fastapi_request_json, flow: dict_read_tainted, sink: xss_percent_format, page: json_post, default: "SafeText", params: {flow0: "10093"}, header: added}
 - {number: 10094, group: xss-00, source: fastapi_query_list, flow: base64_round_trip, sink: xss_percent_format, page: login_form_get, default: "SafeText", params: {}, header: added}
 - {number: 10095, group: xss-00, source: fastapi_request_json, flow: slice_concatenation, sink: xss_percent_format, page: json_post, default: "SafeText", params: {flow0: "10095"}, header: added}
 - {number: 10096, group: xss-00, source: fastapi_upload, flow: async_await, sink: xss_percent_format, page: upload_form, default: "SafeText", params: {}, header: added}
@@ -109,7 +109,7 @@ cases:
 - {number: 10104, group: xss-00, source: fastapi_cookie, flow: match_safe, sink: xss_str_format, page: cookie_button, default: "SafeText", params: {image: "500px"}, header: added}
 - {number: 10105, group: xss-00, source: fastapi_int_query, flow: base64_round_trip, sink: xss_str_format, page: login_form_get, default: "7", params: {}, header: added}
 - {number: 10106, group: xss-00, source: fastapi_path, flow: slice_concatenation, sink: xss_dict_format, page: path_link, default: "SafeText", params: {flow0: "10106"}, header: added}
-- {number: 10107, group: xss-00, source: fastapi_body_any, flow: async_await, sink: xss_dict_format, page: json_post, default: "SafeText", params: {}, header: added}
+- {number: 10107, group: xss-00, source: fastapi_query_list, flow: async_await, sink: xss_dict_format, page: login_form_get, default: "SafeText", params: {}, header: added}
 - {number: 10108, group: xss-00, source: fastapi_query_list, flow: direct, sink: xss_dict_format, page: login_form_get, default: "SafeText", params: {}, header: added}
 - {number: 10109, group: xss-00, source: fastapi_request_json, flow: assign, sink: xss_dict_format, page: json_post, default: "SafeText", params: {}, header: added}
 - {number: 10110, group: xss-00, source: fastapi_upload, flow: function_relay, sink: xss_dict_format, page: upload_form, default: "SafeText", params: {}, header: added}

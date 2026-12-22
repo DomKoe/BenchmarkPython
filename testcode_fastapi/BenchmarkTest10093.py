@@ -24,8 +24,11 @@ def init(app):
 
 	@app.api_route('/benchmark/xss-00/BenchmarkTest10093', methods=['GET', 'POST'],
 		response_class=HTMLResponse)
-	def BenchmarkTest10093_post(request: Request, param: Any = Body('', embed=True, alias='BenchmarkTest10093')):
+	async def BenchmarkTest10093_post(request: Request):
 		RESPONSE = ""
+
+		data = await request.json()
+		param = data.get('BenchmarkTest10093', '') if hasattr(data, 'get') else ''
 
 		map10093 = {}
 		map10093['keyA-10093'] = 'a-Value'

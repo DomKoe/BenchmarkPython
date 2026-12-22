@@ -52,6 +52,9 @@ def build(manifest, library=None):
             case, library, _template(template), _template(f'header-{case.header}.txt'))
         if library.get('sources', case.source).meta.get('framework') != framework:
             raise ValueError(f'{case.name}: source {case.source} is for another framework')
+        # A sink that names no framework is shared.
+        if sink.get('framework') not in (None, framework):
+            raise ValueError(f'{case.name}: sink {case.sink} is for another framework')
         for kind, name in (('sources', case.source), ('flows', case.flow)):
             helper = library.get(kind, name).meta.get('helper')
             module = helper and library.get('helpers', helper).meta.get('module')

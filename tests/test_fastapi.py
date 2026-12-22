@@ -121,11 +121,59 @@ def test_every_controllable_source_has_both_labels():
 def test_redirects_are_fed_only_as_the_main_suite_feeds_them():
     """Whether another site can make a victim send these is an open question."""
     for case in suite()[1]:
-        if sink_of(case)['category'] != 'redirect':
-            continue
-        assert case.source not in ('fastapi_header', 'fastapi_cookie'), case.name
-        if case.source in ('fastapi_body_field', 'fastapi_body_any'):
+        if sink_of(case)['category'] == 'redirect':
+            assert case.source not in ('fastapi_header', 'fastapi_cookie'), case.name
+
+
+def test_no_vulnerable_reflection_needs_a_json_content_type():
+    """Another site cannot make a victim's browser send one."""
+    for case in suite()[1]:
+        if (sink_of(case)['category'] in ('redirect', 'xss')
+                and case.source in ('fastapi_body_field', 'fastapi_body_any')):
             assert not labelled(case), case.name
+
+
+def test_a_flask_suite_refuses_a_fastapi_sink(tmp_path):
+    manifest = tmp_path / 'mixed.yaml'
+    manifest.write_text(
+        "release: {version: '0.1', date: '2026-12-22'}\n"
+        "cases:\n- {number: 1, group: redirect-00, source: form, flow: assign, "
+        "sink: fastapi_redirect_direct, page: checkbox_form}\n")
+    with pytest.raises(ValueError, match='framework'):
+        build(manifest)
+
+
+def test_every_fastapi_sink_says_which_framework_it_is_for():
+    library = load_components()
+    for name in library.names('sinks'):
+        framework = library.get('sinks', name).meta.get('framework')
+        assert (framework == 'fastapi') == name.startswith('fastapi_'), name
+
+
+def test_no_attack_is_listed_twice():
+    library = load_components()
+    for name in library.names('sinks'):
+        if not name.startswith('fastapi_'):
+            continue
+        attacks = [repr(a) for a in library.get('sinks', name).meta.get('attacks', [])]
+        assert len(attacks) == len(set(attacks)), name
+
+
+def test_run_directly_the_app_serves_tls_on_loopback_only():
+    code = '''
+import os, runpy, sys, types
+def run(app, **options):
+    assert options.pop('host') == '127.0.0.1' and options.pop('port') == 8443
+    for name in ('ssl_certfile', 'ssl_keyfile'):
+        assert os.path.getsize(options.pop(name)) > 0, name
+    assert options == {}, options
+    print('served')
+sys.modules['uvicorn'] = types.SimpleNamespace(run=run)
+runpy.run_path('app_fastapi.py', run_name='__main__')
+'''
+    result = subprocess.run([sys.executable, '-c', code], cwd=ROOT, check=True,
+                            capture_output=True, text=True)
+    assert result.stdout == 'served\n'
 
 
 def test_sources_say_what_another_site_cannot_send():
