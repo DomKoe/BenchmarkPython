@@ -112,8 +112,8 @@ cases:
 - {number: 1338, group: xxe-00, source: json_body_param, flow: ternary_constant_tainted, sink: xxe_default_parser, page: json_post, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
 - {number: 1339, group: cmdi-00, source: session_param, flow: not_in_condition, sink: cmdi_shell_string, page: session_header, default: ECHOOO, params: {}, header: added}
 - {number: 1340, group: cmdi-00, source: session_param, flow: ternary_constant_safe, sink: cmdi_shell_string, page: session_header, default: ECHOOO, params: {}, header: added}
-- {number: 1341, group: codeinj-00, source: session_param, flow: superstring_slice, sink: codeinj_exec, page: session_header, default: RESPONSE += \'ECHOOO\', params: {flow0: '1341'}, header: added}
-- {number: 1342, group: codeinj-00, source: session_param, flow: dict_overwritten_safe, sink: codeinj_exec, page: session_header, default: RESPONSE += \'ECHOOO\', params: {flow0: '1342'}, header: added}
+- {number: 1341, group: codeinj-00, source: session_param, flow: superstring_slice, sink: codeinj_exec, page: session_header, default: '''ECHOOO''~', params: {flow0: '1341'}, header: added}
+- {number: 1342, group: codeinj-00, source: session_param, flow: dict_overwritten_safe, sink: codeinj_exec, page: session_header, default: '''ECHOOO''', params: {flow0: '1342'}, header: added}
 - {number: 1343, group: deserialization-00, source: session_param, flow: assign, sink: deser_pickle_loads, page: session_header, default: gAWVCQAAAAAAAACMBWhlbGxvlC4=, params: {}, header: added}
 - {number: 1344, group: deserialization-00, source: session_param, flow: always_true_condition, sink: deser_yaml_safe_load_raw_output, page: session_header, default: 'text: safe data', params: {}, header: added}
 - {number: 1345, group: ldapi-00, source: session_param, flow: thing_factory, sink: ldapi_compound_filter, page: session_header, default: Ms Bar, params: {}, header: added}
@@ -128,8 +128,8 @@ cases:
 - {number: 1354, group: xxe-00, source: session_param, flow: if_constant_safe, sink: xxe_external_entities_on, page: session_header, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
 - {number: 1355, group: cmdi-00, source: wsgi_environ_param, flow: ternary_constant_tainted, sink: cmdi_shell_string, page: ajax_header_environ, default: ECHOOO, params: {}, header: added}
 - {number: 1356, group: cmdi-00, source: wsgi_environ_param, flow: list_pop_safe, sink: cmdi_shell_string, page: ajax_header_environ, default: ECHOOO, params: {}, header: added}
-- {number: 1357, group: codeinj-00, source: wsgi_environ_param, flow: not_in_condition, sink: codeinj_exec, page: ajax_header_environ, default: RESPONSE += \'ECHOOO\', params: {}, header: added}
-- {number: 1358, group: codeinj-00, source: wsgi_environ_param, flow: superstring_slice, sink: codeinj_exec_literal_only, page: ajax_header_environ, default: '''ECHOOO''', params: {flow0: '1358'}, header: added}
+- {number: 1357, group: codeinj-00, source: wsgi_environ_param, flow: not_in_condition, sink: codeinj_exec, page: ajax_header_environ, default: '''ECHOOO''', params: {}, header: added}
+- {number: 1358, group: codeinj-00, source: wsgi_environ_param, flow: superstring_slice, sink: codeinj_exec_literal_only, page: ajax_header_environ, default: '''ECHOOO''~', params: {flow0: '1358'}, header: added}
 - {number: 1359, group: deserialization-00, source: wsgi_environ_param, flow: assign, sink: deser_pickle_loads, page: ajax_header_environ, default: gAWVCQAAAAAAAACMBWhlbGxvlC4=, params: {}, header: added}
 - {number: 1360, group: deserialization-00, source: wsgi_environ_param, flow: match_safe, sink: deser_pickle_loads, page: ajax_header_environ, default: gAWVCQAAAAAAAACMBWhlbGxvlC4=, params: {}, header: added}
 - {number: 1361, group: ldapi-00, source: wsgi_environ_param, flow: always_true_condition, sink: ldapi_compound_filter, page: ajax_header_environ, default: Ms Bar, params: {}, header: added}

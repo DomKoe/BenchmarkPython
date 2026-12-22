@@ -5422,11 +5422,11 @@
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/codeinj-00/BenchmarkTest01341" tcName="BenchmarkTest01341" tcType="SERVLET">
         <getparam name="method" value="get"/>
-        <header name="BenchmarkTest01341" value="RESPONSE += \'ECHOOO\'"/>
+        <header name="BenchmarkTest01341" value="'ECHOOO'~"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/codeinj-00/BenchmarkTest01342" tcName="BenchmarkTest01342" tcType="SERVLET">
         <getparam name="method" value="get"/>
-        <header name="BenchmarkTest01342" value="RESPONSE += \'ECHOOO\'"/>
+        <header name="BenchmarkTest01342" value="'ECHOOO'"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/deserialization-00/BenchmarkTest01343" tcName="BenchmarkTest01343" tcType="SERVLET">
         <getparam name="method" value="get"/>
@@ -5483,10 +5483,10 @@
         <header name="X-BenchmarkTest01356-Flag" value="ECHOOO"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/codeinj-00/BenchmarkTest01357" tcName="BenchmarkTest01357" tcType="SERVLET">
-        <header name="X-BenchmarkTest01357-Flag" value="RESPONSE += \'ECHOOO\'"/>
+        <header name="X-BenchmarkTest01357-Flag" value="'ECHOOO'"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/codeinj-00/BenchmarkTest01358" tcName="BenchmarkTest01358" tcType="SERVLET">
-        <header name="X-BenchmarkTest01358-Flag" value="'ECHOOO'"/>
+        <header name="X-BenchmarkTest01358-Flag" value="'ECHOOO'~"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/deserialization-00/BenchmarkTest01359" tcName="BenchmarkTest01359" tcType="SERVLET">
         <header name="X-BenchmarkTest01359-Flag" value="gAWVCQAAAAAAAACMBWhlbGxvlC4="/>
