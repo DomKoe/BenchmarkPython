@@ -92,7 +92,7 @@ then gets the flow's fixed value, and may always fail on it.
 2. Add a case at the end of `generator/manifests/extended.yaml`, using the next
    free number:
 
-       - {number: 1301, group: sqli-00, source: form, flow: assign, sink: sqli_executescript, page: email_password_form, default: bar}
+       - {number: 1307, group: sqli-00, source: form, flow: assign, sink: sqli_executescript, page: email_password_form, default: bar}
 
 3. Generate, test and verify:
 
