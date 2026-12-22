@@ -1,0 +1,17 @@
+---
+{category: deserialization, safety: unsafe}
+---
+		import yaml
+
+		try:
+			yobj = yaml.load({@ value @}, Loader=yaml.Loader)
+
+			RESPONSE += (
+				escape_for_html(yobj['text'])
+			)
+		except:
+			RESPONSE += (
+				"There was an error loading the configuration"
+			)
+
+		return RESPONSE

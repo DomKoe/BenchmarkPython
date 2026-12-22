@@ -1,0 +1,10 @@
+---
+{taint: drops}
+---
+		map{@ flow0 @} = {}
+		map{@ flow0 @}['keyA-{@ flow0 @}'] = 'a-Value'
+		map{@ flow0 @}['keyB-{@ flow0 @}'] = param
+		map{@ flow0 @}['keyC'] = 'another-Value'
+		bar = "safe!"
+		bar = map{@ flow0 @}['keyB-{@ flow0 @}']
+		bar = map{@ flow0 @}['keyA-{@ flow0 @}']

@@ -1,0 +1,13 @@
+---
+{category: trustbound, safety: unsafe}
+---
+		import flask
+
+		flask.session[{@ value @}] = '{@ sink0 @}'
+
+		RESPONSE += (
+			f'Item: \'{escape_for_html({@ value @})}'
+			'\' with value: {@ sink0 @} saved in session.'
+		)
+
+		return RESPONSE

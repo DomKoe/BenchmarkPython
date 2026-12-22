@@ -1,0 +1,14 @@
+---
+{category: pathtraver, safety: unsafe}
+---
+		import pathlib
+		import helpers.utils
+
+		testfiles = pathlib.Path(helpers.utils.TESTFILES_DIR)
+		p = testfiles / {@ value @}
+		if p.exists():
+			RESPONSE += ( f"File \'{escape_for_html(str(p))}\' exists." )
+		else:
+			RESPONSE += ( f"File \'{escape_for_html(str(p))}\' does not exist." )
+
+		return RESPONSE

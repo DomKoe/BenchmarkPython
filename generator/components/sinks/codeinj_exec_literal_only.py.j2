@@ -1,0 +1,17 @@
+---
+{category: codeinj, safety: safe}
+---
+		if not {@ value @}.startswith('\'') or not {@ value @}.endswith('\'') or '\'' in {@ value @}[1:-1]:
+			RESPONSE += (
+				"Exec argument must be a plain string literal."
+			)
+			return RESPONSE
+
+		try:
+			exec({@ value @})
+		except:
+			RESPONSE += (
+				f'Error executing statement \'{escape_for_html({@ value @})}\''
+			)
+
+		return RESPONSE

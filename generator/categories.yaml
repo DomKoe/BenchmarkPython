@@ -1,0 +1,42 @@
+cmdi:
+  cwe: 78
+  title: OWASP Benchmark Command Injection Test Case Index
+codeinj:
+  cwe: 94
+  title: OWASP Benchmark Code Injection Test Case Index
+deserialization:
+  cwe: 502
+  title: OWASP Benchmark Insecure Deserialization Test Case Index
+hash:
+  cwe: 328
+  title: OWASP Benchmark Weak Hashing Algorithm Test Case Index
+ldapi:
+  cwe: 90
+  title: OWASP Benchmark LDAP Injection Test Case Index
+pathtraver:
+  cwe: 22
+  title: OWASP Benchmark Path Traversal Test Case Index
+redirect:
+  cwe: 601
+  title: OWASP Benchmark Unchecked Redirect Test Case Index
+securecookie:
+  cwe: 614
+  title: OWASP Benchmark Insecure Cookie Test Case Index
+sqli:
+  cwe: 89
+  title: OWASP Benchmark SQL Injection Test Case Index
+trustbound:
+  cwe: 501
+  title: OWASP Benchmark Trust Boundary Test Case Index
+weakrand:
+  cwe: 330
+  title: OWASP Benchmark Weak Randomness Test Case Index
+xpathi:
+  cwe: 643
+  title: OWASP Benchmark XPath Injection Test Case Index
+xss:
+  cwe: 79
+  title: OWASP Benchmark XSS (Cross-Site Scripting) Test Case Index
+xxe:
+  cwe: 611
+  title: OWASP Benchmark XML eXternal Entity Injection Test Case Index

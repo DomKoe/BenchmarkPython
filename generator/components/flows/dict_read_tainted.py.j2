@@ -1,0 +1,8 @@
+---
+{taint: preserves}
+---
+		map{@ flow0 @} = {}
+		map{@ flow0 @}['keyA-{@ flow0 @}'] = 'a-Value'
+		map{@ flow0 @}['keyB-{@ flow0 @}'] = param
+		map{@ flow0 @}['keyC'] = 'another-Value'
+		bar = map{@ flow0 @}['keyB-{@ flow0 @}']

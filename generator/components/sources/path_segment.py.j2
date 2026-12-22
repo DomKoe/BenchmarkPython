@@ -1,0 +1,9 @@
+---
+{controllable: false}
+---
+		RESPONSE = ""
+
+		parts = request.path.split("/")
+		param = parts[1]
+		if not param:
+			param = ""

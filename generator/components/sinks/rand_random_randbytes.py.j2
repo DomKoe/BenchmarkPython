@@ -1,0 +1,24 @@
+---
+{category: weakrand, safety: unsafe, decides: sink}
+---
+		import random
+		import base64
+		from helpers.utils import mysession
+
+		num = '{@ test @}'[13:]
+		user = f'Barbara{num}'
+		cookie = f'rememberMe{num}'
+		value = str(base64.b64encode(random.randbytes(32)))
+
+		if cookie in mysession and request.cookies.get(cookie) == mysession[cookie]:
+			RESPONSE += (
+				f'Welcome back: {user}<br/>'
+			)
+		else:
+			mysession[cookie] = value
+			RESPONSE += (
+				f'{user} has been remembered with cookie: '
+				f'{cookie} whose value is: {mysession[cookie]}<br/>'
+			)
+
+		return RESPONSE

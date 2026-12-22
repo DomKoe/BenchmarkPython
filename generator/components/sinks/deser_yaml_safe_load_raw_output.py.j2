@@ -1,0 +1,17 @@
+---
+{category: deserialization, safety: safe}
+---
+		import yaml
+
+		try:
+			yobj = yaml.safe_load({@ value @})
+
+			RESPONSE += (
+				yobj['text']
+			)
+		except:
+			RESPONSE += (
+				"There was an error loading the configuration"
+			)
+
+		return RESPONSE

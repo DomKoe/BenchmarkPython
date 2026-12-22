@@ -1,0 +1,50 @@
+---
+
+---
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <script src="/benchmark/js/jquery.min.js"></script>
+  <script type="text/javascript" src="/benchmark/js/js.cookie.js"></script>
+  <script src="/benchmark/js/testsuiteutils.js"></script>
+  <link rel="icon" type="image/png" href="/benchmark/favicon.ico">
+  <title>{@ test @}</title>
+</head>
+<body>
+<form action="/benchmark/{@ group @}/{@ test @}" method="POST" id="Form{@ test @}" autocomplete="off">
+    <p>Please make your car selection, and edit the value to be sent [value]:</p>
+	<select name="{@ test @}" multiple>
+	    <option value="{@ default|html @}" selected>Audi. [{@ default|html @}]</option>
+	    <option value="Ford">Ford. [Ford]</option>
+	    <option value="Opel">Opel. [Opel]</option>
+        <option value="Subaru">Subaru. [Subaru]</option>
+	</select><br><br>
+    <input type="submit" value="Submit" >
+</form>
+</body>
+</html>
+%%crawler%%
+    <benchmarkTest URL="https://localhost:8443/benchmark/{@ group @}/{@ test @}" tcName="{@ test @}" tcType="SERVLET">
+        <formparam name="{@ test @}" value="{@ default|xml @}"/>
+    </benchmarkTest>
+%%openapi%%
+  /{@ group @}/{@ test @}:
+    post:
+      operationId: dopost_{@ number @}
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                {@ test @}:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterValues.code

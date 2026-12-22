@@ -1,0 +1,11 @@
+---
+{taint: preserves}
+---
+		import configparser
+		
+		bar = 'safe!'
+		conf{@ flow0 @} = configparser.ConfigParser()
+		conf{@ flow0 @}.add_section('section{@ flow0 @}')
+		conf{@ flow0 @}.set('section{@ flow0 @}', 'keyA-{@ flow0 @}', 'a-Value')
+		conf{@ flow0 @}.set('section{@ flow0 @}', 'keyB-{@ flow0 @}', param)
+		bar = conf{@ flow0 @}.get('section{@ flow0 @}', 'keyB-{@ flow0 @}')

@@ -1,0 +1,19 @@
+---
+{category: codeinj, safety: safe}
+---
+		if not {@ value @}.startswith('\'') or not {@ value @}.endswith('\'') or '\'' in {@ value @}[1:-1]:
+			RESPONSE += (
+				"Eval argument must be a plain string literal."
+			)
+			return RESPONSE		
+
+		try:
+			RESPONSE += (
+				eval({@ value @})
+			)
+		except:
+			RESPONSE += (
+				f'Error evaluating expression \'{escape_for_html({@ value @})}\''
+			)
+
+		return RESPONSE

@@ -1,0 +1,13 @@
+---
+{category: pathtraver, safety: unsafe}
+---
+		import os
+		import helpers.utils
+
+		fileName = f'{helpers.utils.TESTFILES_DIR}/{{@ value @}}'
+		if os.path.exists(fileName):
+			RESPONSE += ( f"File \'{escape_for_html(fileName)}\' exists." )
+		else:
+			RESPONSE += ( f"File \'{escape_for_html(fileName)}\' does not exist." )
+
+		return RESPONSE

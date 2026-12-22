@@ -1,0 +1,50 @@
+---
+
+---
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <script src="/benchmark/js/jquery.min.js"></script>
+  <script type="text/javascript" src="/benchmark/js/js.cookie.js"></script>
+  <script src="/benchmark/js/testsuiteutils.js"></script>
+  <link rel="icon" type="image/png" href="/benchmark/favicon.ico">
+  <title>{@ test @}</title>
+</head>
+<body>
+<form action="/benchmark/{@ group @}/{@ test @}" method="POST" id="Form{@ test @}" autocomplete="off">
+ <div><label>Select your habits and edit the parameter [name,value]:</label></div><br>
+	<div><input type="checkbox" name="{@ test @}" value="{@ default|html @}" checked >Reading. [{@ test @}, {@ default|html @}]</div>
+	<div><input type="checkbox" name="{@ test @}" value="Movies" >Movies. [{@ test @}, Movies]</div>
+	<div><input type="checkbox" name="{@ test @}" value="Writing" >Writing. [{@ test @}, Writing]</div>
+	<div><input type="checkbox" name="{@ test @}" value="Singing" >Singing. [{@ test @}, Singing]</div>
+	<div><label>Parameter foo, value:</label><input type="text" id="foo" name="foo" value="{@ default|html @}" ></div><br>
+	<div><input type="submit" value="Submit" ></div>
+ </form>
+ 
+</body>
+</html>
+%%crawler%%
+    <benchmarkTest URL="https://localhost:8443/benchmark/{@ group @}/{@ test @}" tcName="{@ test @}" tcType="SERVLET">
+        <formparam name="{@ test @}" value="{@ default|xml @}"/>
+    </benchmarkTest>
+%%openapi%%
+  /{@ group @}/{@ test @}:
+    post:
+      operationId: dopost_{@ number @}
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                {@ test @}:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterMap.code

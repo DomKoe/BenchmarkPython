@@ -1,0 +1,13 @@
+---
+category: xss
+safety: unsafe
+neutralised_by: [html-escape]
+---
+		dict = {}
+		dict['{@ value @}'] = {@ value @}
+		dict['otherarg'] = 'this is it'
+		RESPONSE += (
+			'{@ value @} is \'{0[{@ value @}]}\' and otherarg is \'{0[otherarg]}\''.format(dict)
+		)
+
+		return RESPONSE

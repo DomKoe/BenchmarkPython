@@ -1,0 +1,11 @@
+---
+category: xss
+safety: unsafe
+neutralised_by: [html-escape]
+---
+		otherarg = "static text"
+		RESPONSE += (
+			'{@ value @} is \'{0}\' and otherarg is \'{1}\''.format({@ value @}, otherarg)
+		)
+
+		return RESPONSE

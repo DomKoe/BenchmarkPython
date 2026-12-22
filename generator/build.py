@@ -1,0 +1,61 @@
+"""Assemble every artefact of a suite from its manifest."""
+from pathlib import Path
+
+import yaml
+
+from generator.model import ROOT, label, load_components, load_manifest
+from generator.render import render_case, render_page, render_text
+
+TEMPLATES = ROOT / 'templates'
+
+
+def _template(name):
+    return (TEMPLATES / name).read_text(encoding='utf-8')
+
+
+def load_categories():
+    return yaml.safe_load((ROOT / 'categories.yaml').read_text(encoding='utf-8'))
+
+
+def results_name(release):
+    return f"expectedresults-{release['version']}.csv"
+
+
+def build(manifest, library=None):
+    """Return {repository relative path: file content} for a manifest."""
+    library = library or load_components()
+    categories = load_categories()
+    release, cases = load_manifest(manifest)
+    files, crawler, openapi, results, index = {}, [], [], [], {}
+    for case in sorted(cases, key=lambda c: c.number):
+        sink = library.get('sinks', case.sink).meta
+        category = sink['category']
+        if case.group.rsplit('-', 1)[0] != category:
+            raise ValueError(f'{case.name}: sink {case.sink} does not belong in {case.group}')
+        files[f'testcode/{case.name}.py'] = render_case(case, library, _template('module.py.j2'))
+        page, crawler_entry, openapi_entry = render_page(case, library)
+        files[f'templates/web/{case.group}/{case.name}.html'] = page
+        crawler.append(crawler_entry)
+        openapi.append(openapi_entry)
+        results.append(f"{case.name},{category},{str(label(case, library)).lower()},"
+                       f"{categories[category]['cwe']}\n")
+        query = library.get('sources', case.source).meta.get('index_query', True)
+        link = f'{case.group}/{case.name}' + (f'.html?{case.name}=SafeText' if query else '')
+        index.setdefault(category, []).append(f"<li><a href='{link}'>{case.name}</a></li>\n")
+
+    for category, links in index.items():
+        files[f'templates/web/{category}-Index.html'] = render_text(
+            _template('index.html.j2'),
+            {'title': categories[category]['title'], 'links': ''.join(links)})
+    files['data/benchmark-crawler-http.xml'] = render_text(
+        _template('crawler.xml.j2'), {**release, 'entries': ''.join(crawler)})
+    files['data/openapi.yaml'] = render_text(
+        _template('openapi.yaml.j2'), {**release, 'entries': ''.join(openapi)})
+    files[results_name(release)] = (
+        '# test name, category, real vulnerability, cwe, Benchmark version: '
+        f"{release['version']}, {release['date']}\n" + ''.join(results))
+    return files
+
+
+def manifest_path(name):
+    return Path(ROOT / 'manifests' / f'{name}.yaml')

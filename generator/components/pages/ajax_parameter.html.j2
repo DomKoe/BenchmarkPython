@@ -1,0 +1,55 @@
+---
+
+---
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <script src="/benchmark/js/jquery.min.js"></script>
+  <script type="text/javascript" src="/benchmark/js/js.cookie.js"></script>
+  <script src="/benchmark/js/testsuiteutils.js"></script>
+  <link rel="icon" type="image/png" href="/benchmark/favicon.ico">
+  <title>{@ test @}</title>
+</head>
+<body>
+<form action="/benchmark/{@ group @}/{@ test @}" method="POST" id="Form{@ test @}" autocomplete="off">
+	<div><label>Please explain your answer:</label></div>
+	<br>
+	<div><textarea rows="4" cols="50" id="{@ test @}Area" name="{@ test @}Area"></textarea></div>
+	<div><label>Any additional note for the reviewer:</label></div>
+	<div><input type="text" id="answer" name="answer" ></div>
+	<br>
+	<div><label>An AJAX request will be sent with a parameter value '{@ test @}' and name:</label>
+	<input type="text" id="{@ test @}" name="{@ test @}" value="{@ default|html @}" class="safe" ></div>
+	<div><input type="button" id="login-btn" value="Login" method="submitParameterNamesForm" testcase="{@ test @}" ></div>
+</form>
+<div id="ajax-form-msg1"><pre><code class="prettyprint" id="code"></code></pre></div>
+</body>
+</html>
+%%crawler%%
+    <benchmarkTest URL="https://localhost:8443/benchmark/{@ group @}/{@ test @}" tcName="{@ test @}" tcType="SERVLET">
+        <formparam name="answer" value=""/>
+        <formparam name="{@ test @}" value="{@ default|xml @}"/>
+    </benchmarkTest>
+%%openapi%%
+  /{@ group @}/{@ test @}:
+    post:
+      operationId: dopost_{@ number @}
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                answer:
+                  type: string
+                {@ test @}:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterNames.code

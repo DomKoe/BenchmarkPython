@@ -1,0 +1,15 @@
+openapi: 3.0.1
+info:
+  title: OWASP Benchmark for Python Test Application
+  description: 'This is the Open API spec for the OWASP Benchmark AppSec Tools Test Application for Python.  You
+    can find more info at: [https://github.com/OWASP/BenchmarkPython](https://github.com/OWASP/BenchmarkPython)'
+  contact:
+    email: dave.wichers@owasp.org
+  license:
+    name: GNU GPL 3.0
+    url: https://choosealicense.com/licenses/gpl-3.0/
+  version: "{@ version @}"
+servers:
+- url: https://localhost:8443/benchmark
+paths:
+{@ entries @}

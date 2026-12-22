@@ -1,0 +1,10 @@
+---
+{controllable: true}
+---
+		RESPONSE = ""
+
+		param = ""
+		headers = request.headers.getlist("Referer")
+		
+		if headers:
+			param = headers[0]

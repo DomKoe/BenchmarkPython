@@ -1,0 +1,3 @@
+# The committed suite: the baseline plus additions.
+extends: baseline.yaml
+cases: []
