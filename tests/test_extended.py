@@ -94,3 +94,11 @@ def test_session_fed_trust_cases_are_not_safe():
     assert [case.number for case in cases
             if results[case.name][0] == 'trustbound' and not results[case.name][1]
             and library.get('sources', case.source).meta.get('handler') in stores] == []
+
+
+def test_session_param_is_not_paired_with_trustbound():
+    """Its header is already in the session the probe searches, whatever the flow does."""
+    _, cases = load_manifest(manifest_path('extended'))
+    results = expected_results()
+    assert [case.number for case in cases
+            if case.source == 'session_param' and results[case.name][0] == 'trustbound'] == []

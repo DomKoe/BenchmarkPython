@@ -102,8 +102,8 @@ affects its score.
   text. The check also requires that the sink body does not name `param`, `bar`,
   `request` or `session` apart from that one variable.
 - A JSON case is probed with text values only. A client can also send a list or a
-  boolean. `@emplid=$name` with a boolean matches every row, so the safe JSON
-  XPath cases use a flow that drops the value instead of that sink.
+  boolean. `@emplid=$name` with a boolean matches every row, so case 1336, the
+  safe JSON XPath case, uses a flow that drops the value instead of that sink.
 - A sink that declares `rejects_all` must refuse the harmless request too. Its
   cases are confirmed, and listed in the report under
   `safe_because_every_input_is_rejected`. If it accepts the harmless value, the
