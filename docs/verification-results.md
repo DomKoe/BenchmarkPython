@@ -124,7 +124,7 @@ delivered and skipped, and the status and result of every request. A
 contradicted case or a difference not listed in `verify/expected.yaml` fails
 the run.
 
-| Suite | Cases probed | Confirmed | Not verifiable |
+| Suite | Cases compared | Confirmed | Not verifiable |
 |---|---|---|---|
 | extended | 1,546 | 1,539 | 7 |
 | experimental | 94 | 94 | 0 |
