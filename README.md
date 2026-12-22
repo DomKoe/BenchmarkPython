@@ -15,3 +15,17 @@ Running Benchmark Itself:
 
 ACKNOWLEDGEMENTS:
 The OWASP Benchmark project would like to thank the contributions of AppSecAI (https://www.appsecai.io) and their team members Theo Cartsonis and Jessica Salawu for doing the bulk of the development work to produce this first release of the Benchmark for Python test suite.
+
+## Development
+
+Requires Python 3.12 or newer. Runtime dependencies are pinned in
+`requirements.txt`; test tooling is kept separate in `requirements-dev.txt`:
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+The smoke tests import every benchmark case under `testcode/` and check that
+the app serves its index page. CI runs the same commands on each push and
+pull request.
