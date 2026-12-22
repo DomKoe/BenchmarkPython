@@ -5089,15 +5089,19 @@
         <formparam name="BenchmarkTest01230" value="gASVNwAAAAAAAACMCF9fbWFpbl9flIwOc2FmZV90b19waWNrbGWUk5QpgZR9lCiMAWGUjANmb2-UjAFilEtjdWIu"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01231" tcName="BenchmarkTest01231" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01231" value="bar"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01232" tcName="BenchmarkTest01232" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01232" value="bar"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01233" tcName="BenchmarkTest01233" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01233" value="bar"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01234" tcName="BenchmarkTest01234" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01234" value="bar"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01235" tcName="BenchmarkTest01235" tcType="SERVLET">
@@ -5115,15 +5119,19 @@
         <header name="X-BenchmarkTest01240-Flag" value="bar"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/cmdi-00/BenchmarkTest01241" tcName="BenchmarkTest01241" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01241" value="ECHOOO"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/cmdi-00/BenchmarkTest01242" tcName="BenchmarkTest01242" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01242" value="ECHOOO"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/cmdi-00/BenchmarkTest01243" tcName="BenchmarkTest01243" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01243" value="ECHOOO"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/cmdi-00/BenchmarkTest01244" tcName="BenchmarkTest01244" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01244" value="ECHOOO"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/cmdi-00/BenchmarkTest01245" tcName="BenchmarkTest01245" tcType="SERVLET">
@@ -5141,15 +5149,19 @@
         <header name="X-BenchmarkTest01250-Flag" value="ECHOOO"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01251" tcName="BenchmarkTest01251" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01251" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;&#10;&#9;&lt;test xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;&#10;&#9;xsi:noNamespaceSchemaLocation=&quot;test.xsd&quot;&gt;Hello from Venus&lt;/test&gt;"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01252" tcName="BenchmarkTest01252" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01252" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;&#10;&#9;&lt;test xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;&#10;&#9;xsi:noNamespaceSchemaLocation=&quot;test.xsd&quot;&gt;Hello from Venus&lt;/test&gt;"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01253" tcName="BenchmarkTest01253" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01253" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;&#10;&#9;&lt;test xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;&#10;&#9;xsi:noNamespaceSchemaLocation=&quot;test.xsd&quot;&gt;Hello from Venus&lt;/test&gt;"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01254" tcName="BenchmarkTest01254" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01254" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;&#10;&#9;&lt;test xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;&#10;&#9;xsi:noNamespaceSchemaLocation=&quot;test.xsd&quot;&gt;Hello from Venus&lt;/test&gt;"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01255" tcName="BenchmarkTest01255" tcType="SERVLET">
@@ -5167,15 +5179,19 @@
         <header name="X-BenchmarkTest01260-Flag" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;&#10;&#9;&lt;test xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;&#10;&#9;xsi:noNamespaceSchemaLocation=&quot;test.xsd&quot;&gt;Hello from Venus&lt;/test&gt;"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/ldapi-00/BenchmarkTest01261" tcName="BenchmarkTest01261" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01261" value="Ms Bar"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/ldapi-00/BenchmarkTest01262" tcName="BenchmarkTest01262" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01262" value="Ms Bar"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/ldapi-00/BenchmarkTest01263" tcName="BenchmarkTest01263" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01263" value="Ms Bar"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/ldapi-00/BenchmarkTest01264" tcName="BenchmarkTest01264" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01264" value="Ms Bar"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/ldapi-00/BenchmarkTest01265" tcName="BenchmarkTest01265" tcType="SERVLET">
@@ -5193,15 +5209,19 @@
         <header name="X-BenchmarkTest01270-Flag" value="Ms Bar"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01271" tcName="BenchmarkTest01271" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01271" value="http://localhost:5000/"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01272" tcName="BenchmarkTest01272" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01272" value="http://localhost:5000/"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01273" tcName="BenchmarkTest01273" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01273" value="http://localhost:5000/"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01274" tcName="BenchmarkTest01274" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01274" value="http://localhost:5000/"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01275" tcName="BenchmarkTest01275" tcType="SERVLET">
@@ -5233,9 +5253,11 @@
         <header name="X-BenchmarkTest01286-Flag" value="my-user-id"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/trustbound-00/BenchmarkTest01287" tcName="BenchmarkTest01287" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01287" value="my-user-id"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/trustbound-00/BenchmarkTest01288" tcName="BenchmarkTest01288" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01288" value="my-user-id"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/trustbound-00/BenchmarkTest01289" tcName="BenchmarkTest01289" tcType="SERVLET">
@@ -5255,9 +5277,11 @@
         <header name="BenchmarkTest01294" value="0"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/securecookie-00/BenchmarkTest01295" tcName="BenchmarkTest01295" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01295" value="0"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/securecookie-00/BenchmarkTest01296" tcName="BenchmarkTest01296" tcType="SERVLET">
+        <getparam name="method" value="get"/>
         <header name="BenchmarkTest01296" value="0"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/securecookie-00/BenchmarkTest01297" tcName="BenchmarkTest01297" tcType="SERVLET">

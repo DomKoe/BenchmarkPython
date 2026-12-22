@@ -154,3 +154,7 @@ and that every case appears in every artefact.
 - BenchmarkUtils cannot send uploads or JSON bodies. Those cases have a crawler
   entry without parameters.
 - The probe runner already covers every case, not only one per component.
+- Roadmap item 1.10 is partly met: 28 of the 70 added cases (uploads, JSON)
+  cannot be exercised by the crawler.
+- Sink safety was first inferred from the existing labels, so reproducing them
+  is not independent evidence. The probe run is.

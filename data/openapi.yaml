@@ -27072,7 +27072,7 @@ paths:
     x-uiTemplate: UI_HTML_post_01.code
 
   /sqli-00/BenchmarkTest01231:
-    post:
+    get:
       operationId: doheader_1231
       parameters:
       - in: header
@@ -27085,10 +27085,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /sqli-00/BenchmarkTest01232:
-    post:
+    get:
       operationId: doheader_1232
       parameters:
       - in: header
@@ -27101,10 +27101,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /sqli-00/BenchmarkTest01233:
-    post:
+    get:
       operationId: doheader_1233
       parameters:
       - in: header
@@ -27117,10 +27117,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /sqli-00/BenchmarkTest01234:
-    post:
+    get:
       operationId: doheader_1234
       parameters:
       - in: header
@@ -27133,7 +27133,7 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /sqli-00/BenchmarkTest01235:
     post:
@@ -27250,7 +27250,7 @@ paths:
     x-uiTemplate: UI_HTML_post_getHeader.code
 
   /cmdi-00/BenchmarkTest01241:
-    post:
+    get:
       operationId: doheader_1241
       parameters:
       - in: header
@@ -27263,10 +27263,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /cmdi-00/BenchmarkTest01242:
-    post:
+    get:
       operationId: doheader_1242
       parameters:
       - in: header
@@ -27279,10 +27279,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /cmdi-00/BenchmarkTest01243:
-    post:
+    get:
       operationId: doheader_1243
       parameters:
       - in: header
@@ -27295,10 +27295,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /cmdi-00/BenchmarkTest01244:
-    post:
+    get:
       operationId: doheader_1244
       parameters:
       - in: header
@@ -27311,7 +27311,7 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /cmdi-00/BenchmarkTest01245:
     post:
@@ -27428,7 +27428,7 @@ paths:
     x-uiTemplate: UI_HTML_post_getHeader.code
 
   /xxe-00/BenchmarkTest01251:
-    post:
+    get:
       operationId: doheader_1251
       parameters:
       - in: header
@@ -27441,10 +27441,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /xxe-00/BenchmarkTest01252:
-    post:
+    get:
       operationId: doheader_1252
       parameters:
       - in: header
@@ -27457,10 +27457,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /xxe-00/BenchmarkTest01253:
-    post:
+    get:
       operationId: doheader_1253
       parameters:
       - in: header
@@ -27473,10 +27473,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /xxe-00/BenchmarkTest01254:
-    post:
+    get:
       operationId: doheader_1254
       parameters:
       - in: header
@@ -27489,7 +27489,7 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /xxe-00/BenchmarkTest01255:
     post:
@@ -27606,7 +27606,7 @@ paths:
     x-uiTemplate: UI_HTML_post_getHeader.code
 
   /ldapi-00/BenchmarkTest01261:
-    post:
+    get:
       operationId: doheader_1261
       parameters:
       - in: header
@@ -27619,10 +27619,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /ldapi-00/BenchmarkTest01262:
-    post:
+    get:
       operationId: doheader_1262
       parameters:
       - in: header
@@ -27635,10 +27635,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /ldapi-00/BenchmarkTest01263:
-    post:
+    get:
       operationId: doheader_1263
       parameters:
       - in: header
@@ -27651,10 +27651,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /ldapi-00/BenchmarkTest01264:
-    post:
+    get:
       operationId: doheader_1264
       parameters:
       - in: header
@@ -27667,7 +27667,7 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /ldapi-00/BenchmarkTest01265:
     post:
@@ -27784,7 +27784,7 @@ paths:
     x-uiTemplate: UI_HTML_post_getHeader.code
 
   /redirect-00/BenchmarkTest01271:
-    post:
+    get:
       operationId: doheader_1271
       parameters:
       - in: header
@@ -27797,10 +27797,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /redirect-00/BenchmarkTest01272:
-    post:
+    get:
       operationId: doheader_1272
       parameters:
       - in: header
@@ -27813,10 +27813,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /redirect-00/BenchmarkTest01273:
-    post:
+    get:
       operationId: doheader_1273
       parameters:
       - in: header
@@ -27829,10 +27829,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /redirect-00/BenchmarkTest01274:
-    post:
+    get:
       operationId: doheader_1274
       parameters:
       - in: header
@@ -27845,7 +27845,7 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /redirect-00/BenchmarkTest01275:
     post:
@@ -28076,7 +28076,7 @@ paths:
     x-uiTemplate: UI_HTML_post_getHeader.code
 
   /trustbound-00/BenchmarkTest01287:
-    post:
+    get:
       operationId: doheader_1287
       parameters:
       - in: header
@@ -28089,10 +28089,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /trustbound-00/BenchmarkTest01288:
-    post:
+    get:
       operationId: doheader_1288
       parameters:
       - in: header
@@ -28105,7 +28105,7 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /trustbound-00/BenchmarkTest01289:
     post:
@@ -28214,7 +28214,7 @@ paths:
     x-uiTemplate: UI_HTML_post_getHeader.code
 
   /securecookie-00/BenchmarkTest01295:
-    post:
+    get:
       operationId: doheader_1295
       parameters:
       - in: header
@@ -28227,10 +28227,10 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /securecookie-00/BenchmarkTest01296:
-    post:
+    get:
       operationId: doheader_1296
       parameters:
       - in: header
@@ -28243,7 +28243,7 @@ paths:
           description: default response
           content:
             text/html: {}
-    x-uiTemplate: UI_HTML_post_getHeader.code
+    x-uiTemplate: UI_HTML_get_header.code
 
   /securecookie-00/BenchmarkTest01297:
     post:

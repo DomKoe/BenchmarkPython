@@ -1,3 +1,6 @@
+---
+
+---
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -9,17 +12,22 @@
   <title>BenchmarkTest01234</title>
 </head>
 <body>
-<form action="/benchmark/sqli-00/BenchmarkTest01234" method="POST" id="FormBenchmarkTest01234" autocomplete="off">
-	<div><label>Please explain your answer:</label></div>
+<form id="FormBenchmarkTest01234" autocomplete="off">
+	<div><label>A GET request will be sent with a header named BenchmarkTest01234 and value:</label></div>
 	<br>
-	<div><textarea rows="4" cols="50" id="BenchmarkTest01234Area" name="BenchmarkTest01234Area"></textarea></div>
-	<div><label>Any additional note for the reviewer:</label></div>
-	<div><input type="text" id="answer" name="answer" ></div>
+	<div><input type="text" id="BenchmarkTest01234" value="bar" ></div>
 	<br>
-	<div><label>An AJAX request will be sent with a header named BenchmarkTest01234 and value:</label> <input type="text" id="BenchmarkTest01234" name="BenchmarkTest01234" value="bar" class="safe" ></div>
-
-	<div><input type="button" id="login-btn" value="Login" method="submitHeaderForm" testcase="BenchmarkTest01234" ></div>
+	<div><input type="submit" value="Send" ></div>
 </form>
-<div id="ajax-form-msg1"><pre><code class="prettyprint" id="code"></code></pre></div>
+<pre id="result"></pre>
+<script>
+document.getElementById('FormBenchmarkTest01234').addEventListener('submit', function (event) {
+	event.preventDefault();
+	fetch('/benchmark/sqli-00/BenchmarkTest01234', {
+		headers: {'BenchmarkTest01234': document.getElementById('BenchmarkTest01234').value}
+	}).then(function (response) { return response.text(); })
+	  .then(function (text) { document.getElementById('result').textContent = text; });
+});
+</script>
 </body>
 </html>

@@ -1,0 +1,57 @@
+---
+
+---
+---
+
+---
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <script src="/benchmark/js/jquery.min.js"></script>
+  <script type="text/javascript" src="/benchmark/js/js.cookie.js"></script>
+  <script src="/benchmark/js/testsuiteutils.js"></script>
+  <link rel="icon" type="image/png" href="/benchmark/favicon.ico">
+  <title>{@ test @}</title>
+</head>
+<body>
+<form id="Form{@ test @}" autocomplete="off">
+	<div><label>A GET request will be sent with a header named {@ test @} and value:</label></div>
+	<br>
+	<div><input type="text" id="{@ test @}" value="{@ default|html @}" ></div>
+	<br>
+	<div><input type="submit" value="Send" ></div>
+</form>
+<pre id="result"></pre>
+<script>
+document.getElementById('Form{@ test @}').addEventListener('submit', function (event) {
+	event.preventDefault();
+	fetch('/benchmark/{@ group @}/{@ test @}', {
+		headers: {'{@ test @}': document.getElementById('{@ test @}').value}
+	}).then(function (response) { return response.text(); })
+	  .then(function (text) { document.getElementById('result').textContent = text; });
+});
+</script>
+</body>
+</html>
+%%crawler%%
+    <benchmarkTest URL="https://localhost:8443/benchmark/{@ group @}/{@ test @}" tcName="{@ test @}" tcType="SERVLET">
+        <getparam name="method" value="get"/>
+        <header name="{@ test @}" value="{@ default|xml @}"/>
+    </benchmarkTest>
+%%openapi%%
+  /{@ group @}/{@ test @}:
+    get:
+      operationId: doheader_{@ number @}
+      parameters:
+      - in: header
+        name: {@ test @}
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_header.code

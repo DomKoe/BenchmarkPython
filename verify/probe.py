@@ -13,6 +13,7 @@ import re
 import sys
 import urllib.parse
 from pathlib import Path
+from xml.dom import minidom
 
 REPO = Path.cwd()
 sys.path.insert(0, str(REPO))
@@ -73,7 +74,48 @@ def request_for(case, source, value):
     return dict(method=method, headers=headers, **extra)
 
 
-def observe(app, case, source, value, probe, check):
+def crawler_entries():
+    """The generated crawler file, keyed by test name."""
+    document = minidom.parse(str(REPO / 'data' / 'benchmark-crawler-http.xml'))
+    return {test.getAttribute('tcName'): {
+        kind: [(n.getAttribute('name'), n.getAttribute('value'))
+               for n in test.getElementsByTagName(kind)]
+        for kind in ('getparam', 'formparam', 'header', 'cookie')}
+        for test in document.getElementsByTagName('benchmarkTest')}
+
+
+def crawler_request(entry, case, value):
+    """What the BenchmarkUtils crawler would send, with value in the case's slot.
+
+    The slot is wherever the entry carries the case's default value, or its
+    default used as a name. As in the crawler, a query parameter means GET.
+    """
+    filled, found = {}, False
+    for kind, pairs in entry.items():
+        filled[kind] = []
+        for name, current in pairs:
+            if current == case.name and name == case.default:
+                name, found = value, True
+            elif current == case.default and current != '':
+                current, found = value, True
+            filled[kind].append((name, current))
+    if not found:
+        raise CannotSend('the crawler entry has no place for the value')
+    headers = {}
+    for name, current in filled['header']:
+        if not TOKEN.match(name) or '\n' in current:
+            raise CannotSend('not a valid HTTP header')
+        headers[name] = current
+    request = dict(method='GET' if filled['getparam'] else 'POST', headers=headers,
+                   query_string=urllib.parse.urlencode(filled['getparam']))
+    if filled['formparam']:
+        request['data'] = dict(filled['formparam'])
+    for name, current in filled['cookie']:
+        request['cookie'] = (name, urllib.parse.quote(current, safe=''))
+    return request
+
+
+def observe(app, case, source, value, probe, check, request=None):
     """Send value once; return (exploit observed, HTTP status)."""
     called = []
     originals = {f: getattr(random, f) for f in WEAK_RANDOM}
@@ -82,7 +124,7 @@ def observe(app, case, source, value, probe, check):
     marker.unlink(missing_ok=True)
     stored.write_text('')
     client = app.test_client()
-    request = request_for(case, source, value)
+    request = request or request_for(case, source, value)
     if 'cookie' in request:
         # The test client ignores a hand written Cookie header.
         client.set_cookie(*request.pop('cookie'))
@@ -122,19 +164,25 @@ def observe(app, case, source, value, probe, check):
     return hit, response.status_code
 
 
-def verify(app, case, library, categories):
-    """Return (outcome, detail): confirmed, contradicted or not verifiable."""
+def prepare(case, library, categories):
+    """The components' probe settings and the payload for one case."""
     sink = library.get('sinks', case.sink).meta
     source = library.get('sources', case.source).meta
     probe = {**categories[sink['category']]['probe'], **sink.get('probe', {})}
     payload = probe['payload'].replace('{case}', str(case.number)).replace('@root', str(REPO))
     if payload == '@pickle':
         payload = base64.urlsafe_b64encode(pickle.dumps(_Pickled())).decode()
-    vulnerable = label(case, library)
     # Some flows cut characters off the end; give them something to cut.
     payload += library.get('flows', case.flow).meta.get('probe_padding', '')
+    return sink, source, probe, payload
+
+
+def verify(app, case, library, categories):
+    """Return (outcome, detail): confirmed, contradicted or not verifiable."""
+    sink, source, probe, payload = prepare(case, library, categories)
+    vulnerable = label(case, library)
     try:
-        if source['send'] == 'header_name' and sink['category'] == 'deserialization' and vulnerable:
+        if source['send'] == 'header_name' and sink['category'] == 'deserialization':
             raise CannotSend('header names lose their letter case, which the payload needs')
         hit, status = observe(app, case, source, payload, probe, probe['check'])
         if hit == vulnerable and not vulnerable:
@@ -151,6 +199,17 @@ def verify(app, case, library, categories):
     return 'contradicted', f'labelled {"vulnerable" if vulnerable else "safe"}, status {status}'
 
 
+def reachable_by_crawler(app, case, library, categories, entry):
+    """Can the probe succeed using only the generated crawler entry?"""
+    sink, source, probe, payload = prepare(case, library, categories)
+    try:
+        request = crawler_request(entry, case, payload)
+        hit, _ = observe(app, case, source, payload, probe, probe['check'], request)
+    except Exception:
+        return False
+    return hit
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report', default='/out/verification.json')
@@ -159,11 +218,14 @@ def main():
 
     library, categories = load_components(), load_categories()
     _, cases = load_manifest(manifest_path('extended'))
-    results = []
+    entries, results = crawler_entries(), []
     for case in cases:
         outcome, detail = verify(app, case, library, categories)
         results.append(dict(case=case.name, source=case.source, flow=case.flow, sink=case.sink,
                             vulnerable=label(case, library), outcome=outcome, detail=detail))
+        if results[-1]['vulnerable'] and outcome == 'confirmed':
+            results[-1]['crawler'] = reachable_by_crawler(
+                app, case, library, categories, entries[case.name])
 
     used = {(k, getattr(c, a)) for c in cases for k, a in
             (('sources', 'source'), ('flows', 'flow'), ('sinks', 'sink'))}
@@ -173,10 +235,13 @@ def main():
         totals={o: sum(r['outcome'] == o for r in results)
                 for o in ('confirmed', 'contradicted', 'not verifiable')},
         unconfirmed_components=sorted(f'{k}/{n}' for k, n in used - confirmed),
+        not_reached_by_crawler=[r['case'] for r in results if r.get('crawler') is False],
         cases=results)
     Path(args.report).write_text(json.dumps(report, indent=1) + '\n')
     print(json.dumps(report['totals']))
     print('components without a confirmed case:', report['unconfirmed_components'] or 'none')
+    print('confirmed vulnerable cases the crawler entry cannot exercise:',
+          len(report['not_reached_by_crawler']))
     for result in results:
         if result['outcome'] == 'contradicted':
             print(' contradicted:', result['case'], result['sink'], result['detail'])

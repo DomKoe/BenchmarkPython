@@ -1,3 +1,6 @@
+---
+
+---
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -9,17 +12,22 @@
   <title>BenchmarkTest01274</title>
 </head>
 <body>
-<form action="/benchmark/redirect-00/BenchmarkTest01274" method="POST" id="FormBenchmarkTest01274" autocomplete="off">
-	<div><label>Please explain your answer:</label></div>
+<form id="FormBenchmarkTest01274" autocomplete="off">
+	<div><label>A GET request will be sent with a header named BenchmarkTest01274 and value:</label></div>
 	<br>
-	<div><textarea rows="4" cols="50" id="BenchmarkTest01274Area" name="BenchmarkTest01274Area"></textarea></div>
-	<div><label>Any additional note for the reviewer:</label></div>
-	<div><input type="text" id="answer" name="answer" ></div>
+	<div><input type="text" id="BenchmarkTest01274" value="http&#x3a;&#x2f;&#x2f;localhost&#x3a;5000&#x2f;" ></div>
 	<br>
-	<div><label>An AJAX request will be sent with a header named BenchmarkTest01274 and value:</label> <input type="text" id="BenchmarkTest01274" name="BenchmarkTest01274" value="http&#x3a;&#x2f;&#x2f;localhost&#x3a;5000&#x2f;" class="safe" ></div>
-
-	<div><input type="button" id="login-btn" value="Login" method="submitHeaderForm" testcase="BenchmarkTest01274" ></div>
+	<div><input type="submit" value="Send" ></div>
 </form>
-<div id="ajax-form-msg1"><pre><code class="prettyprint" id="code"></code></pre></div>
+<pre id="result"></pre>
+<script>
+document.getElementById('FormBenchmarkTest01274').addEventListener('submit', function (event) {
+	event.preventDefault();
+	fetch('/benchmark/redirect-00/BenchmarkTest01274', {
+		headers: {'BenchmarkTest01274': document.getElementById('BenchmarkTest01274').value}
+	}).then(function (response) { return response.text(); })
+	  .then(function (text) { document.getElementById('result').textContent = text; });
+});
+</script>
 </body>
 </html>

@@ -12,6 +12,12 @@ container without network access.
 Every unsafe sink, controllable source and value-preserving flow was confirmed
 by at least one vulnerable case, so each probe path is known to work.
 
+## Reach through the crawler file
+
+Every confirmed vulnerable case was replayed using only its entry in
+`data/benchmark-crawler-http.xml`, built the way the BenchmarkUtils crawler
+builds requests. All were exercised except 14 upload and JSON cases.
+
 ## What "confirmed" means, and what it does not
 
 - A safe case is confirmed when the probe for its category fails and, if so, a

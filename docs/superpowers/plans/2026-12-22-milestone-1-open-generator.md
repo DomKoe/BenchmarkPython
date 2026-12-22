@@ -61,6 +61,9 @@ Interfaces:
 
 ### Task 7: Added cases (1.10)
 - [x] Add the 70 cases to `extended.yaml`; test all are in every artefact; commit.
+- [ ] Partly met: "all 70 reachable by the crawler". 42 are. The 28 upload and
+  JSON cases have entries without input, because the BenchmarkUtils crawler
+  cannot send files or JSON.
 
 ### Task 8: Sample probes (1.11)
 Files: `verify/{Dockerfile,run.sh,probe.py}`.
