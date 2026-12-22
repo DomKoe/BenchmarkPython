@@ -5108,9 +5108,11 @@
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01236" tcName="BenchmarkTest01236" tcType="SERVLET">
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01237" tcName="BenchmarkTest01237" tcType="SERVLET">
+    <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01237" tcName="BenchmarkTest01237" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest01237" value="bar"/>
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01238" tcName="BenchmarkTest01238" tcType="SERVLET">
+    <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01238" tcName="BenchmarkTest01238" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest01238" value="bar"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01239" tcName="BenchmarkTest01239" tcType="SERVLET">
         <header name="X-BenchmarkTest01239-Flag" value="bar"/>
@@ -5138,9 +5140,11 @@
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/cmdi-00/BenchmarkTest01246" tcName="BenchmarkTest01246" tcType="SERVLET">
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/cmdi-00/BenchmarkTest01247" tcName="BenchmarkTest01247" tcType="SERVLET">
+    <benchmarkTest URL="https://localhost:8443/benchmark/cmdi-00/BenchmarkTest01247" tcName="BenchmarkTest01247" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest01247" value="ECHOOO"/>
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/cmdi-00/BenchmarkTest01248" tcName="BenchmarkTest01248" tcType="SERVLET">
+    <benchmarkTest URL="https://localhost:8443/benchmark/cmdi-00/BenchmarkTest01248" tcName="BenchmarkTest01248" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest01248" value="ECHOOO"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/cmdi-00/BenchmarkTest01249" tcName="BenchmarkTest01249" tcType="SERVLET">
         <header name="X-BenchmarkTest01249-Flag" value="ECHOOO"/>
@@ -5168,9 +5172,11 @@
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01256" tcName="BenchmarkTest01256" tcType="SERVLET">
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01257" tcName="BenchmarkTest01257" tcType="SERVLET">
+    <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01257" tcName="BenchmarkTest01257" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest01257" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;\n\t&lt;test xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;\n\txsi:noNamespaceSchemaLocation=&quot;test.xsd&quot;&gt;Hello from Venus&lt;/test&gt;"/>
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01258" tcName="BenchmarkTest01258" tcType="SERVLET">
+    <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01258" tcName="BenchmarkTest01258" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest01258" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;\n\t&lt;test xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;\n\txsi:noNamespaceSchemaLocation=&quot;test.xsd&quot;&gt;Hello from Venus&lt;/test&gt;"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01259" tcName="BenchmarkTest01259" tcType="SERVLET">
         <header name="X-BenchmarkTest01259-Flag" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;&#10;&#9;&lt;test xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;&#10;&#9;xsi:noNamespaceSchemaLocation=&quot;test.xsd&quot;&gt;Hello from Venus&lt;/test&gt;"/>
@@ -5198,9 +5204,11 @@
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/ldapi-00/BenchmarkTest01266" tcName="BenchmarkTest01266" tcType="SERVLET">
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/ldapi-00/BenchmarkTest01267" tcName="BenchmarkTest01267" tcType="SERVLET">
+    <benchmarkTest URL="https://localhost:8443/benchmark/ldapi-00/BenchmarkTest01267" tcName="BenchmarkTest01267" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest01267" value="Ms Bar"/>
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/ldapi-00/BenchmarkTest01268" tcName="BenchmarkTest01268" tcType="SERVLET">
+    <benchmarkTest URL="https://localhost:8443/benchmark/ldapi-00/BenchmarkTest01268" tcName="BenchmarkTest01268" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest01268" value="Ms Bar"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/ldapi-00/BenchmarkTest01269" tcName="BenchmarkTest01269" tcType="SERVLET">
         <header name="X-BenchmarkTest01269-Flag" value="Ms Bar"/>
@@ -5228,9 +5236,11 @@
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01276" tcName="BenchmarkTest01276" tcType="SERVLET">
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01277" tcName="BenchmarkTest01277" tcType="SERVLET">
+    <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01277" tcName="BenchmarkTest01277" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest01277" value="http://localhost:5000/"/>
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01278" tcName="BenchmarkTest01278" tcType="SERVLET">
+    <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01278" tcName="BenchmarkTest01278" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest01278" value="http://localhost:5000/"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01279" tcName="BenchmarkTest01279" tcType="SERVLET">
         <header name="X-BenchmarkTest01279-Flag" value="http://localhost:5000/"/>
@@ -5242,9 +5252,11 @@
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/trustbound-00/BenchmarkTest01282" tcName="BenchmarkTest01282" tcType="SERVLET">
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/trustbound-00/BenchmarkTest01283" tcName="BenchmarkTest01283" tcType="SERVLET">
+    <benchmarkTest URL="https://localhost:8443/benchmark/trustbound-00/BenchmarkTest01283" tcName="BenchmarkTest01283" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest01283" value="my-user-id"/>
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/trustbound-00/BenchmarkTest01284" tcName="BenchmarkTest01284" tcType="SERVLET">
+    <benchmarkTest URL="https://localhost:8443/benchmark/trustbound-00/BenchmarkTest01284" tcName="BenchmarkTest01284" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest01284" value="my-user-id"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/trustbound-00/BenchmarkTest01285" tcName="BenchmarkTest01285" tcType="SERVLET">
         <header name="X-BenchmarkTest01285-Flag" value="my-user-id"/>

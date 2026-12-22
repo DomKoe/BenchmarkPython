@@ -37,7 +37,8 @@ document.getElementById('Form{@ test @}').addEventListener('submit', function (e
 </body>
 </html>
 %%crawler%%
-    <benchmarkTest URL="https://localhost:8443/benchmark/{@ group @}/{@ test @}" tcName="{@ test @}" tcType="SERVLET">
+    <benchmarkTest URL="https://localhost:8443/benchmark/{@ group @}/{@ test @}" tcName="{@ test @}" tcType="SPRINGWS">
+        <formparam name="{@ test @}" value="{@ default|replace('\\', '\\\\')|replace('\n', '\\n')|replace('\r', '\\r')|replace('\t', '\\t')|xml @}"/>
     </benchmarkTest>
 %%openapi%%
   /{@ group @}/{@ test @}:
