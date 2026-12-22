@@ -31,6 +31,15 @@ def results_name(release):
     return layout(release)['results']
 
 
+def check_handler(case, library, category, rule):
+    """Refuse a safe trust boundary case whose handler puts client data in the session."""
+    handler = library.get('sources', case.source).meta.get('handler', 'passthrough')
+    if (category == 'trustbound' and not label(case, library, rule)
+            and library.get('handlers', handler).meta.get('stores_client_data')):
+        raise ValueError(f'{case.name}: handler {handler} stores client data in the session, '
+                         'so a trust boundary case cannot be safe')
+
+
 def build(manifest, library=None):
     """Return {repository relative path: file content} for a manifest."""
     library = library or load_components()
@@ -63,6 +72,7 @@ def build(manifest, library=None):
                 content = render_module(helper, library, _template('header-added.txt'))
                 if files.setdefault(path, content) != content:
                     raise ValueError(f'{case.name}: two helpers claim {path}')
+        check_handler(case, library, category, rule)
         page, crawler_entry, openapi_entry = render_page(case, library)
         files[f'templates/web/{case.group}/{case.name}.html'] = page
         crawler.append(crawler_entry)

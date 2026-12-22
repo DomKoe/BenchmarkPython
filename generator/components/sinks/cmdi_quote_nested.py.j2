@@ -1,8 +1,10 @@
 ---
+# Entity escaping leaves nothing that acts inside double quotes.
 category: cmdi
 safety: unsafe
 error_text: "Problem running the command."
 probe: {payload: 'PROBE$(expr${IFS}40${IFS}+${IFS}2)'}
+exploitability: {neutralised_by: [entity-escape]}
 ---
 		import shlex
 		import subprocess

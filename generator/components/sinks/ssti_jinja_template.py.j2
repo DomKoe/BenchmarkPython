@@ -1,7 +1,9 @@
 ---
+# Entity escaping leaves no '{'.
 category: ssti
 safety: unsafe
 error_text: Template failed
+exploitability: {neutralised_by: [entity-escape]}
 ---
 		import jinja2
 

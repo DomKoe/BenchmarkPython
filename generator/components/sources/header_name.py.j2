@@ -1,5 +1,6 @@
 ---
-{controllable: true, send: header_name, cannot_carry: [case, structure], probe: {pathtraver: {payload: '../xxe.txt'}, redirect: {payload: '//evil.example', expect: '//evil.example'}}}
+# The server title-cases the name, ends it at ':' and drops one with '_'.
+{controllable: true, send: header_name, cannot_carry: [case, colon, structure], probe: {pathtraver: {payload: '../xxe.txt'}, redirect: {payload: '//evil.example', expect: '//evil.example'}}, cross_site: false}
 ---
 		RESPONSE = ""
 

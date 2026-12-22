@@ -97,9 +97,16 @@ def meta(library, kind, name, rule='pattern'):
     return header
 
 
-def source_loses_attack(source, sink):
-    """Does the source lose a property the attack on this sink needs?"""
-    return bool(set(sink.get('needs', [])) & set(source.get('cannot_carry', [])))
+def transforms(flow):
+    """What a flow does to the value: a header names one transform or a list."""
+    named = flow.get('transform') or []
+    return set([named] if isinstance(named, str) else named)
+
+
+def source_loses_attack(source, flow, sink):
+    """Does the source or the flow lose a property the attack on this sink needs?"""
+    lost = set(source.get('cannot_carry', [])) | set(flow.get('cannot_carry', []))
+    return bool(set(sink.get('needs', [])) & lost)
 
 
 def victim_cannot_send(source, sink):
@@ -114,28 +121,34 @@ def safe_only_by_cross_site(case, library, rule):
     source = meta(library, 'sources', case.source, rule)
     sink = meta(library, 'sinks', case.sink, rule)
     flow = meta(library, 'flows', case.flow, rule)
-    return (victim_cannot_send(source, sink) and not source_loses_attack(source, sink)
+    return (victim_cannot_send(source, sink) and not source_loses_attack(source, flow, sink)
             and sink.get('decides', 'flow') != 'sink' and _reaches(source, flow, sink))
 
 
+def _unsafe(flow, sink):
+    """Is the sink unsafe for what this flow hands it?
+
+    A transform can make an unsafe sink harmless ('neutralised_by'), or take
+    the protection of a safe one away ('undone_by').
+    """
+    if sink['safety'] != 'unsafe':
+        return bool(transforms(flow) & set(sink.get('undone_by', [])))
+    return not transforms(flow) & set(sink.get('neutralised_by', []))
+
+
 def _reaches(source, flow, sink):
-    """Does a value the client chose arrive at an unsafe sink intact?"""
-    return (sink['safety'] == 'unsafe'
-            and source['controllable']
-            and flow['taint'] == 'preserves'
-            and flow.get('transform') not in sink.get('neutralised_by', []))
+    """Does a value the client chose arrive intact at a sink it can exploit?"""
+    return source['controllable'] and flow['taint'] == 'preserves' and _unsafe(flow, sink)
 
 
 def label(case, library, rule='pattern'):
     """True if the case is vulnerable. Derived from the components, never stored."""
     sink = meta(library, 'sinks', case.sink, rule)
-    if sink['safety'] != 'unsafe':
-        return False
     if sink.get('decides', 'flow') == 'sink':
-        return True
+        return sink['safety'] == 'unsafe'
     source = meta(library, 'sources', case.source, rule)
     flow = meta(library, 'flows', case.flow, rule)
     if rule == 'exploitability' and (
-            source_loses_attack(source, sink) or victim_cannot_send(source, sink)):
+            source_loses_attack(source, flow, sink) or victim_cannot_send(source, sink)):
         return False
     return _reaches(source, flow, sink)

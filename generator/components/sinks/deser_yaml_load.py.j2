@@ -1,5 +1,6 @@
 ---
-{category: deserialization, safety: unsafe, probe: {benign: '{"text":hello}', payload: "text: !!python/object/apply:os.getenv ['PROBE_UNSET', 'PROBE42'] #"}, error_text: "There was an error loading the configuration", needs: [separator], kind: yaml}
+# Entity escaping leaves no '!', so no tag.
+{category: deserialization, safety: unsafe, probe: {benign: '{"text":hello}', payload: "text: !!python/object/apply:os.getenv ['PROBE_UNSET', 'PROBE42'] #"}, error_text: "There was an error loading the configuration", needs: [separator], kind: yaml, exploitability: {neutralised_by: [entity-escape]}}
 ---
 		import yaml
 

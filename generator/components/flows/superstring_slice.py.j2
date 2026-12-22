@@ -1,5 +1,5 @@
 ---
-{taint: preserves, probe_padding: '~'}
+{taint: preserves, probe_padding: '~', cannot_carry: [structure]}
 ---
 		superstring = f'{@ flow0 @}{param}abcd'
 		bar = superstring[len('{@ flow0 @}'):len(superstring)-5]

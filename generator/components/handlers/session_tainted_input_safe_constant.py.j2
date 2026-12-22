@@ -1,5 +1,5 @@
 ---
-
+stores_client_data: true
 ---
 		import flask
 		flask.session['{@ test @}_tainted'] = request.headers.get('{@ test @}', '')
