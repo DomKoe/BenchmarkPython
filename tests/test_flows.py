@@ -8,7 +8,7 @@ import pytest
 from conftest import ROOT, expected_results
 from generator.build import build, load_categories, manifest_path
 from generator.generate import differences
-from generator.model import load_components, load_manifest
+from generator.model import Component, load_components, load_manifest
 from generator.render import render_text
 
 # kind: (the flow that keeps the value, the flow that drops it)
@@ -144,3 +144,24 @@ def test_the_verifier_observes_the_constant_behind_a_helper(number):
     keeping = KEEPING[DROPPING.index(case.flow)]
     with pytest.raises(probe.NotObserved, match='depends on'):
         observed(dataclasses.replace(case, flow=keeping))
+
+
+def test_a_module_helper_of_a_source_is_generated_and_inline_ones_appear_once(tmp_path):
+    """No committed case does either, so build a small suite that does."""
+    library = load_components()
+    library.add(Component('helpers', 'mod', {'module': True}, 'def keep(v):\n\treturn v\n'))
+    library.add(Component('helpers', 'shared', {}, 'def _shared(v):\n\treturn v\n'))
+    form = library.get('sources', 'form')
+    library.add(Component('sources', 'from_module', {**form.meta, 'helper': 'mod'}, form.body))
+    library.add(Component('sources', 'inline', {**form.meta, 'helper': 'shared'}, form.body))
+    library.add(Component('flows', 'inline', {'taint': 'preserves', 'helper': 'shared'},
+                          '\t\tbar = _shared(param)\n'))
+    case = ('- {number: %d, group: sqli-00, source: %s, flow: %s, sink: sqli_string_format,\n'
+            '   page: product_form, default: bar}\n')
+    manifest = tmp_path / 'm.yaml'
+    manifest.write_text("release: {version: '0', date: '2026-01-01'}\ncases:\n"
+                        + case % (1, 'from_module', 'assign') + case % (2, 'inline', 'inline'))
+    built = build(manifest, library)
+    assert 'def keep(v):' in built['helpers/generated/mod.py']
+    assert 'def keep(v):' not in built['testcode/BenchmarkTest00001.py']
+    assert built['testcode/BenchmarkTest00002.py'].count('def _shared(v):') == 1

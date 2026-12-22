@@ -45,7 +45,7 @@ def render_case(case, library, module_template, header):
     helpers = [library.get(kind, name).meta.get('helper')
                for kind, name in (('sources', case.source), ('flows', case.flow))]
     # A module helper is generated on its own; the component that uses it imports it.
-    inline = [_component(library, 'helpers', name, context) for name in helpers
+    inline = [_component(library, 'helpers', name, context) for name in dict.fromkeys(helpers)
               if name and not library.get('helpers', name).meta.get('module')]
     return render_text(module_template, {
         **context,
