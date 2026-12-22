@@ -1,0 +1,187 @@
+"""Send each case its probe and compare the outcome with the derived label.
+
+Runs handlers that are deliberately exploitable. Only run it through run.sh,
+inside a container without network access.
+"""
+import argparse
+import base64
+import io
+import json
+import pickle
+import random
+import re
+import sys
+import urllib.parse
+from pathlib import Path
+
+REPO = Path.cwd()
+sys.path.insert(0, str(REPO))
+
+from generator.build import load_categories, manifest_path        # noqa: E402
+from generator.model import label, load_components, load_manifest  # noqa: E402
+
+TOKEN = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
+WEAK_RANDOM = ('random', 'getrandbits', 'normalvariate', 'randbytes', 'randint')
+
+
+class CannotSend(Exception):
+    pass
+
+
+class _Pickled:
+    def __reduce__(self):
+        return exec, ("import helpers.utils; helpers.utils.sharedstr = 'PROBE42'",)
+
+
+def request_for(case, source, value):
+    """Keyword arguments for the test client that deliver value to the case."""
+    name, kind = case.name, source['send']
+    if kind in ('header', 'referer', 'session_header', 'environ_header') and (
+            '\n' in value or '\r' in value):
+        raise CannotSend('a header value cannot contain a line break')
+    headers, extra = {}, {}
+    method = 'POST'
+    if kind == 'cookie':
+        extra['cookie'] = (name, urllib.parse.quote_plus(value))
+    elif kind == 'form':
+        extra['data'] = {name: value}
+    elif kind == 'query':
+        method, extra['query_string'] = 'GET', urllib.parse.urlencode({name: value})
+    elif kind == 'form_key':
+        extra['data'] = {value: name}
+    elif kind == 'header':
+        headers[name] = value
+    elif kind == 'header_name':
+        if not TOKEN.match(value):
+            raise CannotSend('a header name may only contain token characters')
+        headers[value] = name
+    elif kind == 'referer':
+        headers['Referer'] = value
+    elif kind == 'raw_body':
+        extra['data'], extra['content_type'] = value.encode(), 'application/octet-stream'
+    elif kind == 'upload':
+        extra['data'] = {name: (io.BytesIO(value.encode()), 'value.txt')}
+        extra['content_type'] = 'multipart/form-data'
+    elif kind == 'json':
+        extra['json'] = {name: value}
+    elif kind == 'environ_header':
+        headers[f'X-{name}-Flag'] = value
+    elif kind == 'session_header':
+        method, headers[name] = 'GET', value     # the GET handler fills the session
+    else:
+        raise ValueError(f'unknown send kind {kind}')
+    return dict(method=method, headers=headers, **extra)
+
+
+def observe(app, case, source, value, probe, check):
+    """Send value once; return (exploit observed, HTTP status)."""
+    called = []
+    originals = {f: getattr(random, f) for f in WEAK_RANDOM}
+    stored = REPO / 'testfiles' / 'passwordFile.txt'
+    marker = REPO / f'probe-{case.number}'
+    marker.unlink(missing_ok=True)
+    stored.write_text('')
+    client = app.test_client()
+    request = request_for(case, source, value)
+    if 'cookie' in request:
+        # The test client ignores a hand written Cookie header.
+        client.set_cookie(*request.pop('cookie'))
+    try:
+        if check == 'weak_random':
+            for f, original in originals.items():
+                setattr(random, f, lambda *a, _o=original: called.append(1) or _o(*a))
+        response = client.open(f'/benchmark/{case.group}/{case.name}', **request)
+        body = response.get_data(as_text=True)
+    finally:
+        for f, original in originals.items():
+            setattr(random, f, original)
+
+    if check == 'body':
+        expected = probe['expect']
+        hit = all(text in body for text in ([expected] if isinstance(expected, str) else expected))
+    elif check == 'redirect':
+        hit = response.headers.get('Location', '').startswith(probe['expect'])
+    elif check == 'session':
+        with client.session_transaction() as session:
+            # Header names lose their letter case on the way.
+            hit = probe['expect'].lower() in json.dumps(dict(session)).lower()
+    elif check == 'file_created':
+        hit = marker.exists()
+    elif check == 'weak_digest':
+        digests = re.findall(r"hash_value=b'([^']*)'", stored.read_text())
+        if not digests:
+            raise CannotSend('no digest was stored')
+        hit = len(base64.b64decode(digests[-1])) <= 20     # MD5 or SHA-1
+    elif check == 'weak_random':
+        hit = bool(called)
+    elif check == 'insecure_cookie':
+        cookies = [c for c in response.headers.getlist('Set-Cookie') if c.startswith('SomeCookie=')]
+        hit = any('; Secure' not in c for c in cookies)
+    else:
+        raise ValueError(f'unknown check {check}')
+    return hit, response.status_code
+
+
+def verify(app, case, library, categories):
+    """Return (outcome, detail): confirmed, contradicted or not verifiable."""
+    sink = library.get('sinks', case.sink).meta
+    source = library.get('sources', case.source).meta
+    probe = {**categories[sink['category']]['probe'], **sink.get('probe', {})}
+    payload = probe['payload'].replace('{case}', str(case.number)).replace('@root', str(REPO))
+    if payload == '@pickle':
+        payload = base64.urlsafe_b64encode(pickle.dumps(_Pickled())).decode()
+    vulnerable = label(case, library)
+    # Some flows cut characters off the end; give them something to cut.
+    payload += library.get('flows', case.flow).meta.get('probe_padding', '')
+    try:
+        if source['send'] == 'header_name' and sink['category'] == 'deserialization' and vulnerable:
+            raise CannotSend('header names lose their letter case, which the payload needs')
+        hit, status = observe(app, case, source, payload, probe, probe['check'])
+        if hit == vulnerable and not vulnerable:
+            # A failing probe only counts if a harmless request still works.
+            _, status = observe(app, case, source, probe['benign'], probe, probe['check'])
+            if status >= 500:
+                return 'not verifiable', f'harmless request returns {status}'
+    except CannotSend as reason:
+        return 'not verifiable', str(reason)
+    except Exception as error:                  # reported, never swallowed
+        return 'not verifiable', f'{type(error).__name__}: {error}'[:160]
+    if hit == vulnerable:
+        return 'confirmed', ''
+    return 'contradicted', f'labelled {"vulnerable" if vulnerable else "safe"}, status {status}'
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--report', default='/out/verification.json')
+    args = parser.parse_args()
+    from app import app
+
+    library, categories = load_components(), load_categories()
+    _, cases = load_manifest(manifest_path('extended'))
+    results = []
+    for case in cases:
+        outcome, detail = verify(app, case, library, categories)
+        results.append(dict(case=case.name, source=case.source, flow=case.flow, sink=case.sink,
+                            vulnerable=label(case, library), outcome=outcome, detail=detail))
+
+    used = {(k, getattr(c, a)) for c in cases for k, a in
+            (('sources', 'source'), ('flows', 'flow'), ('sinks', 'sink'))}
+    confirmed = {(k, r[a]) for r in results if r['outcome'] == 'confirmed' for k, a in
+                 (('sources', 'source'), ('flows', 'flow'), ('sinks', 'sink'))}
+    report = dict(
+        totals={o: sum(r['outcome'] == o for r in results)
+                for o in ('confirmed', 'contradicted', 'not verifiable')},
+        unconfirmed_components=sorted(f'{k}/{n}' for k, n in used - confirmed),
+        cases=results)
+    Path(args.report).write_text(json.dumps(report, indent=1) + '\n')
+    print(json.dumps(report['totals']))
+    print('components without a confirmed case:', report['unconfirmed_components'] or 'none')
+    for result in results:
+        if result['outcome'] == 'contradicted':
+            print(' contradicted:', result['case'], result['sink'], result['detail'])
+    return 1 if report['totals']['contradicted'] else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

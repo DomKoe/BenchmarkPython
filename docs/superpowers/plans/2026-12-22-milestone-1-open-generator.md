@@ -29,16 +29,16 @@
 
 ### Task 1: Foundation (1.1)
 Files: `requirements.txt` (runtime only), `requirements-tools.txt`, `requirements-dev.txt`, `tests/test_app.py`, `.github/workflows/ci.yml`.
-- [ ] Test: `create app, assert every case in expectedresults has a POST route`.
-- [ ] Verify pins install in a clean venv; split them; test passes; commit.
+- [x] Test: `create app, assert every case in expectedresults has a POST route`.
+- [x] Verify pins install in a clean venv; split them; test passes; commit.
 
 ### Task 2: README (1.2)
-- [ ] Add a short "independent fork" section with licence and links; commit.
+- [x] Add a short "independent fork" section with licence and links; commit.
 
 ### Task 3: Known defects (1.3)
-- [ ] Fetch upstream PR 4 and PR 6, review each change, cherry-pick what is correct (authorship preserved).
-- [ ] Check upstream issue 9 and the secure cookie labels.
-- [ ] Record the outcome in `docs/baseline-changes.md`; tag `baseline-source`.
+- [x] Fetch upstream PR 4 and PR 6, review each change, cherry-pick what is correct (authorship preserved).
+- [x] Check upstream issue 9 and the secure cookie labels.
+- [x] Record the outcome in `docs/baseline-changes.md`; tag `baseline-source`.
 
 ### Task 4: Generator core and SQL injection (1.4)
 Files: `generator/{model.py,render.py,generate.py}`, `generator/categories.yaml`, `generator/components/{sources,flows,sinks,pages,helpers}/`, `generator/manifests/`.
@@ -48,23 +48,23 @@ Interfaces:
 - `label(case, library) -> bool`: True iff source controllable, no flow drops or neutralises for the category, and sink unsafe; sinks with `decides: sink` ignore source and flow.
 - `render_case(case, library) -> str`
 - `generate.py --check` exits non-zero if output differs from the tree.
-- [ ] Tests: label truth table; missing parameter raises; SQL injection cases AST-equal to `baseline-source`; labels equal expected results.
-- [ ] Implement; commit.
+- [x] Tests: label truth table; missing parameter raises; SQL injection cases AST-equal to `baseline-source`; labels equal expected results.
+- [x] Implement; commit.
 
 ### Task 5: Remaining components (1.5 to 1.7, 1.9)
-- [ ] Split each case where `param` is final and where `bar` is final; list cases that do not fit.
-- [ ] Name components by hand; review components used once.
-- [ ] Test: all 1,230 AST-equal and labels equal, or listed in `generator/exceptions.yaml` with a reason; commit.
+- [x] Split each case where `param` is final and where `bar` is final; list cases that do not fit.
+- [x] Name components by hand; review components used once.
+- [x] Test: all 1,230 AST-equal and labels equal, or listed in `generator/exceptions.yaml` with a reason; commit.
 
 ### Task 6: Artefacts (1.8)
-- [ ] Tests: pages, crawler, OpenAPI, indexes and expected results equal `baseline-source` by parsed content, and every case is in each; commit.
+- [x] Tests: pages, crawler, OpenAPI, indexes and expected results equal `baseline-source` by parsed content, and every case is in each; commit.
 
 ### Task 7: Added cases (1.10)
-- [ ] Add the 70 cases to `extended.yaml`; test all are in every artefact; commit.
+- [x] Add the 70 cases to `extended.yaml`; test all are in every artefact; commit.
 
 ### Task 8: Sample probes (1.11)
 Files: `verify/{Dockerfile,run.sh,probe.py}`.
-- [ ] Each component appears in one case confirmed by execution, or is listed as not verifiable; commit.
+- [x] Each component appears in one case confirmed by execution, or is listed as not verifiable; commit.
 
 ### Task 9: Contributor guide and CI (1.12)
-- [ ] `docs/CONTRIBUTING.md`; CI runs `generate.py --check` and pytest; verify the guide's steps by following them.
+- [x] `docs/CONTRIBUTING.md`; CI runs `generate.py --check` and pytest; verify the guide's steps by following them.

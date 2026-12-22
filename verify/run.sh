@@ -1,0 +1,13 @@
+#!/bin/sh
+# Probe every case in an isolated container. Usage: verify/run.sh [output directory]
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+out=${1:-"$root/verify/out"}
+mkdir -p "$out"
+chmod 777 "$out"
+rm -f "$out/verification.json"
+docker build -q -t benchmark-python-verify -f "$root/verify/Dockerfile" "$root" >/dev/null
+docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+	--user 65534:65534 --memory 2g --pids-limit 512 \
+	-v "$root:/src:ro" -v "$out:/out" benchmark-python-verify \
+	sh -c 'mkdir /tmp/work && cp -r /src/app.py /src/helpers /src/testcode /src/templates /src/testfiles /src/generator /src/verify /tmp/work/ && cd /tmp/work && python verify/probe.py'

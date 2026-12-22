@@ -4,6 +4,7 @@ import re
 
 from conftest import ROOT, expected_results
 from generator.build import build, manifest_path
+from generator.model import load_manifest
 from test_baseline import meaning, original
 
 ADDED = range(1231, 1301)
@@ -15,13 +16,14 @@ def test_added_cases_keep_their_code_and_labels():
         path = f'testcode/BenchmarkTest{number:05d}.py'
         assert ast.dump(ast.parse(built[path])) == meaning(path, original(path)), path
     old = original('expectedresults-0.1.csv').splitlines()[1:]
-    assert built['expectedresults-0.2.csv'].splitlines()[1:] == old
+    assert built['expectedresults-0.2.csv'].splitlines()[1:len(old) + 1] == old
 
 
 def test_every_case_is_in_every_artefact():
     built = build(manifest_path('extended'))
     cases = set(re.findall(r'^(BenchmarkTest\d+),', built['expectedresults-0.2.csv'], re.M))
-    assert len(cases) == 1300
+    _, listed = load_manifest(manifest_path('extended'))
+    assert cases == {case.name for case in listed}
 
     def names(pattern, texts):
         return {m for text in texts for m in re.findall(pattern, text)}

@@ -1,5 +1,5 @@
 ---
-{category: codeinj, safety: unsafe}
+{category: codeinj, safety: unsafe, probe: {payload: "open('probe-{case}', 'w').close()", check: file_created}}
 ---
 		try:
 			exec({@ value @})

@@ -6,6 +6,10 @@
 
 > **Warning:** the application is deliberately vulnerable. Run it only on your own machine or in an isolated container.
 
+**Test cases are generated** from the components in `generator/`; see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) to add some.
+The committed suite is version 0.2 (1,300 cases, `expectedresults-0.2.csv`). The first 1,230 cases form the baseline (`expectedresults-0.1.csv`).
+Verification results: [docs/verification-results.md](docs/verification-results.md).
+
 Requires Python 3.12 or newer. `requirements.txt` holds what the application needs; `requirements-tools.txt` adds the analysis tools.
 The OWASP Benchmark Project is a Python test suite designed to verify the speed and accuracy of vulnerability detection tools. It is a fully runnable open source web application that can be analyzed by any type of Application Security Testing (AST) tool, including SAST, DAST (like <a href="https://www.zaproxy.org/">ZAP</a>), and IAST tools. The intent is that all the vulnerabilities deliberately included in and scored by the Benchmark are actually exploitable so it's a fair test for any kind of application vulnerability detection tool.
 

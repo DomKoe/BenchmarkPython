@@ -1,6 +1,6 @@
 # Design: open test case generator, verified labels, broader coverage
 
-Date: 2026-12-22. Status: draft, awaiting approval.
+Date: 2026-12-22. Status: approved; milestone 1 implemented on `feat/open-generator`.
 
 ## Intent
 
@@ -144,3 +144,13 @@ and that every case appears in every artefact.
   page, crawler entry or OpenAPI entry.
 - No automated tests or CI.
 - Pinned requirements have not been tried on the local Python (3.14.4).
+
+## As built (milestone 1)
+
+- A test case's page, crawler entry and OpenAPI entry are one "page layout"
+  component. Route handlers and module helpers are small components too.
+- File headers are templates, so added cases keep their own.
+- No labelling exceptions were needed: the rule reproduces all 1,230 labels.
+- BenchmarkUtils cannot send uploads or JSON bodies. Those cases have a crawler
+  entry without parameters.
+- The probe runner already covers every case, not only one per component.
