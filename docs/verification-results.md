@@ -52,8 +52,8 @@ crawler.
   particular value through would not be noticed, and neither would one that
   depends on a property all three values share, such as not being empty.
   `list_pop_safe` is such a flow: an empty value gives the sink another fixed
-  text. The check also requires that the sink reads client data only through that
-  one variable.
+  text. The check also requires that the sink body does not name `param`, `bar`,
+  `request` or `session` apart from that one variable.
 - A sink that declares `rejects_all` must refuse the harmless request too. Its
   cases are confirmed, and listed in the report under
   `safe_because_every_input_is_rejected`. If it accepts the harmless value, the
