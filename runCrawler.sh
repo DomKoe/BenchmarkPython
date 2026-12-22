@@ -1,5 +1,5 @@
 #!/bin/sh
-source "scripts/verifyBenchmarkPluginAvailable.sh"
+. "scripts/verifyBenchmarkPluginAvailable.sh"
 if [ $# -eq 2 ]; then
     mvn org.owasp:benchmarkutils-maven-plugin:run-crawler -DcrawlerFile=data/benchmark-crawler-http.xml -DproxyHost="$1" -DproxyPort="$2"
 elif [ $# -eq 0 ]; then

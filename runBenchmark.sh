@@ -14,18 +14,18 @@ if [ ! -d venv ]; then
 fi
 
 
-if [ -n ${VIRTUAL_ENV} ]; then
-source venv/bin/activate
+if [ -z "${VIRTUAL_ENV:-}" ]; then
+. venv/bin/activate
 ENTERED_VENV=y
 fi
 
 pip install -q -r requirements.txt
 
 # TODO: Replace with a real WSGI server (whatever that means)
-flask --app app.py run --debug --port 8443 --cert=adhoc
+flask --app app.py run --port 8443 --cert=adhoc
 
 
-if [ -v ENTERED_VENV ]; then
+if [ -n "${ENTERED_VENV:-}" ]; then
 	deactivate
 fi
 

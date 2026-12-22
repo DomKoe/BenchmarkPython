@@ -12,6 +12,6 @@ then
   echo ""
   echo "This installs the plugin in your local Maven repo, and it can then be used from anywhere."
   echo ""
-  exit -1
+  exit 1
 fi
 
