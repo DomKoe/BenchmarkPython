@@ -1,4 +1,12 @@
 # OWASP Benchmark for Python
+
+> **This is an independent fork** of [OWASP Benchmark for Python](https://github.com/OWASP-Benchmark/BenchmarkPython).
+> It is not an official OWASP release. It adds an open test case generator, built on the work of the OWASP Benchmark
+> project and released under the same GPL-3.0 licence. See [ROADMAP.md](ROADMAP.md).
+
+> **Warning:** the application is deliberately vulnerable. Run it only on your own machine or in an isolated container.
+
+Requires Python 3.12 or newer. `requirements.txt` holds what the application needs; `requirements-tools.txt` adds the analysis tools.
 The OWASP Benchmark Project is a Python test suite designed to verify the speed and accuracy of vulnerability detection tools. It is a fully runnable open source web application that can be analyzed by any type of Application Security Testing (AST) tool, including SAST, DAST (like <a href="https://www.zaproxy.org/">ZAP</a>), and IAST tools. The intent is that all the vulnerabilities deliberately included in and scored by the Benchmark are actually exploitable so it's a fair test for any kind of application vulnerability detection tool.
 
 The Benchmark project also includes scorecard generators for numerous open source and commercial AST tools, and the set of supported tools is growing all the time. This scoring capability is implemented in the BenchmarkUtils project, which is at: https://github.com/OWASP/BenchmarkUtils.
