@@ -2366,10 +2366,10 @@
         <header name="whatever" value="BenchmarkTest00653"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest00654" tcName="BenchmarkTest00654" tcType="SERVLET">
-        <header name="http://localhost:5000/" value="BenchmarkTest00654"/>
+        <header name="whatever" value="BenchmarkTest00654"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest00655" tcName="BenchmarkTest00655" tcType="SERVLET">
-        <header name="http://localhost:5000/" value="BenchmarkTest00655"/>
+        <header name="whatever" value="BenchmarkTest00655"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/trustbound-00/BenchmarkTest00656" tcName="BenchmarkTest00656" tcType="SERVLET">
         <header name="my-user-id" value="BenchmarkTest00656"/>
@@ -2378,13 +2378,13 @@
         <header name="gASVNwAAAAAAAACMCF9fbWFpbl9flIwOc2FmZV90b19waWNrbGWUk5QpgZR9lCiMAWGUjANmb2-UjAFilEtjdWIu" value="BenchmarkTest00657"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/deserialization-00/BenchmarkTest00658" tcName="BenchmarkTest00658" tcType="SERVLET">
-        <header name="name: safe data&#10;text: act like this is conf data" value="BenchmarkTest00658"/>
+        <header name="whatever" value="BenchmarkTest00658"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/deserialization-00/BenchmarkTest00659" tcName="BenchmarkTest00659" tcType="SERVLET">
-        <header name="name: safe data&#10;text: act like this is conf data" value="BenchmarkTest00659"/>
+        <header name="whatever" value="BenchmarkTest00659"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/deserialization-00/BenchmarkTest00660" tcName="BenchmarkTest00660" tcType="SERVLET">
-        <header name="name: safe data&#10;text: act like this is conf data" value="BenchmarkTest00660"/>
+        <header name="whatever" value="BenchmarkTest00660"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/pathtraver-01/BenchmarkTest00661" tcName="BenchmarkTest00661" tcType="SERVLET">
         <getparam name="password" value=""/>
