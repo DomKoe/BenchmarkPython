@@ -12,7 +12,8 @@ container without network access.
 Every unsafe sink, controllable source and value-preserving flow was confirmed
 by at least one vulnerable case, so each probe path is known to work. The
 exceptions are the four sources `header_flag`, `header_flag_helper`,
-`header_flag_string` and `session_flag`: their only cases are now labelled safe.
+`header_flag_string` and `session_flag`, and the unsafe sink
+`cookie_header_string`: all their cases are now labelled safe.
 
 ## Reach through the crawler file
 

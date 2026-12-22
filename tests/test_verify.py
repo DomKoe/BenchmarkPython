@@ -170,6 +170,43 @@ def test_a_flag_no_victim_request_can_carry_is_not_verifiable():
                safety='unsafe', **parts) == ('confirmed', '')
 
 
+def secure_cookie(value):
+    return 'x', 200, {'Set-Cookie': 'SomeCookie=1; Secure'}
+
+
+@pytest.mark.parametrize('rule, parts', [
+    ('pattern', {}),                                        # the condition is not in force
+    ('exploitability', {'flow': {'taint': 'drops'}}),       # safe for another reason
+    ('exploitability', {'safety': 'safe'}),
+    ('exploitability', {'needs': ['case'],
+                        'source': {'cross_site': False, 'cannot_carry': ['case']}}),
+])
+def test_the_victim_request_reason_needs_the_cross_site_condition(rule, parts):
+    parts = {'safety': 'unsafe', 'source': {'cross_site': False}, **parts}
+    _, detail = run(secure_cookie, function=lambda *a: probe.verify(*a, rule=rule),
+                    needs_cross_site=True, probe=COOKIE_CHECK, **parts)
+    assert 'victim request' not in detail
+
+
+def test_the_verifier_reads_the_sink_through_the_labelling_rule():
+    def answer(value):
+        return 'Invalid Path.'
+    override = dict(rejects_all=True, error_text='Invalid Path')
+    assert run(answer, function=lambda *a: probe.examine(*a, rule='exploitability'),
+               exploitability=override) == ('confirmed', '', True)
+    assert run(answer, function=probe.examine, exploitability=override)[2] is False
+
+    override = dict(probe={'payload': 'other', 'expect': 'found'})
+    assert run(lambda v: 'found' if v == 'other' else 'x', safety='unsafe',
+               function=lambda *a: probe.verify(*a, rule='exploitability'),
+               exploitability=override) == ('confirmed', '')
+
+    assert run(secure_cookie, function=lambda *a: probe.verify(*a, rule='exploitability'),
+               safety='unsafe', source={'cross_site': False}, probe=COOKIE_CHECK,
+               exploitability={'needs_cross_site': True})[1] == (
+        'an attacker cannot send this in a victim request')
+
+
 def served_header_names(name):
     """Header names a handler sees when name is sent to the shipped server."""
     app = flask.Flask(__name__)

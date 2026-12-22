@@ -32,7 +32,7 @@ fields to the rule. The baseline does not set it, so 0.1 never changes.
 
 - `needs` (sink) and `cannot_carry` (source): what the attack needs and what the
   source loses. `separator` is `/`, `case` is the letter case. If both name the
-  same property, the case is safe.
+  same property, the case is safe. No sink currently declares that it needs `case`.
 - `needs_cross_site: true` (sink): the attack only harms the person sending the
   request. With a source marked `cross_site: false`, which another site cannot
   make a browser send, the case is safe.

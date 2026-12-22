@@ -19,7 +19,8 @@ REPO = Path.cwd()
 sys.path.insert(0, str(REPO))
 
 from generator.build import load_categories, manifest_path        # noqa: E402
-from generator.model import label, load_components, load_manifest, meta  # noqa: E402
+from generator.model import (label, load_components, load_manifest, meta,  # noqa: E402
+                             safe_only_by_cross_site)
 
 TOKEN = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 # What the shipped server accepts as a header name: printable ASCII without ':'
@@ -201,10 +202,10 @@ def observe(app, case, source, value, probe, check, request=None):
     return hit, response.status_code, body
 
 
-def prepare(case, library, categories):
+def prepare(case, library, categories, rule='pattern'):
     """The components' probe settings and the payload for one case."""
-    sink = library.get('sinks', case.sink).meta
-    source = library.get('sources', case.source).meta
+    sink = meta(library, 'sinks', case.sink, rule)
+    source = meta(library, 'sources', case.source, rule)
     # A source may need its own payload; a payload the sink sets still wins.
     probe = {**categories[sink['category']]['probe'],
              **source.get('probe', {}).get(sink['category'], {}), **sink.get('probe', {})}
@@ -212,7 +213,7 @@ def prepare(case, library, categories):
     if payload == '@pickle':
         payload = base64.urlsafe_b64encode(pickle.dumps(_Pickled())).decode()
     # Some flows cut characters off the end; give them something to cut.
-    padding = library.get('flows', case.flow).meta.get('probe_padding', '')
+    padding = meta(library, 'flows', case.flow, rule).get('probe_padding', '')
     payload += padding
     probe['benign'] += padding
     return sink, source, probe, payload
@@ -242,24 +243,22 @@ def send_harmless(app, case, source, sink, probe):
     return '', None
 
 
-def rejects_harmless(app, case, library, categories):
+def rejects_harmless(app, case, library, categories, rule='pattern'):
     """Does the sink refuse even the benign value? Lists rejects_all cases."""
-    sink, source, probe, _ = prepare(case, library, categories)
+    sink, source, probe, _ = prepare(case, library, categories, rule)
     return send_harmless(app, case, source, sink, probe)[1] is not None
 
 
 def verify(app, case, library, categories, rule='pattern'):
     """Return (outcome, detail): confirmed, contradicted or not verifiable."""
-    sink, source, probe, payload = prepare(case, library, categories)
+    sink, source, probe, payload = prepare(case, library, categories, rule)
     vulnerable = label(case, library, rule)
-    source = meta(library, 'sources', case.source, rule)
     flow = meta(library, 'flows', case.flow, rule)
     try:
-        if (sink.get('needs_cross_site') and source['controllable']
-                and not source.get('cross_site', True)):
+        if safe_only_by_cross_site(case, library, rule):
             raise CannotSend('an attacker cannot send this in a victim request')
         if source['send'] == 'header_name' and sink['category'] == 'deserialization':
-            raise CannotSend('header names lose their letter case, which the payload needs')
+            raise CannotSend("header names lose their letter case, which this probe's payload needs")
         hit, status, _ = observe(app, case, source, payload, probe, probe['check'])
         if hit == vulnerable and not vulnerable:
             # A failing probe only counts if a harmless request still works.
@@ -285,10 +284,10 @@ def verify(app, case, library, categories, rule='pattern'):
 def examine(app, case, library, categories, rule='pattern'):
     """Return (outcome, detail, rejects): verify(), and whether every input is refused."""
     outcome, detail = verify(app, case, library, categories, rule)
-    if not library.get('sinks', case.sink).meta.get('rejects_all'):
+    if not meta(library, 'sinks', case.sink, rule).get('rejects_all'):
         return outcome, detail, False
     try:
-        return outcome, detail, rejects_harmless(app, case, library, categories)
+        return outcome, detail, rejects_harmless(app, case, library, categories, rule)
     except Exception as error:                  # reported, never swallowed
         problem = f'rejection check failed: {type(error).__name__}: {error}'[:160]
         if outcome == 'confirmed':
@@ -296,9 +295,9 @@ def examine(app, case, library, categories, rule='pattern'):
         return outcome, '; '.join(filter(None, (detail, problem))), False
 
 
-def reachable_by_crawler(app, case, library, categories, entry):
+def reachable_by_crawler(app, case, library, categories, entry, rule='pattern'):
     """Can the probe succeed using only the generated crawler entry?"""
-    sink, source, probe, payload = prepare(case, library, categories)
+    sink, source, probe, payload = prepare(case, library, categories, rule)
     try:
         request = crawler_request(entry, case, payload)
         hit, _, _ = observe(app, case, source, payload, probe, probe['check'], request)
@@ -323,7 +322,7 @@ def main():
                             vulnerable=label(case, library, rule), outcome=outcome, detail=detail))
         if results[-1]['vulnerable'] and outcome == 'confirmed':
             results[-1]['crawler'] = reachable_by_crawler(
-                app, case, library, categories, entries[case.name])
+                app, case, library, categories, entries[case.name], rule)
 
         if rejects:
             rejecting.append(case.name)

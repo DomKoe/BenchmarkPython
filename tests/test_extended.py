@@ -36,8 +36,14 @@ def test_changed_labels_are_exactly_the_recorded_ones():
     committed = expected_results()
     changed = {case.number for case in cases if committed[case.name][1] != pattern[case.name]}
     assert changed == CHANGED
-    recorded = (ROOT / 'docs' / 'label-changes.md').read_text(encoding='utf-8')
-    assert all(f'{number:05d}' in recorded for number in CHANGED)
+
+
+def test_the_documented_label_changes_are_exactly_the_recorded_ones():
+    text = (ROOT / 'docs' / 'label-changes.md').read_text(encoding='utf-8')
+    sections = re.findall(r'(?ms)^## Changed in .*?(?=^## |\Z)', text)
+    listed = [int(n) for section in sections
+              for n in re.findall(r'(?m)^\| (\d{5}) \|', section)]
+    assert sorted(listed) == sorted(CHANGED)
 
 
 def test_the_baseline_keeps_the_pattern_rule():
