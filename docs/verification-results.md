@@ -5,7 +5,7 @@ without network access.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 1,446 |
+| Confirmed | 1,539 |
 | Contradicted | 0 |
 | Not verifiable | 8 |
 
@@ -52,7 +52,7 @@ builds requests. Not exercised: 25.
 
 ## Safe cases confirmed in another way
 
-Confirmed by observing what the sink receives: 86.
+Confirmed by observing what the sink receives: 91.
 
 Safe because the sink rejects every input
 (`safe_because_every_input_is_rejected`): 29, namely 00009, 00010, 00090,
@@ -132,9 +132,14 @@ affects its score.
   `list_pop_safe` is such a flow: an empty value gives the sink another fixed
   text. The check also requires that the sink body does not name `param`, `bar`,
   `request` or `session` apart from that one variable.
-- A JSON case is probed with text values only. A client can also send a list or a
-  boolean. `@emplid=$name` with a boolean matches every row, so case 1336, the
-  safe JSON XPath case, uses a flow that drops the value instead of that sink.
+- A JSON case is probed with text values only, unless its sink lists `attacks`.
+  A client can also send a list or a boolean. `@emplid=$name` with a boolean
+  matches every row, so case 1336, the safe JSON XPath case, uses a flow that
+  drops the value instead of that sink.
+- The safe sinks added for the category balance (from case 1455) list further
+  attacks in their header, including non-string values. Every case of such a sink
+  is sent each of them, and any that works contradicts it. Earlier safe sinks of
+  the extended suite are sent the probe only.
 - A sink that declares `rejects_all` must refuse the harmless request too. Its
   cases are confirmed, and listed in the report under
   `safe_because_every_input_is_rejected`. If it accepts the harmless value, the
