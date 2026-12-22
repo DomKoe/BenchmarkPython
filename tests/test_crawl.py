@@ -131,3 +131,30 @@ def test_a_form_is_encoded_as_latin_1_and_keeps_repeated_names():
 def test_a_cookie_is_encoded_as_java_does():
     request = probe.crawler_build(entry(cookie=[('c', 'a b~*_.-/\xe9')]))
     assert request['cookie'] == ('c', 'a%20b%7E*_.-%2F%C3%A9')
+
+
+def clean_report():
+    def run():
+        return {'not_arrived': {}, 'differences': {}}
+
+    return {'extended': {'shipped': run(), 'attack': run(),
+                         'real_not_reached': {'a': 'why'}, 'model_not_reached': ['a']}}
+
+
+def test_a_crawl_as_expected_has_no_problem():
+    assert crawl.problems(clean_report(), {'not_reached_by_crawler': {'a': ''}}) == []
+
+
+@pytest.mark.parametrize('run', ['shipped', 'attack'])
+@pytest.mark.parametrize('key, value', [
+    ('not_arrived', {'b': 'refused'}), ('differences', {'body': ['b']})])
+def test_a_request_that_is_missing_or_differs_fails_the_crawl(run, key, value):
+    report = clean_report()
+    report['extended'][run][key] = value
+    line, = crawl.problems(report, {'not_reached_by_crawler': {'a': ''}})
+    assert 'b' in line and run in line
+
+
+@pytest.mark.parametrize('listed', [{}, {'a': '', 'c': ''}])
+def test_reach_other_than_expected_fails_the_crawl(listed):
+    assert len(crawl.problems(clean_report(), {'not_reached_by_crawler': listed})) == 2

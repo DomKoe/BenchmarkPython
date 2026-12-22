@@ -26,11 +26,14 @@ compared with the model's request for the same entry (method, path, query,
 headers, cookies, body; not `Host`, `User-Agent`, `Accept-Encoding`,
 `Connection` and `Content-Length`), and for the confirmed vulnerable cases
 replayed to see whether it succeeds. Case 657 is left out of both crawls.
-Details are in `verify/out/crawler.json`.
 
-The run fails if a case of the generated crawler file does not arrive, or if the
-cases the real crawler or the model cannot exercise differ from
-`not_reached_by_crawler` in `verify/expected.yaml`.
+`verify/out/crawler.json` records what each case received, per suite and crawl
+under `received`: method, path, query, headers, cookies and body, read byte for
+byte as latin-1.
+
+The run fails if, in either crawl, a case does not arrive or its request says
+something other than the model's, or if the cases the real crawler or the model
+cannot exercise differ from `not_reached_by_crawler` in `verify/expected.yaml`.
 
 ## Results
 
@@ -82,5 +85,6 @@ Two more limits of the crawler itself:
   query parameter *name* with a space, which it does not encode, and still exits
   with status 0. `verify/crawl.sh` checks which cases arrived and goes on after
   such an entry. No generated entry is of this kind.
-- Java without a locale reads and encodes as ASCII. Under `POSIX` or `C`
-  settings, non-ASCII values would be changed.
+- Java with the `POSIX` locale and no `file.encoding` setting reads the file and
+  encodes as ASCII: in a trial run, non-ASCII characters arrived as `?`, and in
+  a JSON body as U+FFFD.

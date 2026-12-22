@@ -300,6 +300,11 @@ def crawl(recorder, transport, app, urls, entries, directory):
     return requests, failed, extra
 
 
+def received(requests):
+    """What each case received, kept cookies included."""
+    return {name: meaning(requests[name]) for name in sorted(requests)}
+
+
 def compare(urls, entries, requests):
     """How the recorded requests differ from the model's.
 
@@ -350,7 +355,8 @@ def crawl_suite(app, name, recorder, transport, directory):
 
     requests, failed, extra = crawl(recorder, transport, app, urls, entries, directory)
     shipped = dict(crawled=len(entries), arrived=len(requests), not_arrived=failed,
-                   extra_requests=extra, **compare(urls, entries, requests))
+                   extra_requests=extra, **compare(urls, entries, requests),
+                   received=received(requests))
 
     filled, unfilled = {}, {}
     prepared = {case.name: probe.prepare(case, library, categories, rule) for case in cases}
@@ -364,7 +370,7 @@ def crawl_suite(app, name, recorder, transport, directory):
     requests, failed, extra = crawl(recorder, transport, app, urls, filled, directory)
     attack = dict(crawled=len(filled), arrived=len(requests), not_arrived=failed,
                   not_written=unfilled, extra_requests=extra,
-                  **compare(urls, filled, requests))
+                  **compare(urls, filled, requests), received=received(requests))
 
     model_missed, real_missed, kept_matters, judged = [], {}, [], 0
     for case in cases:
@@ -399,8 +405,11 @@ def problems(report, expected):
     for name, suite in report.items():
         section = expected if name == 'extended' else expected[name]
         listed = set(section.get('not_reached_by_crawler') or ())
-        found += [f'{name}: {case} did not arrive from the shipped crawler file: {why}'
-                  for case, why in suite['shipped']['not_arrived'].items()]
+        for run in ('shipped', 'attack'):
+            found += [f'{name}, {run} file: {case} did not arrive: {why}'
+                      for case, why in suite[run]['not_arrived'].items()]
+            found += [f"{name}, {run} file: differs from the model in {part}: {', '.join(cases)}"
+                      for part, cases in suite[run]['differences'].items()]
         for what, actual in (('the real crawler', set(suite['real_not_reached'])),
                              ('the model', set(suite['model_not_reached']))):
             found += [f'{name}: {case} is not reached by {what}, and not listed in expected.yaml'
