@@ -1,8 +1,9 @@
 """Components, cases, manifests and the labelling rule."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
-import yaml
+from generator.strict_yaml import load as load_yaml
+from generator.validate import check_component, check_manifest, check_release
 
 ROOT = Path(__file__).resolve().parent
 KINDS = ('handlers', 'helpers', 'sources', 'flows', 'sinks', 'pages')
@@ -56,10 +57,10 @@ class Case:
 def parse_component(kind, path):
     """A component file is a YAML header between '---' lines, then the template."""
     text = path.read_text(encoding='utf-8')
-    if not text.startswith('---\n'):
+    header, end, body = text[4:].partition('\n---\n')
+    if not text.startswith('---\n') or not end:
         raise ValueError(f'{path}: missing YAML header')
-    header, body = text[4:].split('\n---\n', 1)
-    return Component(kind, path.name.split('.')[0], yaml.safe_load(header) or {}, body)
+    return Component(kind, path.name.split('.')[0], load_yaml(header, path) or {}, body)
 
 
 def load_components(root=ROOT / 'components'):
@@ -67,16 +68,21 @@ def load_components(root=ROOT / 'components'):
     for kind in KINDS:
         for path in sorted((root / kind).glob('*.j2')):
             library.add(parse_component(kind, path))
+    for kind in KINDS:
+        for name in library.names(kind):
+            check_component(library.get(kind, name), library)
     return library
 
 
 def load_manifest(path):
     """Return (release information, cases). A manifest may extend another one."""
-    data = yaml.safe_load(Path(path).read_text(encoding='utf-8'))
+    data = load_yaml(Path(path).read_text(encoding='utf-8'), path)
+    check_manifest(Path(path).name, data, [f.name for f in fields(Case)])
     release, cases = {}, []
     if 'extends' in data:
         release, cases = load_manifest(Path(path).parent / data['extends'])
     release = {**release, **data.get('release', {})}
+    check_release(Path(path).name, release)     # after 'extends': keys may be inherited
     cases += [Case(**entry) for entry in data['cases']]
     numbers = [case.number for case in cases]
     if len(numbers) != len(set(numbers)):

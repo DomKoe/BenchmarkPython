@@ -141,7 +141,7 @@ def test_combinations_the_review_corrected(source, flow, sink, category, vulnera
     ('session', 'none', True),
     ('session_param', 'assign', True),
     ('session_discarded_other_key', 'none', True),
-    ('session_flag_discarded_read', 'assign', False),
+    ('session_unwrapped_discarded_stored', 'none', False),
 ])
 def test_a_safe_trust_boundary_case_needs_a_handler_that_stores_nothing(source, flow, refused,
                                                                         tmp_path):

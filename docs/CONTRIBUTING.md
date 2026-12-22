@@ -48,6 +48,16 @@ A source can set its own probe values per category with `probe:`. Values the sin
 sets take precedence. Record every changed label in
 [label-changes.md](label-changes.md); a test compares the list.
 
+## Checks on headers, manifests and pairings
+
+A header or manifest entry with an unknown key or a bad value is refused; the
+allowed ones are listed in `generator/validate.py`. So is a component no case
+uses, unless `UNUSED` there names it with a reason. A source template assigns
+`param`, unless its header says `gives: bar` (only with the flow `none`),
+`gives: stream` or `flag: <expression>` (only with a sink that has
+`takes_flag:`). [coverage.md](coverage.md) lists the combinations the suites
+have.
+
 ## Error branches
 
 A safe case only counts as confirmed if the sink accepts a harmless value. These

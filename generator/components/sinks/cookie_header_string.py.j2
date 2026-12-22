@@ -1,5 +1,5 @@
 ---
-{category: securecookie, safety: unsafe, decides: flow, needs_cross_site: true}
+{category: securecookie, safety: unsafe, decides: flow, needs_cross_site: true, takes_flag: set_cookie}
 ---
 		RESPONSE = make_response(RESPONSE)
 		RESPONSE.headers.add('Set-Cookie', set_cookie)

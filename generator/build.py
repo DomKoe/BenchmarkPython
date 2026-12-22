@@ -1,8 +1,7 @@
 """Assemble every artefact of a suite from its manifest."""
 from pathlib import Path
 
-import yaml
-
+from generator.categories import load_categories
 from generator.model import ROOT, label, load_components, load_manifest
 from generator.render import render_case, render_module, render_page, render_text
 
@@ -11,10 +10,6 @@ TEMPLATES = ROOT / 'templates'
 
 def _template(name):
     return (TEMPLATES / name).read_text(encoding='utf-8')
-
-
-def load_categories():
-    return yaml.safe_load((ROOT / 'categories.yaml').read_text(encoding='utf-8'))
 
 
 def layout(release):
@@ -40,6 +35,43 @@ def check_handler(case, library, category, rule):
                          'so a trust boundary case cannot be safe')
 
 
+def check_pairing(case, library):
+    """Refuse a source, flow and sink that would not run or would be mislabelled."""
+    try:
+        source = library.get('sources', case.source).meta
+        flow = library.get('flows', case.flow)
+        sink = library.get('sinks', case.sink)
+    except KeyError as error:
+        raise ValueError(f'{case.name}: {error.args[0]}') from None
+
+    def refuse(why):
+        raise ValueError(f'{case.name}: {case.source}, {case.flow}, {case.sink}: {why}')
+
+    flag, takes = source.get('flag'), sink.meta.get('takes_flag')
+    if flag or takes:
+        if not (flag and takes and case.flow == 'none'):
+            refuse("a flag source, a flag sink and the flow 'none' only go together")
+        if takes == 'set_cookie' and flag != 'set_cookie':
+            refuse('the sink reads set_cookie, which the source does not set')
+        if takes == 'sink0' and (flag == 'set_cookie' or case.params.get('sink0') != flag):
+            refuse(f'sink0 must be the flag the source sets, {flag!r}')
+        return
+    gives = source.get('gives', 'param')
+    if case.flow == 'none':
+        if gives != 'bar':
+            refuse("the flow 'none' needs a source that assigns bar")
+    elif gives == 'bar':
+        refuse(f'the flow {case.flow!r} needs a source that assigns param')
+    # A stream has no text to transform; only some sinks read it.
+    if gives == 'stream' and (case.flow != 'direct'
+                              or ('value @}' in sink.body and 'io.IOBase' not in sink.body)):
+        refuse("a stream needs the flow 'direct' and a sink that reads a stream")
+    helper = flow.meta.get('helper')
+    code = flow.body + (library.get('helpers', helper).body if helper else '')
+    if source.get('asynchronous') and 'asyncio.run(' in code:
+        refuse('asyncio.run cannot be called in an async handler')
+
+
 def build(manifest, library=None):
     """Return {repository relative path: file content} for a manifest."""
     library = library or load_components()
@@ -53,6 +85,7 @@ def build(manifest, library=None):
                             else ('module.py.j2', ''))
     files, crawler, openapi, results, index = {}, [], [], [], {}
     for case in sorted(cases, key=lambda c: c.number):
+        check_pairing(case, library)
         sink = library.get('sinks', case.sink).meta
         category = sink['category']
         if case.group.rsplit('-', 1)[0] != category:
