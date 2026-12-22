@@ -20,18 +20,6 @@ not_verifiable:
   BenchmarkTest01299: *victim
 
 not_reached_by_crawler:
-  BenchmarkTest00610: &slash >-
-    The probe has `/` in a header name, which RFC 9110 does not allow. The
-    verifier's model of the crawler refuses such names; the real crawler was not
-    tested.
-  BenchmarkTest00612: *slash
-  BenchmarkTest00613: *slash
-  BenchmarkTest00615: *slash
-  BenchmarkTest00618: *slash
-  BenchmarkTest00619: *slash
-  BenchmarkTest00620: *slash
-  BenchmarkTest00654: *slash
-  BenchmarkTest00655: *slash
   BenchmarkTest01235: &upload >-
     The case reads a file upload, which the BenchmarkUtils crawler cannot send;
     see [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28).

@@ -119,7 +119,8 @@ def generated(results, expected):
         '## Reach through the crawler file',
         wrap('Every confirmed vulnerable case is replayed using only its entry in '
              '`data/benchmark-crawler-http.xml`, built the way the BenchmarkUtils crawler '
-             f'builds requests. Not exercised: {len(not_reached)}.'),
+             f'builds requests ([crawler-results.md](crawler-results.md) compares this with '
+             f'the real crawler). Not exercised: {len(not_reached)}.'),
         by_reason(not_reached, expected['not_reached_by_crawler']),
         '## Not verifiable',
         by_reason(not_verifiable, expected['not_verifiable']),
