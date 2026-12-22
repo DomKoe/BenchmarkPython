@@ -69,8 +69,9 @@ Add at least one vulnerable and one safe case for each new component.
 - The BenchmarkUtils crawler sends form, query, cookie and header parameters,
   and JSON bodies for entries of type `SPRINGWS`. JSON cases are therefore sent;
   this is checked with the verifier's model of the crawler, not yet by running
-  the real crawler. In a JSON body the crawler escapes only `"`, so a value with
-  a backslash or a line break does not arrive unchanged.
+  the real crawler. In a JSON body the crawler escapes only `"`, so the crawler
+  file stores backslashes, line breaks and tabs already JSON-escaped. A tool
+  that puts its own value in that place has to escape them the same way.
 - It cannot send file uploads, so upload cases are reached only through their
   web page or `openapi.yaml`. Tracked in
   [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28).

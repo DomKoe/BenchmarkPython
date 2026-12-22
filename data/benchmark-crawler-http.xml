@@ -5173,10 +5173,10 @@
     <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01256" tcName="BenchmarkTest01256" tcType="SERVLET">
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01257" tcName="BenchmarkTest01257" tcType="SPRINGWS">
-        <formparam name="BenchmarkTest01257" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;&#10;&#9;&lt;test xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;&#10;&#9;xsi:noNamespaceSchemaLocation=&quot;test.xsd&quot;&gt;Hello from Venus&lt;/test&gt;"/>
+        <formparam name="BenchmarkTest01257" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;\n\t&lt;test xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;\n\txsi:noNamespaceSchemaLocation=&quot;test.xsd&quot;&gt;Hello from Venus&lt;/test&gt;"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01258" tcName="BenchmarkTest01258" tcType="SPRINGWS">
-        <formparam name="BenchmarkTest01258" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;&#10;&#9;&lt;test xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;&#10;&#9;xsi:noNamespaceSchemaLocation=&quot;test.xsd&quot;&gt;Hello from Venus&lt;/test&gt;"/>
+        <formparam name="BenchmarkTest01258" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;\n\t&lt;test xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;\n\txsi:noNamespaceSchemaLocation=&quot;test.xsd&quot;&gt;Hello from Venus&lt;/test&gt;"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01259" tcName="BenchmarkTest01259" tcType="SERVLET">
         <header name="X-BenchmarkTest01259-Flag" value="&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; standalone=&quot;yes&quot;?&gt;&#10;&#9;&lt;test xmlns:xsi=&quot;http://www.w3.org/2001/XMLSchema-instance&quot;&#10;&#9;xsi:noNamespaceSchemaLocation=&quot;test.xsd&quot;&gt;Hello from Venus&lt;/test&gt;"/>

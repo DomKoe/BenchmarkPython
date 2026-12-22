@@ -1,4 +1,5 @@
 """The API description must send each value the way its source reads it."""
+import json
 from xml.dom import minidom
 
 import pytest
@@ -6,7 +7,7 @@ import yaml
 
 from generator.build import build, manifest_path
 from generator.model import load_components, load_manifest
-from verify.probe import crawler_request
+from verify.probe import crawler_entries, crawler_request
 
 # send channel of a source -> (method, where OpenAPI must describe the value)
 EXPECTED = {
@@ -62,7 +63,7 @@ def test_json_cases_give_the_crawler_a_parameter():
         assert entry.getAttribute('tcType') == 'SPRINGWS', case.name
         params = [(n.getAttribute('name'), n.getAttribute('value'))
                   for n in entry.getElementsByTagName('formparam')]
-        assert params == [(case.name, case.default)], case.name
+        assert [name for name, _ in params] == [case.name], case.name
 
 
 def test_crawler_request_for_springws_builds_json_as_the_crawler_does():
@@ -78,3 +79,30 @@ def test_crawler_request_for_springws_builds_json_as_the_crawler_does():
     assert request['query_string'] == ''
     # Only the double quote is escaped; the backslash goes out as it is.
     assert request['data'] == f'{{"{case.name}":"a\\"b\\c","other":"x"}}'.encode()
+
+
+def test_springws_entries_give_the_server_the_default_value():
+    """Build each body from the XML as SpringTestCaseRequest does, then parse it."""
+    entries = crawler_entries()
+    _, cases = load_manifest(manifest_path('extended'))
+    cases = {case.name: case for case in cases}
+    spring = {name: entry for name, entry in entries.items() if entry['tcType'] == 'SPRINGWS'}
+    assert spring
+    for name, entry in spring.items():
+        body = '{' + ','.join('"%s":"%s"' % (key, value.replace('"', '\\"'))
+                              for key, value in entry['formparam']) + '}'
+        try:
+            parsed = json.loads(body)
+        except json.JSONDecodeError as error:
+            pytest.fail(f'{name}: {error}')
+        assert parsed == {name: cases[name].default}, name
+
+
+def test_crawler_request_finds_the_slot_of_an_escaped_default():
+    _, cases = load_manifest(manifest_path('extended'))
+    case = next(case for case in cases if case.page == 'json_post' and '\n' in case.default)
+    entry = crawler_entries()[case.name]
+
+    request = crawler_request(entry, case, 'PROBE')
+
+    assert request['data'] == f'{{"{case.name}":"PROBE"}}'.encode()

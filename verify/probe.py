@@ -87,6 +87,13 @@ def crawler_entries():
         for test in document.getElementsByTagName('benchmarkTest')}
 
 
+def json_escaped(text):
+    """A default as a SPRINGWS entry carries it: the crawler escapes only '"'."""
+    for plain, escaped in (('\\', '\\\\'), ('\n', '\\n'), ('\r', '\\r'), ('\t', '\\t')):
+        text = text.replace(plain, escaped)
+    return text
+
+
 def crawler_request(entry, case, value):
     """What the BenchmarkUtils crawler would send, with value in the case's slot.
 
@@ -95,13 +102,14 @@ def crawler_request(entry, case, value):
     except for SPRINGWS: always POST, a JSON body and no query string.
     """
     spring = entry['tcType'] == 'SPRINGWS'
+    default = json_escaped(case.default) if spring else case.default
     filled, found = {}, False
     for kind in PARAMETER_KINDS:
         filled[kind] = []
         for name, current in ([] if spring and kind == 'getparam' else entry[kind]):
-            if current == case.name and name == case.default:
+            if current == case.name and name == default:
                 name, found = value, True
-            elif current == case.default and current != '':
+            elif current == default and current != '':
                 current, found = value, True
             filled[kind].append((name, current))
     if not found:
