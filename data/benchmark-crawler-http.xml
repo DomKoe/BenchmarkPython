@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<benchmarkSuite testsuite="benchmark" version="0.2">
+<benchmarkSuite testsuite="benchmark" version="0.3">
     <benchmarkTest URL="https://localhost:8443/benchmark/pathtraver-00/BenchmarkTest00001" tcName="BenchmarkTest00001" tcType="SERVLET">
         <cookie name="BenchmarkTest00001" value="Filename"/>
     </benchmarkTest>

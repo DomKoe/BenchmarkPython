@@ -19,9 +19,13 @@ REPO = Path.cwd()
 sys.path.insert(0, str(REPO))
 
 from generator.build import load_categories, manifest_path        # noqa: E402
-from generator.model import label, load_components, load_manifest  # noqa: E402
+from generator.model import label, load_components, load_manifest, meta  # noqa: E402
 
 TOKEN = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
+# What the shipped server accepts as a header name: printable ASCII without ':'
+# (it ends the name) and '_' (dropped). This is wider than TOKEN, the characters
+# RFC 9110 allows. Checked against the server in tests/test_verify.py.
+SERVED_NAME = re.compile(r'^[!-9;-^`-~]+$')
 WEAK_RANDOM = ('random', 'getrandbits', 'normalvariate', 'randbytes', 'randint')
 
 
@@ -53,8 +57,8 @@ def request_for(case, source, value):
     elif kind == 'header':
         headers[name] = value
     elif kind == 'header_name':
-        if not TOKEN.match(value):
-            raise CannotSend('a header name may only contain token characters')
+        if not SERVED_NAME.match(value):
+            raise CannotSend('the server does not accept these characters in a header name')
         headers[value] = name
     elif kind == 'referer':
         headers['Referer'] = value
@@ -133,13 +137,22 @@ def crawler_request(entry, case, value):
     return request
 
 
+def as_received(source, text):
+    """The text as the handler sees it: the server title-cases header names."""
+    return text.title() if source['send'] == 'header_name' else text
+
+
 def observe(app, case, source, value, probe, check, request=None):
     """Send value once; return (exploit observed, HTTP status, body)."""
     called = []
     originals = {f: getattr(random, f) for f in WEAK_RANDOM}
     stored = REPO / 'testfiles' / 'passwordFile.txt'
-    marker = REPO / f'probe-{case.number}'
+    marker = REPO / as_received(source, f'probe-{case.number}')
     marker.unlink(missing_ok=True)
+    target = REPO / 'helpers' / 'resources' / 'xxe.txt'
+    if source['send'] == 'header_name' and target.exists():
+        # A file outside testfiles/ whose name survives the title-casing.
+        (REPO / as_received(source, target.name)).write_bytes(target.read_bytes())
     stored.write_text('')
     client = app.test_client()
     request = request or request_for(case, source, value)
@@ -158,7 +171,11 @@ def observe(app, case, source, value, probe, check, request=None):
 
     if check == 'body':
         expected = probe['expect']
-        hit = all(text in body for text in ([expected] if isinstance(expected, str) else expected))
+        expected = [expected] if isinstance(expected, str) else expected
+        if source['send'] == 'header_name':     # the name's letter case is lost
+            hit = all(text.lower() in body.lower() for text in expected)
+        else:
+            hit = all(text in body for text in expected)
     elif check == 'redirect':
         hit = response.headers.get('Location', '').startswith(probe['expect'])
     elif check == 'session':
@@ -188,7 +205,9 @@ def prepare(case, library, categories):
     """The components' probe settings and the payload for one case."""
     sink = library.get('sinks', case.sink).meta
     source = library.get('sources', case.source).meta
-    probe = {**categories[sink['category']]['probe'], **sink.get('probe', {})}
+    # A source may need its own payload; a payload the sink sets still wins.
+    probe = {**categories[sink['category']]['probe'],
+             **source.get('probe', {}).get(sink['category'], {}), **sink.get('probe', {})}
     payload = probe['payload'].replace('{case}', str(case.number)).replace('@root', str(REPO))
     if payload == '@pickle':
         payload = base64.urlsafe_b64encode(pickle.dumps(_Pickled())).decode()
@@ -229,11 +248,16 @@ def rejects_harmless(app, case, library, categories):
     return send_harmless(app, case, source, sink, probe)[1] is not None
 
 
-def verify(app, case, library, categories):
+def verify(app, case, library, categories, rule='pattern'):
     """Return (outcome, detail): confirmed, contradicted or not verifiable."""
     sink, source, probe, payload = prepare(case, library, categories)
-    vulnerable = label(case, library)
+    vulnerable = label(case, library, rule)
+    source = meta(library, 'sources', case.source, rule)
+    flow = meta(library, 'flows', case.flow, rule)
     try:
+        if (sink.get('needs_cross_site') and source['controllable']
+                and not source.get('cross_site', True)):
+            raise CannotSend('an attacker cannot send this in a victim request')
         if source['send'] == 'header_name' and sink['category'] == 'deserialization':
             raise CannotSend('header names lose their letter case, which the payload needs')
         hit, status, _ = observe(app, case, source, payload, probe, probe['check'])
@@ -246,8 +270,7 @@ def verify(app, case, library, categories):
                 if rejected:
                     problem = ''            # as declared
             if problem:
-                if rejected and not (source['controllable'] and library.get(
-                        'flows', case.flow).meta['taint'] == 'preserves'):
+                if rejected and not (source['controllable'] and flow['taint'] == 'preserves'):
                     problem += '; the client value never reaches the sink'
                 return 'not verifiable', problem
     except CannotSend as reason:
@@ -259,9 +282,9 @@ def verify(app, case, library, categories):
     return 'contradicted', f'labelled {"vulnerable" if vulnerable else "safe"}, status {status}'
 
 
-def examine(app, case, library, categories):
+def examine(app, case, library, categories, rule='pattern'):
     """Return (outcome, detail, rejects): verify(), and whether every input is refused."""
-    outcome, detail = verify(app, case, library, categories)
+    outcome, detail = verify(app, case, library, categories, rule)
     if not library.get('sinks', case.sink).meta.get('rejects_all'):
         return outcome, detail, False
     try:
@@ -291,12 +314,13 @@ def main():
     from app import app
 
     library, categories = load_components(), load_categories()
-    _, cases = load_manifest(manifest_path('extended'))
+    release, cases = load_manifest(manifest_path('extended'))
+    rule = release.get('labelling', 'pattern')
     entries, results, rejecting = crawler_entries(), [], []
     for case in cases:
-        outcome, detail, rejects = examine(app, case, library, categories)
+        outcome, detail, rejects = examine(app, case, library, categories, rule)
         results.append(dict(case=case.name, source=case.source, flow=case.flow, sink=case.sink,
-                            vulnerable=label(case, library), outcome=outcome, detail=detail))
+                            vulnerable=label(case, library, rule), outcome=outcome, detail=detail))
         if results[-1]['vulnerable'] and outcome == 'confirmed':
             results[-1]['crawler'] = reachable_by_crawler(
                 app, case, library, categories, entries[case.name])

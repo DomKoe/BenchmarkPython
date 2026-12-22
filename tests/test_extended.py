@@ -2,12 +2,18 @@
 import ast
 import re
 
-from conftest import ROOT, expected_results
+from conftest import RESULTS, ROOT, expected_results
 from generator.build import build, manifest_path
-from generator.model import load_manifest
+from generator.model import label, load_components, load_manifest
 from test_baseline import meaning, original
 
 ADDED = range(1231, 1301)
+# Every label that differs from the pattern rule. Reasons: docs/label-changes.md
+CHANGED = {1291, 1293, 1295, 1299}
+
+
+def rows(text):
+    return [line.split(',') for line in text.splitlines() if not line.startswith('#')]
 
 
 def test_added_cases_keep_their_code_and_labels():
@@ -15,13 +21,33 @@ def test_added_cases_keep_their_code_and_labels():
     for number in ADDED:
         path = f'testcode/BenchmarkTest{number:05d}.py'
         assert ast.dump(ast.parse(built[path])) == meaning(path, original(path)), path
-    old = original('expectedresults-0.1.csv').splitlines()[1:]
-    assert built['expectedresults-0.2.csv'].splitlines()[1:len(old) + 1] == old
+    old = rows(original('expectedresults-0.1.csv'))
+    new = rows(built[RESULTS])[:len(old)]
+    assert [row[:2] + row[3:] for row in new] == [row[:2] + row[3:] for row in old]
+    assert {int(a[0][-5:]) for a, b in zip(new, old) if a != b} == {
+        number for number in CHANGED if number <= len(old)}
+
+
+def test_changed_labels_are_exactly_the_recorded_ones():
+    library = load_components()
+    release, cases = load_manifest(manifest_path('extended'))
+    assert release['labelling'] == 'exploitability'
+    pattern = {case.name: label(case, library) for case in cases}
+    committed = expected_results()
+    changed = {case.number for case in cases if committed[case.name][1] != pattern[case.name]}
+    assert changed == CHANGED
+    recorded = (ROOT / 'docs' / 'label-changes.md').read_text(encoding='utf-8')
+    assert all(f'{number:05d}' in recorded for number in CHANGED)
+
+
+def test_the_baseline_keeps_the_pattern_rule():
+    release, _ = load_manifest(manifest_path('baseline'))
+    assert 'labelling' not in release
 
 
 def test_every_case_is_in_every_artefact():
     built = build(manifest_path('extended'))
-    cases = set(re.findall(r'^(BenchmarkTest\d+),', built['expectedresults-0.2.csv'], re.M))
+    cases = set(re.findall(r'^(BenchmarkTest\d+),', built[RESULTS], re.M))
     _, listed = load_manifest(manifest_path('extended'))
     assert cases == {case.name for case in listed}
 

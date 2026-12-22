@@ -84,15 +84,37 @@ def load_manifest(path):
     return release, cases
 
 
-def label(case, library):
+LABEL_RULES = ('pattern', 'exploitability')
+
+
+def meta(library, kind, name, rule='pattern'):
+    """A component's header; its 'exploitability' part applies only under that rule."""
+    if rule not in LABEL_RULES:
+        raise ValueError(f'unknown labelling rule {rule!r}')
+    header = library.get(kind, name).meta
+    if rule == 'exploitability':
+        header = {**header, **header.get('exploitability', {})}
+    return header
+
+
+def attacker_can_deliver(source, sink):
+    """Can an attack on this sink travel through this source?"""
+    if set(sink.get('needs', [])) & set(source.get('cannot_carry', [])):
+        return False
+    return not sink.get('needs_cross_site') or source.get('cross_site', True)
+
+
+def label(case, library, rule='pattern'):
     """True if the case is vulnerable. Derived from the components, never stored."""
-    sink = library.get('sinks', case.sink).meta
+    sink = meta(library, 'sinks', case.sink, rule)
     if sink['safety'] != 'unsafe':
         return False
     if sink.get('decides', 'flow') == 'sink':
         return True
-    source = library.get('sources', case.source).meta
-    flow = library.get('flows', case.flow).meta
+    source = meta(library, 'sources', case.source, rule)
+    flow = meta(library, 'flows', case.flow, rule)
+    if rule == 'exploitability' and not attacker_can_deliver(source, sink):
+        return False
     return (source['controllable']
             and flow['taint'] == 'preserves'
             and flow.get('transform') not in sink.get('neutralised_by', []))

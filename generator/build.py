@@ -26,6 +26,7 @@ def build(manifest, library=None):
     library = library or load_components()
     categories = load_categories()
     release, cases = load_manifest(manifest)
+    rule = release.get('labelling', 'pattern')
     files, crawler, openapi, results, index = {}, [], [], [], {}
     for case in sorted(cases, key=lambda c: c.number):
         sink = library.get('sinks', case.sink).meta
@@ -38,7 +39,7 @@ def build(manifest, library=None):
         files[f'templates/web/{case.group}/{case.name}.html'] = page
         crawler.append(crawler_entry)
         openapi.append(openapi_entry)
-        results.append(f"{case.name},{category},{str(label(case, library)).lower()},"
+        results.append(f"{case.name},{category},{str(label(case, library, rule)).lower()},"
                        f"{categories[category]['cwe']}\n")
         query = library.get('sources', case.source).meta.get('index_query', True)
         link = f'{case.group}/{case.name}' + (f'.html?{case.name}=SafeText' if query else '')

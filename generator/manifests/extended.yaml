@@ -1,6 +1,6 @@
 # The committed suite: the baseline plus 70 added cases.
 extends: baseline.yaml
-release: {version: '0.2', date: '2026-12-22'}
+release: {version: '0.3', date: '2026-12-22', labelling: exploitability}
 cases:
 - {number: 1231, group: sqli-00, source: session, flow: none, sink: sqli_string_format, page: session_header, default: bar, params: {}, header: added}
 - {number: 1232, group: sqli-00, source: session_discarded_other_key, flow: none, sink: sqli_string_format, page: session_header, default: bar, params: {}, header: added}

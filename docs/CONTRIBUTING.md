@@ -12,9 +12,9 @@ file, `openapi.yaml` or the expected results by hand: CI rejects the difference.
 
 | Folder in `generator/components` | Header fields |
 |---|---|
-| `sources/` | `controllable`: can the client choose the value? `send`: how the probe delivers it. Optional `handler`, `helper`. |
+| `sources/` | `controllable`: can the client choose the value? `send`: how the probe delivers it. Optional `handler`, `helper`, `cannot_carry`, `cross_site`, `probe`. |
 | `flows/` | `taint`: `preserves` or `drops`. Optional `transform` (`html-escape`), `probe_padding`. |
-| `sinks/` | `category`, `safety`: `safe` or `unsafe`. Optional `decides`, `neutralised_by`, `probe`, `error_text`, `success_text`, `rejects_all`. |
+| `sinks/` | `category`, `safety`: `safe` or `unsafe`. Optional `decides`, `neutralised_by`, `probe`, `error_text`, `success_text`, `rejects_all`, `needs`, `needs_cross_site`. |
 
 Each file is a YAML header between `---` lines followed by the code. Placeholders
 are written `{@ test @}` (test name) and `{@ value @}` (the variable that leaves
@@ -24,6 +24,24 @@ the flow). A missing placeholder value stops generation.
 unsafe, the source is controllable, the flow preserves the value and nothing
 neutralises it. A sink with `decides: sink` (hashing, randomness, the fixed
 cookie flags) is vulnerable whenever it is unsafe.
+
+## Can an attacker deliver it?
+
+The extended manifest sets `labelling: exploitability`, which adds these header
+fields to the rule. The baseline does not set it, so 0.1 never changes.
+
+- `needs` (sink) and `cannot_carry` (source): what the attack needs and what the
+  source loses. `separator` is `/`, `case` is the letter case. If both name the
+  same property, the case is safe.
+- `needs_cross_site: true` (sink): the attack only harms the person sending the
+  request. With a source marked `cross_site: false`, which another site cannot
+  make a browser send, the case is safe.
+- `exploitability:` (any component): fields that replace the header's own under
+  this rule only, for example `exploitability: {safety: safe}`.
+
+A source can set its own probe values per category with `probe:`. Values the sink
+sets take precedence. Record every changed label in
+[label-changes.md](label-changes.md); a test compares the list.
 
 ## Error branches
 
@@ -101,5 +119,6 @@ Add at least one vulnerable and one safe case for each new component.
 - It cannot send file uploads, so upload cases are reached only through their
   web page or `openapi.yaml`. Tracked in
   [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28).
-- HTTP header names cannot carry characters such as `/` or `:`, and their letter
-  case is not preserved. Cases that read a header *name* cannot all be verified.
+- The bundled server title-cases HTTP header names and does not accept `:` or `_`
+  in them. It does accept `/`, which RFC 9110 does not allow. Cases that read a
+  header *name* cannot all be verified.

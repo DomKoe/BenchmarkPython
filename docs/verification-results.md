@@ -1,23 +1,31 @@
-# Verification results, extended suite 0.2
+# Verification results, extended suite 0.3
 
 Produced on 2026-12-22 with `verify/run.sh`: every case is sent a probe inside a
 container without network access.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 1,215 |
+| Confirmed | 1,224 |
 | Contradicted | 0 |
-| Not verifiable | 85 |
+| Not verifiable | 76 |
 
 Every unsafe sink, controllable source and value-preserving flow was confirmed
-by at least one vulnerable case, so each probe path is known to work.
+by at least one vulnerable case, so each probe path is known to work. The
+exceptions are the four sources `header_flag`, `header_flag_helper`,
+`header_flag_string` and `session_flag`: their only cases are now labelled safe.
 
 ## Reach through the crawler file
 
 Every confirmed vulnerable case was replayed using only its entry in
 `data/benchmark-crawler-http.xml`, built the way the BenchmarkUtils crawler
-builds requests. All were exercised except these 8 upload cases: 01235, 01245,
-01255, 01265, 01275, 01281, 01289 and 01297. JSON cases are now sent; this is
+builds requests. All were exercised except 17:
+
+- 8 upload cases: 01235, 01245, 01255, 01265, 01275, 01281, 01289 and 01297.
+- 9 header-name cases: 00610, 00612, 00613, 00615, 00618, 00619, 00620, 00654 and
+  00655. Their probe has `/` in a header name, which RFC 9110 does not allow. The
+  model of the crawler refuses such names; the real crawler was not tested.
+
+JSON cases are now sent; this is
 checked with the verifier's model of the crawler, not yet by running the real
 crawler.
 
@@ -43,7 +51,7 @@ crawler.
 
 ## Not verifiable
 
-The report gives a reason for each case. There are two groups.
+The report gives a reason for each case. There are three groups.
 
 **68 safe cases whose sink always takes its error path.** By the declared source
 and flow, the client value does not reach the sink. The sink gets a fixed value
@@ -61,21 +69,21 @@ works. The labels are unchanged; nothing observed speaks against them.
 | `xxe_default_parser` | 6 |
 | `xxe_external_entities_on` | 12 |
 
-**17 cases that read their value from an HTTP header *name*.** The probe payload
-contains characters a name cannot carry, or needs its letter case preserved. Some
-are labelled vulnerable (for example 00654 and 00655, open redirect), and an
-attack through a header name looks impossible there. These labels are unchanged
-and should be reviewed in milestone 2.
+**4 cases that read their value from an HTTP header *name*** (00657 to 00660). The
+server changes the letter case of names and does not accept some characters the
+probes contain. 00657 is labelled vulnerable; whether an attack is possible there
+was not determined.
+
+**4 cookie cases an attacker cannot trigger** (01291, 01293, 01295, 01299). The
+victim's request would need a custom header, which another site cannot add. They
+are labelled safe since 0.3; see [label-changes.md](label-changes.md).
 
 ## Observations for review
 
-- **Added secure cookie cases:** confirmed mechanically, but they depend on a
-  request header that an attacker normally cannot set on a victim's request.
 - **`path_pathlib_read_contained` and `path_pathlib_exists_contained`:** they
   compare a resolved absolute path with a relative one, so they reject every
   input, including valid ones. The "safe" label holds for that reason. The 29
-  cases are listed separately in the report; 00616 and 00617 are among them and
-  are also not verifiable, because their probe cannot be sent in a header name.
+  cases are listed separately in the report.
 - **`path_file_uri_open`:** one of its error branches answers nothing, so
   it declares a `success_text`, which the harmless request must produce.
 - **Added upload cases:** the BenchmarkUtils crawler cannot send their input. A

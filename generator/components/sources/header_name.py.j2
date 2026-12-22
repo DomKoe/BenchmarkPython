@@ -1,5 +1,5 @@
 ---
-{controllable: true, send: header_name}
+{controllable: true, send: header_name, cannot_carry: [case], probe: {pathtraver: {payload: '../xxe.txt'}, redirect: {payload: '//evil.example', expect: '//evil.example'}}}
 ---
 		RESPONSE = ""
 
