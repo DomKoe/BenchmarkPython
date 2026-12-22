@@ -11,11 +11,15 @@ without network access.
 
 ## Components
 
-Unsafe sinks, controllable sources and value-preserving flows without a
-confirmed vulnerable case, so that their probe path is not shown to work:
-`sources/header_flag`, `sources/header_flag_helper`,
-`sources/header_flag_string`, `sources/session_flag`,
-`sinks/cookie_header_string`.
+Every unsafe sink, controllable source and value-preserving flow should be
+confirmed by at least one vulnerable case, so that its probe path is known to
+work.
+
+No such case, because all their cases are labelled safe: `sources/header_flag`,
+`sources/header_flag_helper`, `sources/header_flag_string`,
+`sources/session_flag`, `sinks/cookie_header_string`.
+
+Vulnerable cases, but none confirmed: none.
 
 Components without a confirmed case of either label: `sources/header_flag`,
 `sources/header_flag_helper`, `sources/header_flag_string`,

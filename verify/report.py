@@ -62,16 +62,22 @@ def by_reason(names, reasons):
 
 
 def without_vulnerable_case(cases):
-    """Components with no confirmed vulnerable case, though one could be expected."""
+    """Components with no confirmed vulnerable case, though one could be expected.
+
+    Returns two texts: those whose cases are all labelled safe, and those that
+    have vulnerable cases of which none is confirmed.
+    """
     library = load_components()
     rule = load_manifest(manifest_path('extended'))[0].get('labelling', 'pattern')
-    missing = []
+    all_safe, unconfirmed = [], []
     for kind, (field, value) in NEEDS_PROBE.items():
         key = kind[:-1]
         confirmed = {r[key] for r in cases if r['vulnerable'] and r['outcome'] == 'confirmed'}
-        missing += [f'`{kind}/{name}`' for name in sorted({r[key] for r in cases} - confirmed)
-                    if meta(library, kind, name, rule)[field] == value]
-    return ', '.join(missing) or 'none'
+        vulnerable = {r[key] for r in cases if r['vulnerable']}
+        for name in sorted({r[key] for r in cases} - confirmed):
+            if meta(library, kind, name, rule)[field] == value:
+                (unconfirmed if name in vulnerable else all_safe).append(f'`{kind}/{name}`')
+    return tuple(', '.join(names) or 'none' for names in (all_safe, unconfirmed))
 
 
 def generated(results, expected):
@@ -84,6 +90,7 @@ def generated(results, expected):
     # Only a case confirmed by observing what its sink receives carries a detail.
     observed = [r for r in cases if r['outcome'] == 'confirmed' and r['detail']]
     unconfirmed = ', '.join(f'`{n}`' for n in results['unconfirmed_components']) or 'none'
+    all_safe, never_confirmed = without_vulnerable_case(cases)
     blocks = [
         f"# Verification results, extended suite {release['version']}",
         wrap('Produced with `verify/run.sh`: every case is sent a probe inside a container '
@@ -97,9 +104,11 @@ def generated(results, expected):
         blocks.append(wrap(f'Contradicted cases: {numbers(contradicted)}.'))
     blocks += [
         '## Components',
-        wrap('Unsafe sinks, controllable sources and value-preserving flows without a '
-             'confirmed vulnerable case, so that their probe path is not shown to work: '
-             f'{without_vulnerable_case(cases)}.'),
+        wrap('Every unsafe sink, controllable source and value-preserving flow should be '
+             'confirmed by at least one vulnerable case, so that its probe path is known to '
+             'work.'),
+        wrap(f'No such case, because all their cases are labelled safe: {all_safe}.'),
+        wrap(f'Vulnerable cases, but none confirmed: {never_confirmed}.'),
         wrap(f'Components without a confirmed case of either label: {unconfirmed}.'),
         '## Reach through the crawler file',
         wrap('Every confirmed vulnerable case is replayed using only its entry in '

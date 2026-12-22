@@ -48,3 +48,15 @@ def test_an_unlisted_case_is_shown_as_unlisted():
 def test_the_marker_must_occur_once(document):
     with pytest.raises(ValueError, match='marker'):
         report.render(document, results(), EXPECTED)
+
+
+def test_components_without_a_vulnerable_case_are_told_apart():
+    def case(source, sink, vulnerable, outcome):
+        return dict(source=source, flow='assign', sink=sink, vulnerable=vulnerable,
+                    outcome=outcome)
+    all_safe, unconfirmed = report.without_vulnerable_case([
+        case('header_flag', 'cookie_computed_flag', False, 'confirmed'),
+        case('form', 'sqli_string_format', True, 'not verifiable')])
+    assert all_safe == '`sources/header_flag`, `sinks/cookie_computed_flag`'
+    assert unconfirmed == ('`sources/form`, `flows/assign`, '
+                           '`sinks/sqli_string_format`')
