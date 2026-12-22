@@ -68,7 +68,9 @@ form_getlist, args_getlist, wrapper_form, json_body_param.
 | after it | ssti | the same pattern |
 | after it | nosqli | the same pattern; each sink that needs structure also gets a string source (S), and is V only with `json_body_param` |
 
-At least 20 cases per category. The exact rows are the manifest.
+At least 20 cases per category. The exact rows are the manifest. Cases 5088 to
+5094 give every safe sink a `json_body_param` case through a flow that passes
+objects on, so that non-string values reach it.
 
 Excluded combinations: `esapi_escape` (encodes `{`, `:`, `/`); flows that do not
 pass an object through, between `json_body_param` and a sink that needs

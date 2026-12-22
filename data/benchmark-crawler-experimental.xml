@@ -328,4 +328,25 @@
     <benchmarkTest URL="https://localhost:8443/benchmark/nosqli-00/BenchmarkTest05087" tcName="BenchmarkTest05087" tcType="SERVLET">
         <cookie name="BenchmarkTest05087" value="User01"/>
     </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssrf-00/BenchmarkTest05088" tcName="BenchmarkTest05088" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05088" value="http://127.0.0.1:5000/status"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssrf-00/BenchmarkTest05089" tcName="BenchmarkTest05089" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05089" value="status"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssti-00/BenchmarkTest05090" tcName="BenchmarkTest05090" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05090" value="SafeText"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssti-00/BenchmarkTest05091" tcName="BenchmarkTest05091" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05091" value="SafeText"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssti-00/BenchmarkTest05092" tcName="BenchmarkTest05092" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05092" value="SafeText"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/nosqli-00/BenchmarkTest05093" tcName="BenchmarkTest05093" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05093" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/nosqli-00/BenchmarkTest05094" tcName="BenchmarkTest05094" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05094" value="User01"/>
+    </benchmarkTest>
 </benchmarkSuite>

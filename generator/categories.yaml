@@ -108,7 +108,7 @@ ssrf:
     - '../probe'
     - 'status/../../probe'
     - 'status&next=http://@target/'
-    - 'file:///etc/hostname'
+    - 'file://@root/helpers/resources/xxe.txt'
     - {url: 'http://@target/'}
     - ['http://@target/probe']
     - [status]

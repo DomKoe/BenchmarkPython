@@ -89,3 +89,10 @@ cases:
 - {number: 5085, group: nosqli-00, source: form, flow: assign, sink: nosqli_regex_escaped, page: checkbox_form, default: 'User01', params: {}, header: added}
 - {number: 5086, group: nosqli-00, source: args, flow: function_relay, sink: nosqli_regex_escaped, page: login_form_get, default: 'User01', params: {}, header: added}
 - {number: 5087, group: nosqli-00, source: cookie, flow: class_field, sink: nosqli_regex_escaped, page: cookie_button, default: 'User01', params: {image: 500px}, header: added}
+- {number: 5088, group: ssrf-00, source: json_body_param, flow: direct, sink: ssrf_exact_url, page: json_post, default: 'http://127.0.0.1:5000/status', params: {}, header: added}
+- {number: 5089, group: ssrf-00, source: json_body_param, flow: assign, sink: ssrf_query_value, page: json_post, default: 'status', params: {}, header: added}
+- {number: 5090, group: ssti-00, source: json_body_param, flow: function_relay, sink: ssti_context_value, page: json_post, default: 'SafeText', params: {}, header: added}
+- {number: 5091, group: ssti-00, source: json_body_param, flow: class_field, sink: ssti_brace_reject, page: json_post, default: 'SafeText', params: {}, header: added}
+- {number: 5092, group: ssti-00, source: json_body_param, flow: direct, sink: ssti_string_template, page: json_post, default: 'SafeText', params: {}, header: added}
+- {number: 5093, group: nosqli-00, source: json_body_param, flow: assign, sink: nosqli_type_check, page: json_post, default: 'User01', params: {}, header: added}
+- {number: 5094, group: nosqli-00, source: json_body_param, flow: function_relay, sink: nosqli_regex_escaped, page: json_post, default: 'User01', params: {}, header: added}

@@ -13,7 +13,7 @@ Verification results: [docs/verification-results.md](docs/verification-results.m
 
 ### Experimental suite
 
-A separate suite covers server-side request forgery (CWE 918), server-side template injection (CWE 1336) and NoSQL injection (CWE 943): 87 cases from 5001 in `testcode_experimental/`, with `expectedresults-experimental-0.1.csv`, `data/benchmark-crawler-experimental.xml` and `data/openapi-experimental.yaml`. The main results do not list these cases. The application serves them too; their index pages are `/benchmark/ssrf-Index.html`, `/benchmark/ssti-Index.html` and `/benchmark/nosqli-Index.html`. BenchmarkUtils needs a patch to score them: [docs/benchmarkutils](docs/benchmarkutils/README.md).
+A separate suite covers server-side request forgery (CWE 918), server-side template injection (CWE 1336) and NoSQL injection (CWE 943): 94 cases from 5001 in `testcode_experimental/`, with `expectedresults-experimental-0.1.csv`, `data/benchmark-crawler-experimental.xml` and `data/openapi-experimental.yaml`. The main results do not list these cases. The application serves them too; their index pages are `/benchmark/ssrf-Index.html`, `/benchmark/ssti-Index.html` and `/benchmark/nosqli-Index.html`. BenchmarkUtils needs a patch to score them: [docs/benchmarkutils](docs/benchmarkutils/README.md).
 
 The SSRF cases' permitted destination is a backend on loopback that is not part of the application. Its port is 5000 unless `BENCHMARK_SERVICE_PORT` says otherwise; without one, a harmless request to these cases answers `Request failed`.
 

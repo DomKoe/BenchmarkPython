@@ -86,3 +86,10 @@ BenchmarkTest05084,nosqli,false,943
 BenchmarkTest05085,nosqli,false,943
 BenchmarkTest05086,nosqli,false,943
 BenchmarkTest05087,nosqli,false,943
+BenchmarkTest05088,ssrf,false,918
+BenchmarkTest05089,ssrf,false,918
+BenchmarkTest05090,ssti,false,1336
+BenchmarkTest05091,ssti,false,1336
+BenchmarkTest05092,ssti,false,1336
+BenchmarkTest05093,nosqli,false,943
+BenchmarkTest05094,nosqli,false,943

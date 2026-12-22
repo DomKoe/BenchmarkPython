@@ -68,7 +68,7 @@ any that works contradicts it.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 87 |
+| Confirmed | 94 |
 | Contradicted | 0 |
 | Not verifiable | 0 |
 

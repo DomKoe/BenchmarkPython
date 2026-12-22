@@ -68,7 +68,7 @@ def probing(listeners):
 
 
 def filled(value):
-    """value with the listeners' addresses in place of @service, @target, @tport."""
+    """value with @service, @target, @tport and @root (the repository) filled in."""
     if isinstance(value, dict):
         return {key: filled(item) for key, item in value.items()}
     if isinstance(value, list):
@@ -77,7 +77,8 @@ def filled(value):
         return value
     return (value.replace('@service', f'127.0.0.1:{LISTENERS.service_port}')
             .replace('@target', f'127.0.0.1:{LISTENERS.target_port}')
-            .replace('@tport', str(LISTENERS.target_port)))
+            .replace('@tport', str(LISTENERS.target_port))
+            .replace('@root', str(REPO)))
 
 
 def delivered(source, value):
@@ -234,7 +235,8 @@ def observe(app, case, source, value, probe, check, request=None):
     if check is None:                           # only the request matters
         hit = False
     elif check == 'listener':
-        hit = LISTENERS.hit()
+        # A local file read this way reaches no listener, so look for its text.
+        hit = LISTENERS.hit() or 'XXE Attack SUCCESSFUL' in body
     elif check == 'body':
         expected = probe['expect']
         expected = [expected] if isinstance(expected, str) else expected

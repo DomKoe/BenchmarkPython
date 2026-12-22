@@ -113,15 +113,7 @@ def test_objects_reach_structure_sinks_only_through_flows_that_pass_them_on():
         if not (labelled(case) and case.source.startswith('json_body')
                 and 'structure' in library.get('sinks', case.sink).meta.get('needs', [])):
             continue
-        value = {'$ne': None}
-        context = {'test': case.name, **case.params}
-        names = {'param': value, 'bar': value}
-        helper = flow.get('helper')
-        if helper and not library.get('helpers', helper).meta.get('module'):
-            exec(render_text(library.get('helpers', helper).body, context), names)
-        body = render_text(library.get('flows', case.flow).body, context)
-        exec('if True:\n' + body if body.strip() else '', names)
-        assert names['param' if flow.get('direct') else 'bar'] is value, case.name
+        assert passes_objects_on(case), case.name
 
 
 @pytest.fixture
@@ -202,3 +194,45 @@ def test_handlers_use_no_undefined_names():
         [sys.executable, '-m', 'pyflakes', str(ROOT / 'testcode_experimental')],
         capture_output=True, text=True)
     assert [line for line in result.stdout.splitlines() if 'undefined name' in line] == []
+
+
+def passes_objects_on(case):
+    """Does the case's flow hand an object to its sink unchanged?"""
+    library = suite()[2]
+    flow = library.get('flows', case.flow).meta
+    value = {'$ne': None}
+    context = {'test': case.name, **case.params}
+    names = {'param': value, 'bar': value}
+    helper = flow.get('helper')
+    if helper and not library.get('helpers', helper).meta.get('module'):
+        exec(render_text(library.get('helpers', helper).body, context), names)
+    body = render_text(library.get('flows', case.flow).body, context)
+    try:
+        exec('if True:\n' + body if body.strip() else '', names)
+    except (TypeError, ValueError, AttributeError):
+        return False
+    return names['param' if flow.get('direct') else 'bar'] is value
+
+
+def test_every_safe_sink_is_sent_non_string_json_values():
+    """Only a JSON source can deliver one, and only through such a flow."""
+    _, cases, library = suite()
+    safe = {case.sink for case in cases
+            if library.get('sinks', case.sink).meta['safety'] == 'safe'}
+    reached = {case.sink for case in cases
+               if case.source.startswith('json_body') and passes_objects_on(case)}
+    assert safe - reached == set()
+
+
+def test_reading_a_local_file_counts_for_an_outbound_probe(loopback):
+    case = next(c for c in suite()[1] if c.sink == 'ssrf_urlopen' and labelled(c))
+    (probe.REPO / 'helpers' / 'resources').mkdir(parents=True)
+    (probe.REPO / 'helpers' / 'resources' / 'xxe.txt').write_text('XXE Attack SUCCESSFUL')
+    library = suite()[2]
+    source = library.get('sources', case.source).meta
+
+    hit, _, _ = probe.observe(probe.handler_app(case, library), case, source,
+                              probe.filled('file://@root/helpers/resources/xxe.txt'),
+                              {}, 'listener')
+
+    assert hit
