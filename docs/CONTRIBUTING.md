@@ -1,7 +1,7 @@
 # Adding test cases
 
-Every test case is generated. Do not edit `testcode/`, the web pages, the crawler
-file, `openapi.yaml` or the expected results by hand: CI rejects the difference.
+Every test case is generated. Do not edit `testcode/`, `helpers/generated/`, the
+web pages, the crawler file, `openapi.yaml` or the expected results by hand: CI rejects the difference.
 
 ## How a case is built
 
@@ -13,7 +13,8 @@ file, `openapi.yaml` or the expected results by hand: CI rejects the difference.
 | Folder in `generator/components` | Header fields |
 |---|---|
 | `sources/` | `controllable`: can the client choose the value? `send`: how the probe delivers it. Optional `handler`, `helper`, `cannot_carry`, `cross_site`, `probe`. |
-| `flows/` | `taint`: `preserves` or `drops`. Optional `transform` (`html-escape`), `probe_padding`. |
+| `flows/` | `taint`: `preserves` or `drops`. Optional `transform` (`html-escape`), `probe_padding`, `helper`. |
+| `helpers/` | Code a source or flow names in `helper`. It is written into the case's module; with `module: <name>` it is generated once as `helpers/generated/<name>.py`, which the component imports. Names and literals that reach generated code must not hint at the label. |
 | `sinks/` | `category`, `safety`: `safe` or `unsafe`. Optional `decides`, `neutralised_by`, `probe`, `error_text`, `success_text`, `rejects_all`, `needs`, `needs_cross_site`. |
 
 Each file is a YAML header between `---` lines followed by the code. Placeholders
@@ -99,7 +100,7 @@ confirm the case this way.
 2. Add a case at the end of `generator/manifests/extended.yaml`, using the next
    free number:
 
-       - {number: 1371, group: sqli-00, source: form, flow: assign, sink: sqli_executescript, page: email_password_form, default: bar}
+       - {number: 1455, group: sqli-00, source: form, flow: assign, sink: sqli_executescript, page: email_password_form, default: bar}
 
 3. Generate, test and verify:
 

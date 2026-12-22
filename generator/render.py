@@ -42,14 +42,23 @@ def render_case(case, library, module_template, header):
     blocks = [_component(library, kind, name, context).strip('\n')
               for kind, name in (('sources', case.source), ('flows', case.flow),
                                  ('sinks', case.sink))]
-    helper = library.get('sources', case.source).meta.get('helper')
+    helpers = [library.get(kind, name).meta.get('helper')
+               for kind, name in (('sources', case.source), ('flows', case.flow))]
+    # A module helper is generated on its own; the component that uses it imports it.
+    inline = [_component(library, 'helpers', name, context) for name in dict.fromkeys(helpers)
+              if name and not library.get('helpers', name).meta.get('module')]
     return render_text(module_template, {
         **context,
         'header': header,
-        'helper': _component(library, 'helpers', helper, context) if helper else '',
+        'helper': '\n\n'.join(inline),
         'get_handler': _component(library, 'handlers', context['handler'], context).rstrip(),
         'post_body': '\n\n'.join(block for block in blocks if block),
     })
+
+
+def render_module(name, library, header):
+    """A helper that lives in its own module, so it may not depend on the case."""
+    return header + _component(library, 'helpers', name, {})
 
 
 def render_page(case, library):

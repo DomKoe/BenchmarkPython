@@ -5,7 +5,7 @@ without network access.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 1,362 |
+| Confirmed | 1,446 |
 | Contradicted | 0 |
 | Not verifiable | 8 |
 
@@ -52,7 +52,7 @@ builds requests. Not exercised: 25.
 
 ## Safe cases confirmed in another way
 
-Confirmed by observing what the sink receives: 74.
+Confirmed by observing what the sink receives: 86.
 
 Safe because the sink rejects every input
 (`safe_because_every_input_is_rejected`): 29, namely 00009, 00010, 00090,
@@ -108,6 +108,9 @@ affects its score.
   cases are confirmed, and listed in the report under
   `safe_because_every_input_is_rejected`. If it accepts the harmless value, the
   case is contradicted.
+- The flows that cross a function, class, module or coroutine boundary and drop
+  the value are also checked outside the container: each returns the same
+  constant for empty, non-text, very long and attack values.
 - For the safe YAML cases whose value reaches the sink, a test applies the flow to
   the attack and checks that the unsafe loader would still execute it. Their
   probe therefore fails because of `safe_load`, not because the flow broke it.

@@ -1,0 +1,14 @@
+---
+
+---
+import asyncio
+
+
+async def _{@ test @}_echo(value):
+	await asyncio.sleep(0)
+	return value
+
+
+async def _{@ test @}_collect(value):
+	answers = await asyncio.gather(_{@ test @}_echo(value), _{@ test @}_echo('pearl'))
+	return answers[1]

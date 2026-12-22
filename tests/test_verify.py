@@ -252,8 +252,11 @@ def test_a_source_probe_applies_to_that_source_only():
 def after_flow(case, library, value):
     """The value the sink receives, computed by running the case's flow."""
     names = {'param': value}
-    exec(textwrap.dedent(render_text(library.get('flows', case.flow).body,
-                                     _context(case, library))), names)
+    flow = library.get('flows', case.flow)
+    helper = library.get('helpers', flow.meta['helper']) if 'helper' in flow.meta else None
+    if helper and not helper.meta.get('module'):
+        exec(render_text(helper.body, _context(case, library)), names)
+    exec(textwrap.dedent(render_text(flow.body, _context(case, library))), names)
     return names.get('bar', value)
 
 
@@ -284,7 +287,8 @@ def test_yaml_attack_survives_the_flow_of_a_safe_case(case):
 
 
 def test_yaml_attack_is_checked_for_the_listed_cases():
-    assert [case.number for case in safe_yaml_cases()] == [79, 80, 271, 434, 435, 828, 904, 998, 1312, 1344]
+    assert [case.number for case in safe_yaml_cases()] == [79, 80, 271, 434, 435, 828, 904, 998, 1312, 1344,
+                                                              1381, 1402, 1423, 1444]
 
 
 def sinks():
