@@ -139,12 +139,12 @@ def fastapi_report(path):
 SUITES = {
     'experimental': ('Experimental suite',
                      '`ssrf`, `ssti` and `nosqli`, verified in the same run and gated on its own '
-                     'list. Every safe case is sent a list of further attacks besides the probe, '
+                     'list. A verifiable safe case is sent further attacks besides the probe, '
                      'and any that works contradicts it.'),
     'fastapi': ('FastAPI suite',
                 'The second framework, served by `app_fastapi.py`, verified in the same run and '
                 'gated on its own list. Requests go through Starlette\'s test client, not a '
-                'server. A safe case is sent the further attacks its sink lists.'),
+                'server. A verifiable safe case is sent the attacks of its category and its sink.'),
 }
 
 

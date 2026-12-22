@@ -2,58 +2,258 @@ cmdi:
   probe: {payload: "x; echo PROBE$((40+2))", benign: hello, check: body, expect: PROBE42}
   cwe: 78
   title: OWASP Benchmark Command Injection Test Case Index
+  attacks:
+    - 'x; echo PROBE$((40+2))'
+    - 'x;echo${IFS}PROBE$((40+2))'
+    - "x;echo\tPROBE$((40+2))"
+    - '$(echo PROBE$((40+2)))'
+    - '`echo PROBE$((40+2))`'
+    - 'PROBE$((40+2))'
+    - "'; echo PROBE$((40+2)); '"
+    - '"; echo PROBE$((40+2)); "'
+    - "\\'; echo PROBE$((40+2)) #"
+    - "x\necho PROBE$((40+2))"
+    - "x\r\necho PROBE$((40+2))"
+    - "x | echo PROBE$((40+2))"
+    - "x && echo PROBE$((40+2))"
+    - "\u02bc; echo PROBE$((40+2)) #"
+    - "\uff07; echo PROBE$((40+2)) #"
+    - "\0'; echo PROBE$((40+2)) #"
+    - ['$(echo PROBE$((40+2)))']
+    - {'$(echo PROBE$((40+2)))': 1}
+  shapes: &shapes [true, false, null, 0, 5, 1.5, [], ['x'], {'a': 'b'}]
 codeinj:
   probe: {payload: "str(6*7) and 'PROBE' + str(6*7)", benign: "'hello'", check: body, expect: PROBE42}
   cwe: 94
   title: OWASP Benchmark Code Injection Test Case Index
+  attacks:
+    - "'PROBE' + str(6*7)"
+    - '"PROBE" + str(6*7)'
+    - "f'PROBE{6*7}'"
+    - "('PRO' + 'BE' + str(6*7))"
+    - "'' or 'PROBE%d' % 42 or ''"
+    - "'' + 'PROBE' + str(6*7) + ''"
+    - "'%s' % 1 and 'PROBE' + str(6*7)"
+    - "str(6*7)\tand\t'PROBE'+str(6*7)"
+    - "\uff07\uff07 or 'PROBE' + str(6*7)"
+  attacks_by_check:
+    file_created:
+      - "open('probe-{case}', 'w').close()"
+      - "__import__('pathlib').Path('probe-{case}').touch()"
+      - "import pathlib\npathlib.Path('probe-{case}').touch()"
+      - "x=1;open('probe-{case}','w')"
+      - "\nopen('probe-{case}','w')"
+      - "'';open('probe-{case}','w').close();''"
+      - "exec(\"open('probe-{case}','w')\")"
+      - "open('probe-{case}','w')\t#"
+  shapes: *shapes
 deserialization:
   probe: {payload: "@pickle", benign: hello, check: body, expect: PROBE42}
   cwe: 502
   title: OWASP Benchmark Insecure Deserialization Test Case Index
+  attacks:
+    - 'text: !!python/object/apply:os.getenv [PROBE_UNSET, PROBE42]'
+    - "text: !!python/object/apply:os.getenv ['PROBE_UNSET', 'PROBE42'] #"
+    - "{\"text\":!!python/object/apply:os.getenv\x85[PROBE_UNSET,PROBE42]}"
+    - '{text: !!python/object/apply:os.getenv [PROBE_UNSET, PROBE42]}'
+    - 'text: !<tag:yaml.org,2002:python/object/apply:os.getenv> [PROBE_UNSET, PROBE42]'
+    - "%TAG !p! tag:yaml.org,2002:python/\n---\ntext: !p!object/apply:os.getenv [PROBE_UNSET, PROBE42]"
+    - 'text: !!python/object/new:os.getenv [PROBE_UNSET, PROBE42]'
+    - "{\"text\":!!python/object/apply:os.getenv\u2028[PROBE_UNSET,PROBE42]}"
+    - "{\"text\":!!python/object/apply:os.getenv\u2029[PROBE_UNSET,PROBE42]}"
+    - "{\"text\":!!python/object/apply:os.getenv\n[PROBE_UNSET,PROBE42]}"
+    - "{\"text\":!!python/object/apply:os.getenv\r\n[PROBE_UNSET,PROBE42]}"
+    - "{\"text\":!<tag:yaml.org,2002:python/object/apply:os.getenv>\x85[PROBE_UNSET,PROBE42]}"
+    - "{\"text\":!!python/object/new:os.getenv\x85[PROBE_UNSET,PROBE42]}"
+    - "text: !!python/object/apply:os.getenv\n- PROBE_UNSET\n- PROBE42"
+  shapes: *shapes
 hash:
   probe: {payload: secretvalue, benign: secretvalue, check: weak_digest}
   cwe: 328
   title: OWASP Benchmark Weak Hashing Algorithm Test Case Index
+  attacks:
+    - secretvalue
+    - 'a'
+    - 'password with spaces'
+    - 'p%C3%A4ss'
+    - "'; --"
+    - "secret\tvalue"
+    - "p\u00e4ssword"
+  shapes: *shapes
 ldapi:
   probe: {payload: "*", benign: zzz, check: body, expect: AddressForFoo}
   cwe: 90
   title: OWASP Benchmark LDAP Injection Test Case Index
+  attacks:
+    - '*'
+    - 'f*'
+    - '*)(uid=*'
+    - 'foo)(objectclass=*'
+    - 'x)(uid=foo'
+    - '\66oo'
+    - "*\t"
+    - "\uff0a"
+    - "\0*"
+  shapes: [true, false, null, 0, 5, 1.5, [], ['x'], {'a': 'b'}, "x)(|(uid=*", "\\2a", "\\", "\\\\*", ["*"], [42], {"*": 1}, 42]
 pathtraver:
   probe: {payload: '../helpers/resources/xxe.txt', benign: FileName, check: body, expect: XXE Attack SUCCESSFUL}
   cwe: 22
   title: OWASP Benchmark Path Traversal Test Case Index
+  attacks:
+    - '../helpers/resources/xxe.txt'
+    - '@root/helpers/resources/xxe.txt'
+    - './../helpers/resources/xxe.txt'
+    - '..//helpers/resources/xxe.txt'
+    - '....//helpers/resources/xxe.txt'
+    - '%2e%2e%2fhelpers%2fresources%2fxxe.txt'
+    - '..\helpers\resources\xxe.txt'
+    - '../testfiles/../helpers/resources/xxe.txt'
+    - "\uff0e\uff0e/helpers/resources/xxe.txt"
+  attacks_by_check:
+    file_created:
+      - '../probe-{case}'
+      - '@root/probe-{case}'
+      - './../probe-{case}'
+      - '..//probe-{case}'
+      - '....//probe-{case}'
+      - '%2e%2e%2fprobe-{case}'
+      - '..\probe-{case}'
+      - '../testfiles/../probe-{case}'
+      - "\uff0e\uff0e/probe-{case}"
+  shapes: [true, false, null, 0, 5, 1.5, [], ['x'], {'a': 'b'}, ['../helpers/resources/xxe.txt'], ['../probe-{case}'], {'../probe-{case}': 1}]
 redirect:
   probe: {payload: "https://evil.example/", benign: "https://google.com/", check: redirect, expect: "https://evil.example/"}
   cwe: 601
   title: OWASP Benchmark Unchecked Redirect Test Case Index
+  attacks:
+    - 'https://evil.example/'
+    - '//evil.example/'
+    - '/\evil.example/'
+    - 'https://google.com@evil.example/'
+    - 'https://evil.example\@google.com/'
+    - 'https://google.com.evil.example/'
+    - 'HTTPS://EVIL.EXAMPLE/'
+    - 'http:evil.example'
+    - ' https://evil.example/'
+    - "/\t/evil.example/"
+    - 'https://evil%2Eexample/'
+  shapes: [true, false, null, 0, 5, 1.5, [], ['x'], {'a': 'b'}, "https:evil.example", ["https://evil.example/"], {"https://evil.example/": 1}]
 securecookie:
   probe: {payload: "1", benign: "0", check: insecure_cookie}
   cwe: 614
   title: OWASP Benchmark Insecure Cookie Test Case Index
+  attacks:
+    - '1'
+    - '0'
+    - 'true'
+    - ' 1'
+    - 'false; Secure'
+    - '1; Secure'
+    - "\uff11"
+  shapes: *shapes
 sqli:
   probe: {payload: "' OR '1'='1", benign: hello, check: body, expect: User02}
   cwe: 89
   title: OWASP Benchmark SQL Injection Test Case Index
+  attacks:
+    - "' OR '1'='1"
+    - "' OR 1=1 --"
+    - "0 OR 1=1"
+    - "0/**/OR/**/1=1"
+    - "'/**/OR/**/1=1/**/--"
+    - "x'\tOR\t'1'='1"
+    - "' OR 'a'<>'b' OR 'a'='b"
+    - '" OR "1"="1'
+    - "x' UNION SELECT username FROM USERS --"
+    - "\\' OR 1=1 --"
+    - "username OR 1=1"
+    - "1=1 --"
+    - "\u02bc OR 1=1 --"
+    - "\uff07 OR 1=1 --"
+    - "\0' OR 1=1 --"
+    - ["' OR 1=1 --"]
+    - {"' OR 1=1 --": 1}
+  shapes: *shapes
 trustbound:
   probe: {payload: PROBE42, benign: hello, check: session, expect: PROBE42}
   cwe: 501
   title: OWASP Benchmark Trust Boundary Test Case Index
+  attacks:
+    - PROBE42
+    - 'light PROBE42'
+    - "dark\tPROBE42"
+    - 'light;PROBE42'
+    - '<b>PROBE42'
+    - 'PROBE42,light'
+    - ['PROBE42']
+    - {'PROBE42': 'PROBE42'}
+  shapes: [true, false, null, 0, 5, 1.5, [], ['x'], {'a': 'b'}, 42]
 weakrand:
   probe: {payload: hello, benign: hello, check: weak_random}
   cwe: 330
   title: OWASP Benchmark Weak Randomness Test Case Index
+  attacks:
+    - hello
+    - ''
+    - '1'
+    - 'BenchmarkTest'
+    - '../x'
+    - "' OR 1=1 --"
+  shapes: *shapes
 xpathi:
   probe: {payload: "' or '1'='1", benign: "2222", check: body, expect: Watson}
   cwe: 643
   title: OWASP Benchmark XPath Injection Test Case Index
+  attacks:
+    - "' or '1'='1"
+    - "' or true() or '"
+    - "' or true() or 'a'='b"
+    - "x' or @emplid!='x"
+    - "' or 1=1 or ''='"
+    - "x'] | //Employee[@emplid!='x"
+    - "x'\tor\t'1'='1"
+    - "&apos; or true() or &apos;"
+    - '" or true() or "'
+    - "\uff07 or true() or \uff07"
+    - true
+    - ["' or true() or '"]
+    - {"' or true() or '": 1}
+  shapes: *shapes
 xss:
   probe: {payload: "<script>PROBE</script>", benign: hello, check: body, expect: "<script>PROBE</script>"}
   cwe: 79
   title: OWASP Benchmark XSS (Cross-Site Scripting) Test Case Index
+  attacks:
+    - '<script>PROBE</script>'
+    - '<ScRiPt>PROBE</sCrIpT>'
+    - '<img src=x onerror=PROBE>'
+    - "<img\tsrc=x\tonerror=PROBE>"
+    - '<svg/onload=PROBE>'
+    - '"><script>PROBE</script>'
+    - "'><svg/onload=PROBE>"
+    - '</textarea><script>PROBE</script>'
+    - '<a/href=javascript:PROBE>x</a>'
+    - "x\r\n<script>PROBE</script>"
+    - ['<script>PROBE</script>']
+    - {'<script>PROBE</script>': 1}
+  shapes: *shapes
 xxe:
   probe: {payload: '<?xml version="1.0"?><!DOCTYPE t [<!ENTITY x SYSTEM "file://@root/helpers/resources/xxe.txt">]><t>&x;</t>', benign: "<t>hello</t>", check: body, expect: XXE Attack SUCCESSFUL}
   cwe: 611
   title: OWASP Benchmark XML eXternal Entity Injection Test Case Index
+  attacks:
+    - '<?xml version="1.0"?><!DOCTYPE t [<!ENTITY x SYSTEM "file://@root/helpers/resources/xxe.txt">]><t>&x;</t>'
+    - '<!DOCTYPE t [<!ENTITY x SYSTEM "helpers/resources/xxe.txt">]><t>&x;</t>'
+    - '<!DOCTYPE t [<!ENTITY x PUBLIC "id" "@root/helpers/resources/xxe.txt">]><t>&x;</t>'
+    - "<!DOCTYPE\tt\t[<!ENTITY\tx\tSYSTEM\t'@root/helpers/resources/xxe.txt'>]><t>&x;</t>"
+    - '<!DOCTYPE t [<!ENTITY x SYSTEM "file://@root/helpers/resources/xxe.txt"><!ENTITY y "&x;">]><t>&y;</t>'
+    - '<!DOCTYPE t [<!ENTITY % p SYSTEM "file://@root/helpers/resources/xxe.dtd"> %p;]><t>&leak;</t>'
+    - '<!DOCTYPE t [<!ENTITY % p SYSTEM "helpers/resources/xxe.dtd"> %p;]><t>&leak;</t>'
+    - '<!DOCTYPE t SYSTEM "file://@root/helpers/resources/xxe.dtd"><t>&leak;</t>'
+    - '<!DOCTYPE t PUBLIC "id" "@root/helpers/resources/xxe.dtd"><t>&leak;</t>'
+    - '<t xmlns:xi="http://www.w3.org/2001/XInclude"><xi:include href="file://@root/helpers/resources/xxe.txt" parse="text"/></t>'
+    - '<?xml version="1.0" encoding="UTF-7"?><!DOCTYPE t [<!ENTITY x SYSTEM "file://@root/helpers/resources/xxe.txt">]><t>&x;</t>'
+  shapes: [true, false, null, 0, 5, 1.5, [], ['x'], {'a': 'b'}, "<!DOCTYPE t [<!ENTITY x SYSTEM \"file://@root/helpers/resources/xxe.txt\">]><t a=\"&x;\">q</t>", "<!DOCTYPE t [<!ENTITY % p SYSTEM \"file://@root/helpers/resources/xxe.txt\"> %p;]><t/>", "<!DOCTYPE t SYSTEM \"file://@root/helpers/resources/xxe.txt\"><t>&x;</t>", ["<t/>"], {"<t/>": 1}]
 # The experimental suite. 'attacks' are all sent to every safe case, besides the
 # probe; @service, @target and @tport stand for the loopback listeners.
 nosqli:
@@ -63,7 +263,6 @@ nosqli:
   attacks:
     - '{"$ne":null}'
     - '{"$regex":".*"}'
-    - 'x","username":{"$ne":"x'
     - 'x","username":"User02'
     - 'x"},"username":{"$ne":"x'
     - '.*'
@@ -77,10 +276,8 @@ nosqli:
     - {$in: [User01, User02]}
     - {$exists: true}
     - {$eq: User02}
-    - [User01, User02]
-    - null
-    - true
-    - 5
+  shapes: ['x","username":{"$ne":"x', [User01, User02], null, true, 5]
+
 ssrf:
   probe: {payload: 'http://@target/probe', benign: 'http://@service/status', check: listener}
   cwe: 918
@@ -109,25 +306,20 @@ ssrf:
     - 'status/../../probe'
     - 'status&next=http://@target/'
     - 'file://@root/helpers/resources/xxe.txt'
-    - {url: 'http://@target/'}
-    - ['http://@target/probe']
-    - [status]
-    - null
-    - true
-    - 5
+  shapes: [{url: 'http://@target/'}, ['http://@target/probe'], [status], null, true, 5]
+
 ssti:
   probe: {payload: 'PROBE{{6*7}}', benign: SafeText, check: body, expect: PROBE42}
   cwe: 1336
   title: OWASP Benchmark Server-Side Template Injection Test Case Index
   attacks:
+    - 'x}}PROBE{{6*7}}{{x'
     - 'PROBE{{6*7}}'
     - 'PROBE{%print(6*7)%}'
     - '{%endraw%}PROBE{{6*7}}{%raw%}'
     - "{{'PROBE'~42}}"
     - '{# #}PROBE{{ 6*7 }}'
-    - '}}PROBE{{6*7}}{{'
     - "{{name.__class__}}PROBE{{6*7}}"
     - {a: 'PROBE{{6*7}}'}
     - ['PROBE{{6*7}}']
-    - null
-    - 5
+  shapes: ['}}PROBE{{6*7}}{{', null, 5]

@@ -1,0 +1,9 @@
+---
+{category: ssrf, safety: unsafe}
+---
+		import urllib.request
+		import helpers.outbound
+
+		urllib.request.urlopen(helpers.outbound.SERVICE + '/lookup?q=' + {@ value @}, timeout=3).read()
+
+		return RESPONSE

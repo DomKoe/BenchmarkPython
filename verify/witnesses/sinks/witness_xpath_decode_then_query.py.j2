@@ -1,0 +1,14 @@
+---
+{category: xpathi, safety: unsafe}
+---
+		import html
+		import unicodedata
+		import lxml.etree
+		import helpers.utils
+
+		text = unicodedata.normalize('NFKC', html.unescape({@ value @}))
+		root = lxml.etree.parse(f'{helpers.utils.RES_DIR}/employees.xml')
+		for node in root.xpath(f'/Employees/Employee[@emplid=\'{text}\']'):
+			RESPONSE += ' '.join([e.text for e in node])
+
+		return RESPONSE

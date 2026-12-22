@@ -1,5 +1,6 @@
 ---
-{category: xpathi, safety: safe, error_text: "Error parsing XPath Query"}
+# A boolean bound to the variable matches every node.
+{category: xpathi, safety: safe, error_text: "Error parsing XPath Query", exploitability: {safety: unsafe, needs: [structure], probe: {payload: true}}}
 ---
 		import lxml.etree
 		import helpers.utils

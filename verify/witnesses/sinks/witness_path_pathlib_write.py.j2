@@ -1,0 +1,9 @@
+---
+{category: pathtraver, safety: unsafe, probe: {payload: '../probe-{case}', check: file_created}}
+---
+		import pathlib
+		import helpers.utils
+
+		(pathlib.Path(helpers.utils.TESTFILES_DIR) / {@ value @}).write_text('x')
+
+		return RESPONSE

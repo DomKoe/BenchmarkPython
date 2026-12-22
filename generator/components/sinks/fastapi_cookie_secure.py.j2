@@ -1,5 +1,5 @@
 ---
-{framework: fastapi, category: securecookie, safety: safe, decides: sink}
+{framework: fastapi, category: securecookie, safety: safe, decides: sink, raises: ["UnicodeEncodeError: 'latin-1' codec", "object has no attribute 'decode'"]}
 ---
 		import io
 		import helpers.utils

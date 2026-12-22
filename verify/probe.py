@@ -9,6 +9,7 @@ inside a container without network access.
 import argparse
 import base64
 import contextlib
+import html.parser
 import io
 import json
 import pickle
@@ -24,12 +25,13 @@ import flask
 import yaml
 
 EXPECTED = Path(__file__).with_name('expected.yaml')
+WITNESSES = Path(__file__).with_name('witnesses')
 REPO = Path.cwd()
 sys.path.insert(0, str(REPO))
 
 import helpers.outbound                                              # noqa: E402
 from generator.build import TEMPLATES, layout, load_categories, manifest_path  # noqa: E402
-from generator.model import (label, load_components, load_manifest, meta,  # noqa: E402
+from generator.model import (Case, label, load_components, load_manifest, meta,  # noqa: E402
                              safe_only_by_cross_site)
 from generator.model import Component                                # noqa: E402
 from generator.render import render_case                              # noqa: E402
@@ -45,6 +47,9 @@ SINK_VALUE = re.compile(r'\{@\s*value\s*@\}')
 CLIENT_DATA = re.compile(r'\b(param|bar|request|session)\b')
 # Outbound calls of the standard library that are spelled with 'request'.
 STDLIB_CALLS = re.compile(r'\burllib\.request\b|\bconn\.request\(')
+# Header name into pickle.loads: deliberately not analysed, so never attacked.
+LEFT_OUT = 657
+VARIANTS = 6            # different values every safe case should receive
 WEAK_RANDOM = ('random', 'getrandbits', 'normalvariate', 'randbytes', 'randint')
 
 
@@ -81,8 +86,14 @@ def filled(value):
 def substituted(value, case):
     """filled(), and in a text also {case} and @root, which need no listener."""
     value = filled(value)
+    if isinstance(value, dict):
+        return {substituted(key, case): substituted(item, case) for key, item in value.items()}
+    if isinstance(value, list):
+        return [substituted(item, case) for item in value]
     if isinstance(value, str):
         value = value.replace('{case}', str(case.number)).replace('@root', str(REPO))
+        if value == '@pickle' or value.startswith('@pickle:'):
+            value = pickled(value.partition(':')[2])
     return value
 
 
@@ -93,17 +104,103 @@ def delivered(source, value):
     return json.dumps(value, separators=(',', ':'))
 
 
+# Not allowed in a header value: the control characters except the tab.
+CONTROL = re.compile(r'[\x00-\x08\x0a-\x1f\x7f]')
+
+
+def header_value(value):
+    """value as a server hands it on, if a request can carry it in a header."""
+    if CONTROL.search(value):
+        raise CannotSend('a header value cannot contain control characters')
+    if any(ord(char) > 255 for char in value):
+        raise CannotSend('a header value cannot carry characters beyond latin-1')
+    return value.strip(' \t')
+
+
+def browser_host(location, base='https'):
+    """The host a browser is sent to by this Location, or None if it stays here."""
+    url = location.strip(''.join(map(chr, range(33))))
+    url = url.replace('\t', '').replace('\n', '').replace('\r', '')
+    scheme, rest = re.match(r'(?:([A-Za-z][A-Za-z0-9+.-]*):)?(.*)', url, re.S).groups()
+    scheme = (scheme or '').lower()
+    if scheme not in ('', 'http', 'https'):
+        return None
+    head = re.match(r'[^?#]*', rest).group().replace('\\', '/')
+    slashes = len(head) - len(head.lstrip('/'))
+    # Without two slashes, only another scheme than the page's makes it a host.
+    if slashes < 2 and scheme in ('', base):
+        return None
+    authority = head.lstrip('/').split('/')[0].rsplit('@', 1)[-1]
+    host = urllib.parse.unquote(authority.split(':')[0]).lower().rstrip('.')
+    return host or None
+
+
+class _Markup(html.parser.HTMLParser):
+    def __init__(self, marker):
+        super().__init__()
+        self.marker, self.script, self.found = marker.lower(), False, False
+
+    def handle_starttag(self, tag, attrs):
+        self.script = tag == 'script'
+        for name, value in attrs:
+            value = (value or '').lower()
+            if self.marker in value and (
+                    name.startswith('on') or value.lstrip().startswith('javascript:')):
+                self.found = True
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        self.script = False
+
+    def handle_endtag(self, tag):
+        self.script = False
+
+    def handle_data(self, data):
+        if self.script and self.marker in data.lower():
+            self.found = True
+
+    # Text of these elements is not parsed as markup by a browser.
+    CDATA_CONTENT_ELEMENTS = ('script', 'style', 'textarea', 'title')
+
+
+def runs_marker(body, marker):
+    """Would a browser run script holding marker? Any spelling, element or handler."""
+    parser = _Markup(marker)
+    parser.feed(body)
+    parser.close()
+    return parser.found
+
+
 class _Pickled:
     def __reduce__(self):
         return exec, ("import helpers.utils; helpers.utils.sharedstr = 'PROBE42'",)
 
 
+def pickled(encoding=''):
+    """The pickle payload as base64 text, in the encoding asked for.
+
+    A number is the pickle protocol. 'std' uses the standard alphabet, 'lines'
+    breaks the text, 'dotted' adds characters a lax decoder skips, 'trailing'
+    puts bytes after the end of the pickle.
+    """
+    data = pickle.dumps(_Pickled(), protocol=int(encoding) if encoding.isdigit() else None)
+    if encoding == 'trailing':
+        data += b'more'
+    if encoding == 'std':
+        return base64.b64encode(data).decode()
+    if encoding == 'lines':
+        return base64.encodebytes(data).decode()
+    text = base64.urlsafe_b64encode(data).decode()
+    if encoding == 'dotted':
+        text = '.'.join(text[i:i + 8] for i in range(0, len(text), 8))
+    return text
+
+
 def request_for(case, source, value):
     """Keyword arguments for the test client that deliver value to the case."""
     name, kind = case.name, source['send']
-    if kind in ('header', 'referer', 'session_header', 'environ_header') and (
-            '\n' in value or '\r' in value):
-        raise CannotSend('a header value cannot contain a line break')
+    if kind in ('header', 'referer', 'session_header', 'environ_header'):
+        value = header_value(value)
     headers, extra = {}, {}
     method = 'POST'
     if kind == 'cookie':
@@ -210,8 +307,11 @@ def as_received(source, text):
     return text.title() if source['send'] == 'header_name' else text
 
 
-def observe(app, case, source, value, probe, check, request=None):
-    """Send value once; return (exploit observed, HTTP status, body)."""
+def observe(app, case, source, value, probe, check, request=None, errors=None):
+    """Send value once; return (exploit observed, HTTP status, body).
+
+    An exception the application did not catch is added to errors.
+    """
     called = []
     originals = {f: getattr(random, f) for f in WEAK_RANDOM}
     stored = REPO / 'testfiles' / 'passwordFile.txt'
@@ -222,6 +322,8 @@ def observe(app, case, source, value, probe, check, request=None):
         # A file outside testfiles/ whose name survives the title-casing.
         (REPO / as_received(source, target.name)).write_bytes(target.read_bytes())
     stored.write_text('')
+    if errors is not None and hasattr(app, 'logger'):
+        app.logger.disabled = True              # the errors are collected instead
     client = app.test_client()
     request = request or request_for(case, source, value)
     if 'cookie' in request:
@@ -233,7 +335,10 @@ def observe(app, case, source, value, probe, check, request=None):
         if check == 'weak_random':
             for f, original in originals.items():
                 setattr(random, f, lambda *a, _o=original: called.append(1) or _o(*a))
-        response = client.open(f'/benchmark/{case.group}/{case.name}', **request)
+        with _collecting(errors):
+            response = client.open(f'/benchmark/{case.group}/{case.name}', **request)
+        if errors is not None and getattr(response, 'error', None):
+            errors.append(response.error)
         body = response.get_data(as_text=True)
     finally:
         for f, original in originals.items():
@@ -248,8 +353,9 @@ def observe(app, case, source, value, probe, check, request=None):
         expected = probe['expect']
         expected = [expected] if isinstance(expected, str) else expected
         # Markup only runs in a browser if the answer says it is HTML.
-        if (any('<script' in text for text in expected)
-                and 'text/html' not in response.headers.get('Content-Type', '')):
+        markup = any('<script' in (text or '') for text in expected)
+        is_html = 'text/html' in response.headers.get('Content-Type', '')
+        if markup and not is_html:
             expected = [None]
         if expected == [None]:
             hit = False
@@ -257,8 +363,13 @@ def observe(app, case, source, value, probe, check, request=None):
             hit = all(text.lower() in body.lower() for text in expected)
         else:
             hit = all(text in body for text in expected)
+        if markup and is_html:
+            hit = hit or runs_marker(body, 'PROBE')
     elif check == 'redirect':
-        hit = response.headers.get('Location', '').startswith(probe['expect'])
+        location = response.headers.get('Location', '')
+        wanted, host = browser_host(probe['expect']), browser_host(location)
+        hit = location.startswith(probe['expect']) or (
+            host is not None and (host == wanted or host.endswith(f'.{wanted}')))
     elif check == 'session':
         with client.session_transaction() as session:
             # Header names lose their letter case on the way.
@@ -282,6 +393,20 @@ def observe(app, case, source, value, probe, check, request=None):
     return hit, response.status_code, body
 
 
+@contextlib.contextmanager
+def _collecting(errors):
+    """Add the exceptions Flask turns into an error answer to errors."""
+    if errors is None:
+        yield
+        return
+
+    def note(sender, exception, **extra):
+        errors.append(f'{type(exception).__name__}: {exception}')
+
+    with flask.got_request_exception.connected_to(note):
+        yield
+
+
 def prepare(case, library, categories, rule='pattern'):
     """The components' probe settings and the payload for one case."""
     sink = meta(library, 'sinks', case.sink, rule)
@@ -290,8 +415,6 @@ def prepare(case, library, categories, rule='pattern'):
     probe = {**categories[sink['category']]['probe'],
              **source.get('probe', {}).get(sink['category'], {}), **sink.get('probe', {})}
     payload = delivered(source, substituted(probe['payload'], case))
-    if payload == '@pickle':
-        payload = base64.urlsafe_b64encode(pickle.dumps(_Pickled())).decode()
     # Some flows cut characters off the end; give them something to cut.
     padding = meta(library, 'flows', case.flow, rule).get('probe_padding', '')
     if isinstance(payload, str):
@@ -300,24 +423,210 @@ def prepare(case, library, categories, rule='pattern'):
     return sink, source, probe, payload
 
 
-def attack_that_works(app, case, library, categories, source, sink, probe, rule):
-    """Send a safe case every listed attack; return the first one that succeeds.
+def attack_list(category, sink, probe):
+    """Every value a safe case must withstand: attacks, then other shapes.
 
-    One failing probe does not show that a case is safe.
+    A sink observed another way than its category has that check's attacks.
     """
-    padding = meta(library, 'flows', case.flow, rule).get('probe_padding', '')
-    for attack in (categories[sink['category']].get('attacks', [])
-                   + sink.get('attacks', [])):
-        value = delivered(source, substituted(attack, case))
-        if padding and isinstance(value, str):
-            value += padding
+    usual = category['probe']['check']
+    listed = category.get('attacks', [])
+    if probe['check'] != usual and listed:
+        listed = category['attacks_by_check'][probe['check']]
+    values = [*listed, *category.get('shapes', []), *sink.get('attacks', [])]
+    return list({repr(value): value for value in values}.values())
+
+
+def declared(sink, errors):
+    """Is every one of these errors one the sink's header says it raises?"""
+    raised = sink.get('raises', [])
+    return bool(errors) and all(any(text in error for text in raised) for error in errors)
+
+
+def unexplained(case, library, source, sink, probe, value, errors, rule):
+    """Why the error this attack ended in may hide a success, or None.
+
+    It does not if the source or the flow raised before the sink was reached,
+    if the sink declares the error, or if the sink receives no client value.
+    """
+    if declared(sink, errors):
+        return None
+    reached = []
+    app = recording_app(case, library, lambda *seen: reached.append(seen))
+    observe(app, case, source, value, probe, None)
+    if not reached:
+        return None
+    flow = meta(library, 'flows', case.flow, rule)
+    if not (source['controllable'] and flow['taint'] == 'preserves'):
         try:
-            hit, _, _ = observe(app, case, source, value, probe, probe['check'])
+            sink_input(case, library, source, probe, value, rule)
+            return None
+        except NotObserved:
+            pass
+    return errors[0] if errors else 'an error answer'
+
+
+def attack_that_works(app, case, library, categories, source, sink, probe, rule, tally=None):
+    """Send a safe case every listed attack.
+
+    Return (the one that works, those that ended in an error). One failing probe
+    does not show that a case is safe. tally receives how many different values
+    arrived and how many could not be sent.
+    """
+    if case.number == LEFT_OUT:
+        raise CannotSend('this case is left out of the attacks')
+    padding = meta(library, 'flows', case.flow, rule).get('probe_padding', '')
+    failed = []
+    first = prepare(case, library, categories, rule)[3]
+    values = [first]
+    for attack in attack_list(categories[sink['category']], sink, probe):
+        value = delivered(source, substituted(attack, case))
+        values.append(value + padding if padding and isinstance(value, str) else value)
+    arrived, skipped = set(), 0
+    for value in values:
+        errors = []
+        try:
+            hit, status, _ = observe(app, case, source, value, probe, probe['check'],
+                                     errors=errors)
         except CannotSend:
-            continue                        # not something this source can carry
+            if not errors:
+                skipped += 1                # not something this source can carry
+                continue
+            hit, status = False, 500
+        arrived.add(repr(value))
+        if tally is not None:
+            tally.update(delivered=len(arrived), skipped=skipped)
         if hit:
-            return value
-    return None
+            return value, []
+        if errors or status >= 500:
+            failed.append((value, errors))
+    if tally is not None:
+        tally.update(delivered=len(arrived), skipped=skipped)
+    return None, failed
+
+
+def doubt(case, library, source, sink, probe, failed, rule):
+    """Name the first attack that ended in an error nothing explains, or ''."""
+    for value, errors in failed:
+        reason = unexplained(case, library, source, sink, probe, value, errors, rule)
+        if reason:
+            return f'the attack {value!r:.60} ends in {reason}'
+    return ''
+
+
+def witness_library():
+    """The components, with the unsafe counterparts written for the attacks."""
+    library = load_components()
+    for name in (extra := load_components(WITNESSES)).names('sinks'):
+        library.add(extra.get('sinks', name))
+    return library
+
+
+def attacks_to_witness(categories, library):
+    """(category, check, attack) for every value that claims to be an attack."""
+    wanted = {}
+    for name, category in categories.items():
+        usual = category['probe']['check']
+        lists = {usual: list(category.get('attacks', [])), **category.get('attacks_by_check', {})}
+        shapes = {repr(shape) for shape in category.get('shapes', [])}
+        for sink_name in library.names('sinks'):
+            sink = meta(library, 'sinks', sink_name, 'exploitability')
+            if sink['category'] == name:
+                lists[usual] = lists[usual] + [
+                    value for value in sink.get('attacks', []) if repr(value) not in shapes]
+        for check, values in lists.items():
+            for value in values:
+                wanted[name, check, repr(value)] = (name, check, value)
+    return list(wanted.values())
+
+
+def without_witness(wanted, library, categories):
+    """What the attack lists fail to show, one line each.
+
+    Attacks that succeed against no unsafe sink, so that they test nothing;
+    sinks whose list holds fewer than six attacks that can work on what they
+    read (kind); and corrected sinks whose own probe does not work.
+    """
+    params = {}
+    for suite in ('extended', 'experimental'):
+        for case in load_manifest(manifest_path(suite))[1]:
+            params.setdefault(case.sink, case.params)
+    counterparts, probes = {}, []
+    for number, name in enumerate(library.names('sinks'), 90000):
+        sink = meta(library, 'sinks', name, 'exploitability')
+        if sink['safety'] != 'unsafe' or sink.get('framework'):
+            continue
+        case = Case(number=number, group=f"{sink['category']}-00", source='json_body_param',
+                    flow='assign', sink=name, page='json_post',
+                    params=params.get(name, {'sink0': '1000'}))
+        _, source, probe, payload = prepare(case, library, categories, 'exploitability')
+        other = (handler_app(case, library), case, source, probe)
+        counterparts.setdefault((sink['category'], probe['check']), []).append(
+            (sink.get('kind'), other))
+        if library.get('sinks', name).meta['safety'] == 'safe':
+            probes.append((name, payload, other))
+
+    def works(value, app, case, source, probe):
+        try:
+            sent = delivered(source, substituted(value, case))
+            return observe(app, case, source, sent, probe, probe['check'], errors=[])[0]
+        except Exception:                       # this counterpart cannot be attacked so
+            return False
+
+    lines = [f'no unsafe sink falls to the attack {category} ({check}): {value!r}'
+             for category, check, value in wanted
+             if not any(works(value, *other)
+                        for _, other in counterparts.get((category, check), []))]
+    lines += [f'the probe of the corrected sink {name} does not work'
+              for name, payload, other in probes if not works(payload, *other)]
+    for name in library.names('sinks'):
+        sink = meta(library, 'sinks', name, 'exploitability')
+        if not sink.get('kind'):
+            continue
+        category = categories[sink['category']]
+        checked = {**category['probe'], **sink.get('probe', {})}
+        same = [other for kind, other in
+                counterparts.get((sink['category'], checked['check']), []) if kind == sink['kind']]
+        working = sum(any(works(value, *other) for other in same)
+                      for value in attack_list(category, sink, checked))
+        if working < VARIANTS:
+            lines.append(f'{name} is sent only {working} attacks that work on {sink["kind"]}')
+    return lines
+
+
+def broken_safe_sinks(library, categories):
+    """Sinks declared safe that an attack gets through when nothing is in its way.
+
+    A case can be safe only because its source or flow is; the header of its sink
+    has to hold without that help.
+    """
+    found = []
+    for number, name in enumerate(library.names('sinks'), 91000):
+        sink = meta(library, 'sinks', name, 'exploitability')
+        if sink['safety'] != 'safe' or sink.get('framework'):
+            continue
+        for carrier in ('json_body_param', 'form'):
+            case = Case(number=number, group=f"{sink['category']}-00", source=carrier,
+                        flow='assign', sink=name, page='json_post', params={'sink0': '1000'})
+            _, source, probe, _ = prepare(case, library, categories, 'exploitability')
+            app = handler_app(case, library)
+            for attack in attack_list(categories[sink['category']], sink, probe):
+                errors, hit, status = [], False, 0
+                try:
+                    value = delivered(source, substituted(attack, case))
+                    hit, status, _ = observe(app, case, source, value, probe, probe['check'],
+                                             errors=errors)
+                except CannotSend:
+                    pass                    # nothing to judge, unless it also failed
+                except Exception as error:
+                    errors.append(f'{type(error).__name__}: {error}')
+                if hit:
+                    found.append(f'{name} ({carrier}): {attack!r}')
+                    break
+                if (errors or status >= 500) and not declared(sink, errors):
+                    line = f'{name} ({carrier}): undeclared {(errors or ["error answer"])[0]}'
+                    if line not in found:
+                        found.append(line)
+    return found
 
 
 def error_texts(sink):
@@ -435,7 +744,7 @@ def rejects_harmless(app, case, library, categories, rule='pattern'):
     return send_harmless(app, case, source, sink, probe)[1] is not None
 
 
-def verify(app, case, library, categories, rule='pattern'):
+def verify(app, case, library, categories, rule='pattern', tally=None):
     """Return (outcome, detail): confirmed, contradicted or not verifiable."""
     sink, source, probe, payload = prepare(case, library, categories, rule)
     vulnerable = label(case, library, rule)
@@ -447,8 +756,8 @@ def verify(app, case, library, categories, rule='pattern'):
             raise CannotSend("header names lose their letter case, which this probe's payload needs")
         hit, status, _ = observe(app, case, source, payload, probe, probe['check'])
         if hit == vulnerable and not vulnerable:
-            worked = attack_that_works(
-                app, case, library, categories, source, sink, probe, rule)
+            worked, failed = attack_that_works(
+                app, case, library, categories, source, sink, probe, rule, tally)
             if worked is not None:
                 return 'contradicted', f'labelled safe, yet {worked!r} succeeds'[:240]
             # A failing probe only counts if a harmless request still works.
@@ -458,6 +767,10 @@ def verify(app, case, library, categories, rule='pattern'):
                     return 'contradicted', 'declared to reject every input, accepts a harmless one'
                 if rejected:
                     problem = ''            # as declared
+            if not problem:
+                problem = doubt(case, library, source, sink, probe, failed, rule)
+                if problem:
+                    return 'not verifiable', problem[:240]
             if problem:
                 if not rejected or (source['controllable'] and flow['taint'] == 'preserves'):
                     return 'not verifiable', problem
@@ -467,6 +780,8 @@ def verify(app, case, library, categories, rule='pattern'):
                     value = sink_input(case, library, source, probe, payload, rule)
                 except Exception as error:
                     return 'not verifiable', f'{problem} (not observed: {error})'[:240]
+                if unclear := doubt(case, library, source, sink, probe, failed, rule):
+                    return 'not verifiable', unclear[:240]
                 return 'confirmed', (f'{problem}: the sink receives {repr(value)[:80]} '
                                      'for all three values sent (attack, harmless, random)')
     except CannotSend as reason:
@@ -478,9 +793,9 @@ def verify(app, case, library, categories, rule='pattern'):
     return 'contradicted', f'labelled {"vulnerable" if vulnerable else "safe"}, status {status}'
 
 
-def examine(app, case, library, categories, rule='pattern'):
+def examine(app, case, library, categories, rule='pattern', tally=None):
     """Return (outcome, detail, rejects): verify(), and whether every input is refused."""
-    outcome, detail = verify(app, case, library, categories, rule)
+    outcome, detail = verify(app, case, library, categories, rule, tally)
     if not meta(library, 'sinks', case.sink, rule).get('rejects_all'):
         return outcome, detail, False
     try:
@@ -518,8 +833,10 @@ def gate(report, expected):
     for key, what, actual in (
             ('not_verifiable', 'not verifiable', outcomes['not verifiable']),
             ('not_reached_by_crawler', 'not reached by the crawler',
-             report['not_reached_by_crawler'])):
-        listed = set(expected[key] or ())
+             report['not_reached_by_crawler']),
+            ('fewer_than_six_variants', 'sent fewer than six variants',
+             report.get('fewer_than_six_variants', []))):
+        listed = set(expected.get(key) or ())
         problems += [f'{name} is {what} but not listed in expected.yaml'
                      for name in sorted(set(actual) - listed)]
         problems += [f'{name} is listed as {key}, which it no longer is'
@@ -537,9 +854,11 @@ def run_suite(app, name, report_path, expected):
     entries = crawler_entries(layout(release)['crawler'])
     results, rejecting = [], []
     for case in cases:
-        outcome, detail, rejects = examine(app, case, library, categories, rule)
+        tally = {}
+        outcome, detail, rejects = examine(app, case, library, categories, rule, tally)
         results.append(dict(case=case.name, source=case.source, flow=case.flow, sink=case.sink,
-                            vulnerable=label(case, library, rule), outcome=outcome, detail=detail))
+                            vulnerable=label(case, library, rule), outcome=outcome, detail=detail,
+                            **tally))
         if results[-1]['vulnerable'] and outcome == 'confirmed':
             results[-1]['crawler'] = reachable_by_crawler(
                 app, case, library, categories, entries[case.name], rule)
@@ -557,6 +876,8 @@ def run_suite(app, name, report_path, expected):
         unconfirmed_components=sorted(f'{k}/{n}' for k, n in used - confirmed),
         safe_because_every_input_is_rejected=rejecting,
         not_reached_by_crawler=[r['case'] for r in results if r.get('crawler') is False],
+        fewer_than_six_variants=[
+            r['case'] for r in results if r.get('delivered', VARIANTS) < VARIANTS],
         cases=results)
     report_path.write_text(json.dumps(report, indent=1) + '\n')
     print(f'{name} suite:', json.dumps(report['totals']))
@@ -591,6 +912,18 @@ def main():
     with Listeners() as listeners, loopback_only(), probing(listeners):
         status |= run_suite(app, 'experimental', experimental_report(args.report),
                             expected['experimental'])
+        library, categories = witness_library(), load_categories()
+        idle = without_witness(attacks_to_witness(categories, library), library, categories)
+        for line in idle:
+            print('FAIL:', line)
+        status |= bool(idle)
+        broken = broken_safe_sinks(library, categories)
+        for line in broken:
+            print('FAIL: an attack gets through the safe sink', line)
+        status |= bool(broken)
+        written = json.loads(args.report.read_text()) if args.report.exists() else {}
+        written.update(attacks_without_witness=idle, safe_sinks_an_attack_gets_through=broken)
+        args.report.write_text(json.dumps(written, indent=1) + '\n')
     from app_fastapi import app as fastapi_app
     with loopback_only():
         status |= run_suite(asgi.App(fastapi_app), 'fastapi', fastapi_report(args.report),

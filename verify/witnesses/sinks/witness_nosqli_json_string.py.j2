@@ -1,0 +1,10 @@
+---
+{category: nosqli, safety: unsafe}
+---
+		import json
+		import helpers.db_mongo
+
+		found = helpers.db_mongo.users().find(json.loads('{"username": "' + {@ value @} + '"}'))
+		RESPONSE += ' '.join(user['username'] for user in found)
+
+		return RESPONSE

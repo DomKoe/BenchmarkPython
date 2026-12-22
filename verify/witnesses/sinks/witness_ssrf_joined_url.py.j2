@@ -1,0 +1,10 @@
+---
+{category: ssrf, safety: unsafe}
+---
+		import urllib.parse
+		import urllib.request
+		import helpers.outbound
+
+		urllib.request.urlopen(urllib.parse.urljoin(helpers.outbound.SERVICE + '/', {@ value @}), timeout=3).read()
+
+		return RESPONSE

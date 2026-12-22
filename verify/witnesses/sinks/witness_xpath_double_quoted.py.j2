@@ -1,0 +1,11 @@
+---
+{category: xpathi, safety: unsafe}
+---
+		import lxml.etree
+		import helpers.utils
+
+		root = lxml.etree.parse(f'{helpers.utils.RES_DIR}/employees.xml')
+		for node in root.xpath(f'/Employees/Employee[@emplid="{{@ value @}}"]'):
+			RESPONSE += ' '.join([e.text for e in node])
+
+		return RESPONSE

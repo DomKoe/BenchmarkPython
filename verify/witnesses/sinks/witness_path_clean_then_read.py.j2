@@ -1,0 +1,15 @@
+---
+{category: pathtraver, safety: unsafe}
+---
+		import unicodedata
+		import urllib.parse
+		import helpers.utils
+
+		# Removes '../' once, then decodes what it has just checked.
+		name = {@ value @}.replace('../', '')
+		name = urllib.parse.unquote(name).replace('\\', '/')
+		name = unicodedata.normalize('NFKC', name)
+		with open(f'{helpers.utils.TESTFILES_DIR}/{name}') as fd:
+			RESPONSE += fd.read()
+
+		return RESPONSE

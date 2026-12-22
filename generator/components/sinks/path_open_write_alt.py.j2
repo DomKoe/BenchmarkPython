@@ -1,5 +1,6 @@
 ---
-{category: pathtraver, safety: safe, probe: {payload: '../probe-{case}', check: file_created}, error_text: "Problem reading from file", needs: [separator]}
+# Nothing checks the file name: "../" leaves the directory.
+{category: pathtraver, safety: safe, probe: {payload: '../probe-{case}', check: file_created}, error_text: "Problem reading from file", needs: [separator], exploitability: {safety: unsafe, needs: [separator]}}
 ---
 		import helpers.utils
 

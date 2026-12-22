@@ -1,5 +1,5 @@
 ---
-{category: deserialization, safety: unsafe, probe: {benign: '{"text":hello}', payload: "text: !!python/object/apply:os.getenv ['PROBE_UNSET', 'PROBE42'] #"}, error_text: "There was an error loading the configuration", needs: [separator]}
+{category: deserialization, safety: unsafe, probe: {benign: '{"text":hello}', payload: "text: !!python/object/apply:os.getenv ['PROBE_UNSET', 'PROBE42'] #"}, error_text: "There was an error loading the configuration", needs: [separator], kind: yaml}
 ---
 		import yaml
 

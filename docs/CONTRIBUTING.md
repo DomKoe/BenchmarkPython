@@ -17,7 +17,7 @@ expected results by hand: CI rejects the difference.
 | `sources/` | `controllable`: can the client choose the value? `send`: how the probe delivers it. Optional `handler`, `helper`, `cannot_carry`, `cross_site`, `probe`. |
 | `flows/` | `taint`: `preserves` or `drops`. Optional `transform` (`html-escape`), `probe_padding`, `helper`. |
 | `helpers/` | Code a source or flow names in `helper`. It is written into the case's module; with `module: <name>` it is generated once as `helpers/generated/<name>.py`, which the component imports. Names and literals that reach generated code must not hint at the label. |
-| `sinks/` | `category`, `safety`: `safe` or `unsafe`. Optional `decides`, `neutralised_by`, `probe`, `error_text`, `success_text`, `rejects_all`, `needs`, `needs_cross_site`, `attacks` (further values a safe sink's cases are sent; any that works contradicts the label; `@root` and `{case}` are filled in). |
+| `sinks/` | `category`, `safety`: `safe` or `unsafe`. Optional `decides`, `neutralised_by`, `probe`, `error_text`, `success_text`, `rejects_all`, `needs`, `needs_cross_site`, `raises`, `attacks` (further values a safe sink's cases are sent; any that works contradicts the label; `@root` and `{case}` are filled in). |
 
 Each file is a YAML header between `---` lines followed by the code. Placeholders
 are written `{@ test @}` (test name) and `{@ value @}` (the variable that leaves
@@ -78,6 +78,31 @@ This only looks at the variable handed to the sink. So the sink's code must read
 it as `{@ value @}` and must not name `param`, `bar`, `request` or `session`
 anywhere else, not even in a string or a comment. Otherwise the verifier does not
 confirm the case this way.
+
+## Attacks on safe cases
+
+A safe case that can be verified is sent the `attacks` and `shapes` of its category in
+`generator/categories.yaml`, and its sink's `attacks`. When you add one:
+
+- An attack must work against some unsafe sink of the category, or `verify/run.sh`
+  fails. If none has the weakness it aims at, add a small one to
+  `verify/witnesses/sinks/`. A value that is only an odd shape goes in `shapes`.
+- It must not contain the text that shows success, where the sink could repeat
+  its input. Payloads must be harmless: an echo, a marker file, a listener on
+  loopback.
+- Give it a form that survives the flows: without spaces for
+  `split_first_word`, for example.
+- A safe case must receive at least six different values, or be listed with a
+  reason under `fewer_than_six_variants` in `verify/expected.yaml`.
+- Deserialization sinks name what they read (`kind: pickle` or `kind: yaml`),
+  and each needs six attacks that work on that kind.
+- A sink observed another way than its category (`probe: {check: ...}`) uses the
+  list under `attacks_by_check`.
+
+A sink declared `safe` must hold when the value is handed straight to it. If an
+attack ends in a server error there, and that error is a refusal before any
+effect, declare a part of it: `raises: ["no attribute 'startswith'"]`. Keep it
+specific; a broad entry hides a success.
 
 ## Example: add a SQL injection sink
 

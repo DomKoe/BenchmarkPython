@@ -1,0 +1,11 @@
+---
+{category: xxe, safety: unsafe}
+---
+		from lxml import etree
+
+		parser = etree.XMLParser(load_dtd=True, resolve_entities=True)
+		root = etree.fromstring({@ value @}.encode('utf-8'), parser)
+		root.getroottree().xinclude()
+		RESPONSE += escape_for_html(''.join(root.itertext()))
+
+		return RESPONSE

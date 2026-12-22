@@ -302,8 +302,15 @@ def test_only_request_json_reads_a_body_another_site_can_send(isolated, source, 
     assert seen == [value]
 
 
+@pytest.fixture
+def sink_attacks_only(monkeypatch):
+    """The category lists are for verify/run.sh, which runs them in the container."""
+    monkeypatch.setattr(probe, 'attack_list',
+                        lambda category, sink, checked: sink.get('attacks', []))
+
+
 @pytest.mark.parametrize('source', SOURCES)
-def test_each_source_is_confirmed_with_both_labels(isolated, source):
+def test_each_source_is_confirmed_with_both_labels(isolated, source, sink_attacks_only):
     _, cases, _ = suite()
     mine = [c for c in cases if c.source == source
             and sink_of(c)['category'] in ('sqli', 'xss', 'redirect')]
@@ -316,7 +323,7 @@ def test_each_source_is_confirmed_with_both_labels(isolated, source):
 
 @pytest.mark.parametrize('sink', ['fastapi_redirect_allowlist', 'fastapi_redirect_target_map',
                                   'fastapi_cookie_secure'])
-def test_new_safe_sinks_withstand_their_attacks(isolated, sink):
+def test_new_safe_sinks_withstand_their_attacks(isolated, sink, sink_attacks_only):
     for case in [c for c in suite()[1] if c.sink == sink]:
         assert outcome(case)[0] == 'confirmed', (case.name, case.source, case.flow)
 

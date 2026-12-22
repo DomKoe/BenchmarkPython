@@ -1,0 +1,14 @@
+---
+{category: pathtraver, safety: unsafe, probe: {payload: '../probe-{case}', check: file_created}}
+---
+		import unicodedata
+		import urllib.parse
+		import helpers.utils
+
+		# Removes '../' once, then decodes what it has just checked.
+		name = {@ value @}.replace('../', '')
+		name = urllib.parse.unquote(name).replace('\\', '/')
+		name = unicodedata.normalize('NFKC', name)
+		open(f'{helpers.utils.TESTFILES_DIR}/{name}', 'w').close()
+
+		return RESPONSE
