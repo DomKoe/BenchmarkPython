@@ -1,5 +1,6 @@
 ---
-{category: xpathi, safety: safe, error_text: ["must not contain apostrophes", "Error parsing XPath Query"]}
+# For a list, "'" in value looks for an element, not a character.
+{category: xpathi, safety: safe, error_text: ["must not contain apostrophes", "Error parsing XPath Query"], exploitability: {safety: unsafe, needs: [structure]}}
 ---
 		import lxml.etree
 		import helpers.utils

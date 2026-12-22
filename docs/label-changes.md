@@ -25,6 +25,28 @@ reports these cases as not verifiable, with this reason.
 01297 reads the flag from an uploaded file and stays vulnerable: a cross-site
 request can send a file.
 
+## Headers corrected after attacking the safe sinks: no case changed
+
+Every safe case is now sent a list of attacks, and every sink declared safe is
+also attacked with nothing between it and the client (issue 43). No attack got
+through any existing case. Four sink headers claimed more than the code does, and
+now say otherwise through the `exploitability:` override, so that a new case
+using them is labelled correctly. `expectedresults-0.1.csv` and the labels of all
+existing cases are unchanged, so no suite version moved.
+
+| Sink | What gets through | Why the existing cases stay safe |
+|---|---|---|
+| `path_open_write_alt` | `../` in the file name: nothing checks it | 01008 takes its value from the request path, which the client does not choose |
+| `xpath_lxml_apostrophe_check` | a JSON list such as `["' or true() or '"]`: `"'" in value` looks for an element | no case gives it a value that can be a list |
+| `xpath_elementpath_apostrophe_check` | the same | the same |
+| `xpath_lxml_variables` | the JSON boolean `true`, which matches every node | its cases take text only, or drop the value |
+
+Two other findings need no header change. lxml's `XMLParser()` without arguments
+resolves external parameter entities, but no safe sink uses it: the parser of
+`xxe_lxml_no_entities` does not ask for them. Several safe sinks end in a server
+error on a value that is not text; each now declares the error (`raises:`), and
+their cases stay safe because the error comes before any effect.
+
 ## Reviewed and not changed
 
 **Header names carrying a path or URL: 00610, 00612, 00613, 00615, 00618, 00619,
