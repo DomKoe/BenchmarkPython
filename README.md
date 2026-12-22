@@ -11,6 +11,30 @@ The committed suite is version 0.4 (1,547 cases, `expectedresults-0.4.csv`). The
 From 0.3 a label also asks whether an attacker can deliver the attack; [docs/label-changes.md](docs/label-changes.md) lists every change.
 Verification results: [docs/verification-results.md](docs/verification-results.md).
 
+### Run it safely
+
+The application is deliberately vulnerable: anyone who can reach it can run commands in it. With Docker installed, start it in a container:
+
+```shell
+./runContainer.sh
+```
+
+It serves `https://127.0.0.1:8443/` with a certificate made for that run. Stop it with Ctrl-C or `docker stop owasp-benchmark-python`; the container and its network are then removed, and the image stays. The application runs as an unprivileged user with the debugger off, all capabilities dropped, `no-new-privileges`, limits on memory and processes, no host mounts, and on a network of its own. The port is published on `127.0.0.1` only. Inside the container the application listens on `0.0.0.0`.
+
+**What this does not isolate:**
+
+* **Outbound connections are allowed.** Code run in the container can reach the internet, your local network, and services on this host that listen on more than loopback. To see whether the internet is reachable, run this while the Benchmark is up; it prints `200` if it is:
+
+  ```shell
+  docker exec owasp-benchmark-python python -c "import urllib.request; print(urllib.request.urlopen('https://example.com', timeout=5).status)"
+  ```
+
+  Blocking this takes a firewall rule on the host, or a machine without a network.
+* **This machine can reach it.** That includes every local user, and any container using the host's network. Docker Engine older than 28.0.0 can also let hosts on the same network segment reach a port published on loopback.
+* **It shares the host's kernel,** and the root filesystem of the container is not read-only. For a stronger boundary, run it in a virtual machine.
+
+The SSRF cases of the experimental suite expect a backend that the container does not have. The FastAPI suite is not in the image.
+
 ### Experimental suite
 
 A separate suite covers server-side request forgery (CWE 918), server-side template injection (CWE 1336) and NoSQL injection (CWE 943): 94 cases from 5001 in `testcode_experimental/`, with `expectedresults-experimental-0.1.csv`, `data/benchmark-crawler-experimental.xml` and `data/openapi-experimental.yaml`. The main results do not list these cases. The application serves them too; their index pages are `/benchmark/ssrf-Index.html`, `/benchmark/ssti-Index.html` and `/benchmark/nosqli-Index.html`. BenchmarkUtils needs a patch to score them: [docs/benchmarkutils](docs/benchmarkutils/README.md).
@@ -42,6 +66,7 @@ This is a preliminary initial release we are calling v0.1. Over the next several
 Note that all the releases that are available here: https://github.com/OWASP/BenchmarkPython/releases, are historical. The latest release is always available live by simply cloning or pulling the head of this repository (i.e., git pull).
 
 Running Benchmark Itself:
+* runContainer.sh - run it in a confined Docker container, accessible via local machine only (preferred, see "Run it safely")
 * runBenchmark.sh - run the Benchmark Python Web Application (accessible via local machine only)
 * runRemoteAccessibleBenchmark.sh - like the above but allows port 8443 to be accessible outside the machine the Python Benchmark is running on.
 
