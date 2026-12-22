@@ -1,0 +1,17 @@
+# The BenchmarkUtils scorer for verify/score.sh, built from the same pinned
+# commit as the crawler, with the three categories of the experimental suite
+# added (docs/benchmarkutils/categories.patch). The network is used at build
+# time only.
+FROM maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584
+ARG COMMIT=347a6689dcdd784397ca862a25b6b10fe1c37947
+RUN mkdir /src \
+	&& curl -fsSL "https://github.com/OWASP-Benchmark/BenchmarkUtils/archive/$COMMIT.tar.gz" \
+	| tar -xz -C /src --strip-components=1
+COPY docs/benchmarkutils/categories.patch /tmp/categories.patch
+WORKDIR /src
+RUN git apply /tmp/categories.patch \
+	&& grep -q '<id>nosqli</id>' library/src/main/resources/categories.xml \
+	&& mvn -B -q -DskipTests -Dspotless.apply.skip=true -Dspotless.check.skip=true -pl plugin -am package dependency:copy-dependencies \
+	&& mkdir /scorer \
+	&& cp plugin/target/dependency/*.jar /scorer/ \
+	&& cp plugin/target/benchmarkutils.jar /scorer/

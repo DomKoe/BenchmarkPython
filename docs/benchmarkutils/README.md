@@ -20,8 +20,11 @@ git apply /path/to/BenchmarkPython/docs/benchmarkutils/categories.patch
 
 Then build BenchmarkUtils as its own instructions describe, and point
 `scoringconfigfile.yaml` at the experimental results file to score results for
-this suite. The patch is checked to apply; building and scoring with it have not
-been tested here.
+this suite.
+
+`verify/score.sh` does this in a container: it builds BenchmarkUtils at the commit
+above with the patch and runs it on all three suites. The Bandit results are
+in [tool-results.md](../tool-results.md).
 
 To check the patch against a clone you already have:
 
