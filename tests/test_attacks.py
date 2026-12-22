@@ -182,7 +182,8 @@ def test_attacks_come_out_of_the_flow_of_a_safe_case(case):
     padding = library.get('flows', case.flow).meta.get('probe_padding', '')
     category = load_categories()[sink['category']]
     intact = []
-    for attack in probe.attack_list(category, sink, category['probe']):
+    checked = {**category['probe'], **sink.get('probe', {})}
+    for attack in probe.attack_list(category, sink, checked):
         if isinstance(attack, str):
             try:
                 out = str(after_flow(case, library, attack + padding))
