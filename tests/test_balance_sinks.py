@@ -31,10 +31,10 @@ UNSAFE = ('sqli_numeric_quotes', 'cmdi_quote_nested', 'xxe_lxml_resolve_entities
 @pytest.fixture(autouse=True)
 def workspace(tmp_path, monkeypatch):
     """observe() writes to testfiles/, which must not be the repository's."""
-    monkeypatch.chdir(ROOT)                             # the sinks use relative paths
-    (tmp_path / 'testfiles').mkdir()
-    (tmp_path / 'helpers' / 'resources').mkdir(parents=True)
-    shutil.copy(ROOT / 'helpers' / 'resources' / 'xxe.txt', tmp_path / 'helpers' / 'resources')
+    # The sinks and helpers use relative paths, and one helper rebuilds its database.
+    for name in ('testfiles', 'helpers/resources'):
+        shutil.copytree(ROOT / name, tmp_path / name)
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(probe, 'REPO', tmp_path)
 
 

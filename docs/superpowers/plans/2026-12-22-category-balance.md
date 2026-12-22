@@ -68,7 +68,9 @@ verifier sends to each of its cases. For these to work in the main suite,
 ## Case matrix
 
 `header_name` and `upload` sources are not used. `redirect` is not fed from
-header, cookie, session or environ sources (the open cross-site question). Safe
+header, cookie, session or environ sources, and no vulnerable redirect case is
+fed from a JSON body (the open cross-site question: a victim's browser would not
+send these for another site). Safe
 sinks that reject input are not put behind value-dropping flows.
 
 | Case | Category | Source | Flow | Sink | Label |
@@ -159,7 +161,7 @@ sinks that reject input are not put behind value-dropping flows.
 | 1538 | redirect | form | assign | redirect_leading_slash | vulnerable |
 | 1539 | redirect | args | class_field | redirect_leading_slash | vulnerable |
 | 1540 | redirect | wrapper_form | dict_read_tainted | redirect_leading_slash | vulnerable |
-| 1541 | redirect | json_body_param | match_tainted | redirect_leading_slash | vulnerable |
+| 1541 | redirect | args | match_tainted | redirect_leading_slash | vulnerable |
 | 1542 | redirect | query_string | copy_before_append | redirect_leading_slash | safe |
 | 1543 | redirect | form_getlist | if_constant_safe | redirect_leading_slash | safe |
 | 1544 | redirect | json_body_param | assign | redirect_target_map | safe |

@@ -241,8 +241,8 @@ cases:
 - {number: 1467, group: sqli-00, source: json_body_param, flow: dict_read_tainted, sink: sqli_int_cast, page: json_post, default: '1', params: {flow0: '50205'}, header: added}
 - {number: 1468, group: sqli-00, source: args, flow: async_await, sink: sqli_int_cast, page: login_form_get, default: '1', params: {}, header: added}
 - {number: 1469, group: sqli-00, source: cookie, flow: ternary_constant_tainted, sink: sqli_int_cast, page: cookie_button, default: '1', params: {image: 500px, cookie: '1'}, header: added}
-- {number: 1470, group: sqli-00, source: json_body_param, flow: list_pop_tainted, sink: sqli_column_map, page: json_post, default: username, params: {}, header: added}
-- {number: 1471, group: sqli-00, source: wrapper_query, flow: not_in_condition, sink: sqli_column_map, page: login_form_get, default: username, params: {}, header: added}
+- {number: 1470, group: sqli-00, source: json_body_param, flow: list_pop_tainted, sink: sqli_column_map, page: json_post, default: name, params: {}, header: added}
+- {number: 1471, group: sqli-00, source: wrapper_query, flow: not_in_condition, sink: sqli_column_map, page: login_form_get, default: name, params: {}, header: added}
 - {number: 1472, group: cmdi-00, source: args, flow: assign, sink: cmdi_quote_nested, page: login_form_get, default: ECHOOO, params: {}, header: added}
 - {number: 1473, group: cmdi-00, source: cookie, flow: class_field, sink: cmdi_quote_nested, page: cookie_button, default: ECHOOO, params: {image: 500px, cookie: ECHOOO}, header: added}
 - {number: 1474, group: cmdi-00, source: header, flow: dict_read_tainted, sink: cmdi_quote_nested, page: ajax_header, default: ECHOOO, params: {flow0: '65541'}, header: added}
@@ -312,7 +312,7 @@ cases:
 - {number: 1538, group: redirect-00, source: form, flow: assign, sink: redirect_leading_slash, page: select_form, default: /benchmark/, params: {}, header: added}
 - {number: 1539, group: redirect-00, source: args, flow: class_field, sink: redirect_leading_slash, page: login_form_get, default: /benchmark/, params: {}, header: added}
 - {number: 1540, group: redirect-00, source: wrapper_form, flow: dict_read_tainted, sink: redirect_leading_slash, page: checkbox_form, default: /benchmark/, params: {flow0: '65213'}, header: added}
-- {number: 1541, group: redirect-00, source: json_body_param, flow: match_tainted, sink: redirect_leading_slash, page: json_post, default: /benchmark/, params: {}, header: added}
+- {number: 1541, group: redirect-00, source: args, flow: match_tainted, sink: redirect_leading_slash, page: login_form_get, default: /benchmark/, params: {}, header: added}
 - {number: 1542, group: redirect-00, source: query_string, flow: copy_before_append, sink: redirect_leading_slash, page: login_form_get, default: /benchmark/, params: {flow0: '12566'}, header: added}
 - {number: 1543, group: redirect-00, source: form_getlist, flow: if_constant_safe, sink: redirect_leading_slash, page: ajax_parameter, default: /benchmark/, params: {}, header: added}
 - {number: 1544, group: redirect-00, source: json_body_param, flow: assign, sink: redirect_target_map, page: json_post, default: home, params: {}, header: added}

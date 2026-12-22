@@ -27,8 +27,9 @@ def init(app):
 	def BenchmarkTest01541_post():
 		RESPONSE = ""
 
-		data = request.get_json(silent=True) or {}
-		param = data.get('BenchmarkTest01541', '')
+		param = request.args.get("BenchmarkTest01541")
+		if not param:
+			param = ""
 
 		possible = "ABC"
 		guess = possible[0]

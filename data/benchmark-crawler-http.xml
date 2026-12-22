@@ -5958,12 +5958,12 @@
         <cookie name="BenchmarkTest01469" value="1"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01470" tcName="BenchmarkTest01470" tcType="SPRINGWS">
-        <formparam name="BenchmarkTest01470" value="username"/>
+        <formparam name="BenchmarkTest01470" value="name"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01471" tcName="BenchmarkTest01471" tcType="SERVLET">
         <getparam name="password" value=""/>
         <getparam name="username" value=""/>
-        <getparam name="BenchmarkTest01471" value="username"/>
+        <getparam name="BenchmarkTest01471" value="name"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/cmdi-00/BenchmarkTest01472" tcName="BenchmarkTest01472" tcType="SERVLET">
         <getparam name="password" value=""/>
@@ -6214,8 +6214,10 @@
     <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01540" tcName="BenchmarkTest01540" tcType="SERVLET">
         <formparam name="BenchmarkTest01540" value="/benchmark/"/>
     </benchmarkTest>
-    <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01541" tcName="BenchmarkTest01541" tcType="SPRINGWS">
-        <formparam name="BenchmarkTest01541" value="/benchmark/"/>
+    <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01541" tcName="BenchmarkTest01541" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest01541" value="/benchmark/"/>
     </benchmarkTest>
     <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01542" tcName="BenchmarkTest01542" tcType="SERVLET">
         <getparam name="password" value=""/>
