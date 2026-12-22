@@ -74,13 +74,16 @@ def request_for(case, source, value):
     return dict(method=method, headers=headers, **extra)
 
 
+PARAMETER_KINDS = ('getparam', 'formparam', 'header', 'cookie')
+
+
 def crawler_entries():
     """The generated crawler file, keyed by test name."""
     document = minidom.parse(str(REPO / 'data' / 'benchmark-crawler-http.xml'))
-    return {test.getAttribute('tcName'): {
-        kind: [(n.getAttribute('name'), n.getAttribute('value'))
-               for n in test.getElementsByTagName(kind)]
-        for kind in ('getparam', 'formparam', 'header', 'cookie')}
+    return {test.getAttribute('tcName'): dict(
+        {kind: [(n.getAttribute('name'), n.getAttribute('value'))
+                for n in test.getElementsByTagName(kind)]
+         for kind in PARAMETER_KINDS}, tcType=test.getAttribute('tcType'))
         for test in document.getElementsByTagName('benchmarkTest')}
 
 
@@ -88,12 +91,14 @@ def crawler_request(entry, case, value):
     """What the BenchmarkUtils crawler would send, with value in the case's slot.
 
     The slot is wherever the entry carries the case's default value, or its
-    default used as a name. As in the crawler, a query parameter means GET.
+    default used as a name. As in the crawler, a query parameter means GET,
+    except for SPRINGWS: always POST, a JSON body and no query string.
     """
+    spring = entry['tcType'] == 'SPRINGWS'
     filled, found = {}, False
-    for kind, pairs in entry.items():
+    for kind in PARAMETER_KINDS:
         filled[kind] = []
-        for name, current in pairs:
+        for name, current in ([] if spring and kind == 'getparam' else entry[kind]):
             if current == case.name and name == case.default:
                 name, found = value, True
             elif current == case.default and current != '':
@@ -101,17 +106,22 @@ def crawler_request(entry, case, value):
             filled[kind].append((name, current))
     if not found:
         raise CannotSend('the crawler entry has no place for the value')
-    headers = {}
+    headers = {'Content-Type': 'application/json'} if spring else {}
     for name, current in filled['header']:
         if not TOKEN.match(name) or '\n' in current:
             raise CannotSend('not a valid HTTP header')
         headers[name] = current
     request = dict(method='GET' if filled['getparam'] else 'POST', headers=headers,
                    query_string=urllib.parse.urlencode(filled['getparam']))
-    if filled['formparam']:
+    if spring:
+        # As SpringTestCaseRequest builds it: only the double quote is escaped.
+        request['data'] = ('{' + ','.join(
+            '"%s":"%s"' % (name, current.replace('"', '\\"'))
+            for name, current in filled['formparam']) + '}').encode()
+    elif filled['formparam']:
         request['data'] = dict(filled['formparam'])
     for name, current in filled['cookie']:
-        request['cookie'] = (name, urllib.parse.quote(current, safe=''))
+        request['cookie'] = (name, current if spring else urllib.parse.quote(current, safe=''))
     return request
 
 

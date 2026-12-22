@@ -16,7 +16,10 @@ by at least one vulnerable case, so each probe path is known to work.
 
 Every confirmed vulnerable case was replayed using only its entry in
 `data/benchmark-crawler-http.xml`, built the way the BenchmarkUtils crawler
-builds requests. All were exercised except 14 upload and JSON cases.
+builds requests. All were exercised except these 8 upload cases: 01235, 01245,
+01255, 01265, 01275, 01281, 01289 and 01297. JSON cases are now sent; this is
+checked with the verifier's model of the crawler, not yet by running the real
+crawler.
 
 ## What "confirmed" means, and what it does not
 
@@ -42,5 +45,6 @@ should be reviewed in milestone 2.
 - **`path_pathlib_read_contained` and `path_pathlib_exists_contained`:** they
   compare a resolved absolute path with a relative one, so they reject every
   input, including valid ones. The "safe" label holds for that reason.
-- **Added upload and JSON cases:** the BenchmarkUtils crawler cannot send their
-  input. A crawler-driven tool will not exercise them, which affects its score.
+- **Added upload cases:** the BenchmarkUtils crawler cannot send their input. A
+  crawler-driven tool will not exercise them, which affects its score. Tracked
+  in [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28).

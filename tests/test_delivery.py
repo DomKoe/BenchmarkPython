@@ -1,9 +1,12 @@
 """The API description must send each value the way its source reads it."""
+from xml.dom import minidom
+
 import pytest
 import yaml
 
 from generator.build import build, manifest_path
 from generator.model import load_components, load_manifest
+from verify.probe import crawler_request
 
 # send channel of a source -> (method, where OpenAPI must describe the value)
 EXPECTED = {
@@ -45,3 +48,33 @@ def test_openapi_matches_how_each_source_reads_input(described):
         if method not in operations or where not in locations(operations[method]):
             wrong.setdefault((case.source, case.page), []).append(case.name)
     assert {key: len(names) for key, names in wrong.items()} == {}
+
+
+def test_json_cases_give_the_crawler_a_parameter():
+    document = minidom.parseString(
+        build(manifest_path('extended'))['data/benchmark-crawler-http.xml'])
+    entries = {t.getAttribute('tcName'): t for t in document.getElementsByTagName('benchmarkTest')}
+    _, cases = load_manifest(manifest_path('extended'))
+    cases = [case for case in cases if case.page == 'json_post']
+    assert cases
+    for case in cases:
+        entry = entries[case.name]
+        assert entry.getAttribute('tcType') == 'SPRINGWS', case.name
+        params = [(n.getAttribute('name'), n.getAttribute('value'))
+                  for n in entry.getElementsByTagName('formparam')]
+        assert params == [(case.name, case.default)], case.name
+
+
+def test_crawler_request_for_springws_builds_json_as_the_crawler_does():
+    _, cases = load_manifest(manifest_path('extended'))
+    case = next(case for case in cases if case.page == 'json_post')
+    entry = {'tcType': 'SPRINGWS', 'getparam': [], 'header': [], 'cookie': [],
+             'formparam': [(case.name, case.default), ('other', 'x')]}
+
+    request = crawler_request(entry, case, 'a"b\\c')
+
+    assert request['method'] == 'POST'
+    assert request['headers'] == {'Content-Type': 'application/json'}
+    assert request['query_string'] == ''
+    # Only the double quote is escaped; the backslash goes out as it is.
+    assert request['data'] == f'{{"{case.name}":"a\\"b\\c","other":"x"}}'.encode()

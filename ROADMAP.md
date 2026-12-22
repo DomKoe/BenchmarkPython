@@ -41,7 +41,7 @@ Milestones are completed in order. No dates are set.
 *Done when:* all 1,230 cases are reproduced, or listed with the reason.
 
 **1.10 Move the 70 added cases into the extended manifest.** Adds their missing web pages, crawler and OpenAPI entries.
-*Done when:* all 70 are generated and reachable by the crawler.
+*Done when:* all 70 are generated; all but the upload cases are reachable by the crawler ([issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28)).
 
 **1.11 Probe one sample per component.** A minimal check, so a wrong label is not multiplied.
 *Done when:* each source, flow and sink appears in at least one confirmed case.
