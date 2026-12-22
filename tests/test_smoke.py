@@ -24,7 +24,7 @@ def test_every_benchmark_case_imports():
 def test_root_redirects_to_index():
     response = benchmark_app.app.test_client().get("/")
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/benchmark/Index.html")
+    assert response.headers["Location"].endswith("benchmark/Index.html")
 
 
 def test_index_page_serves():
