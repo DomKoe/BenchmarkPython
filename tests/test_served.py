@@ -12,6 +12,13 @@ from verify import asgi, probe, served
 from verify.asgi import CannotSend
 
 
+@pytest.fixture(autouse=True)
+def workspace(tmp_path, monkeypatch):
+    """observe() writes files, which must not land in the repository."""
+    (tmp_path / 'testfiles').mkdir()
+    monkeypatch.setattr(probe, 'REPO', tmp_path)
+
+
 @pytest.fixture
 def transport():
     with served.Transport() as transport:
