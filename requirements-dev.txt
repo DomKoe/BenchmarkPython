@@ -1,0 +1,4 @@
+# Development/test tooling only. Runtime dependencies remain pinned in
+# requirements.txt and are pulled in here so tests run against the app env.
+-r requirements.txt
+pytest==8.3.4

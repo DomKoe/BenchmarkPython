@@ -1,0 +1,12 @@
+[project]
+name = "benchmarkpython"
+version = "0.1.0"
+description = "OWASP Benchmark for Python"
+requires-python = ">=3.12"
+# Runtime dependencies stay pinned in requirements.txt; tooling lives in
+# requirements-dev.txt so production installs do not pull in pytest.
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
