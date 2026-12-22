@@ -7,7 +7,7 @@
 > **Warning:** the application is deliberately vulnerable. Run it only on your own machine or in an isolated container.
 
 **Test cases are generated** from the components in `generator/`; see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) to add some.
-The committed suite is version 0.4 (1,370 cases, `expectedresults-0.4.csv`). The first 1,230 cases form the baseline (`expectedresults-0.1.csv`).
+The committed suite is version 0.4 (1,454 cases, `expectedresults-0.4.csv`). The first 1,230 cases form the baseline (`expectedresults-0.1.csv`).
 From 0.3 a label also asks whether an attacker can deliver the attack; [docs/label-changes.md](docs/label-changes.md) lists every change.
 Verification results: [docs/verification-results.md](docs/verification-results.md).
 

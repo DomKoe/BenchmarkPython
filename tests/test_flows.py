@@ -1,0 +1,146 @@
+"""Flows that carry the value across a function, class, module or coroutine."""
+import ast
+import functools
+import textwrap
+
+import pytest
+
+from conftest import ROOT, expected_results
+from generator.build import build, load_categories, manifest_path
+from generator.generate import differences
+from generator.model import load_components, load_manifest
+from generator.render import render_text
+
+# kind: (the flow that keeps the value, the flow that drops it)
+KINDS = {
+    'function': ('function_relay', 'function_constant'),
+    'class': ('class_field', 'class_other_field'),
+    'module': ('module_relay', 'module_constant'),
+    'async': ('async_await', 'async_gather_other'),
+}
+KEEPING = [keeps for keeps, _ in KINDS.values()]
+DROPPING = [drops for _, drops in KINDS.values()]
+# Every other string, then what a JSON client could send.
+TEXTS = ['', 'a', ' two words\n', 'é \x00 \x85', 'x' * 100_000]
+VALUES = TEXTS + [None, [], ['a'], True, 0, 1.5, {}, {'a': 'b'}, b'bytes']
+
+
+@functools.cache
+def suite():
+    return (load_components(), load_manifest(manifest_path('extended'))[1],
+            build(manifest_path('extended')))
+
+
+def run_flow(name, value):
+    """What the flow and its helper make of value: the handler's bar."""
+    library = load_components()
+    flow = library.get('flows', name)
+    helper = library.get('helpers', flow.meta['helper'])
+    context = {'test': 'BenchmarkTest00001'}
+    names = {'param': value}
+    if not helper.meta.get('module'):
+        exec(render_text(helper.body, context), names)
+    exec(textwrap.dedent(render_text(flow.body, context)), names)
+    return names['bar']
+
+
+def categories(flow, vulnerable, sinks_that_matter=None):
+    library, cases, _ = suite()
+    results = expected_results()
+    return {results[case.name][0] for case in cases
+            if case.flow == flow and results[case.name][1] is vulnerable
+            and (sinks_that_matter is None or sinks_that_matter(library.get('sinks', case.sink)))}
+
+
+def flow_decides(sink):
+    return sink.meta['safety'] == 'unsafe' and sink.meta.get('decides', 'flow') == 'flow'
+
+
+@pytest.mark.parametrize('kind', KINDS)
+def test_each_kind_keeps_and_drops_in_six_categories(kind):
+    library = suite()[0]
+    keeps, drops = KINDS[kind]
+    assert library.get('flows', keeps).meta['taint'] == 'preserves'
+    assert library.get('flows', drops).meta['taint'] == 'drops'
+    assert len(categories(keeps, True)) >= 6
+    # A dropping flow proves something only before a sink that would be unsafe.
+    assert len(categories(drops, False, flow_decides)) >= 6
+    assert categories(keeps, False)
+
+
+@pytest.mark.parametrize('name', DROPPING)
+def test_a_dropping_flow_drops_every_value(name):
+    payloads = [c['probe']['payload'] for c in load_categories().values()]
+    results = {run_flow(name, value) for value in VALUES + payloads}
+    assert len(results) == 1
+    constant = results.pop()
+    assert isinstance(constant, str) and constant
+    assert not any(payload.lower() in constant.lower() for payload in payloads)
+
+
+@pytest.mark.parametrize('name', KEEPING)
+def test_a_keeping_flow_returns_the_value_itself(name):
+    assert all(run_flow(name, value) is value for value in VALUES)
+
+
+def test_the_module_flows_use_a_generated_module():
+    library = suite()[0]
+    modular = {name for name in library.names('flows')
+               if (helper := library.get('flows', name).meta.get('helper'))
+               and library.get('helpers', helper).meta.get('module')}
+    assert modular == set(KINDS['module'])
+
+
+def test_the_generated_modules_are_exactly_the_imported_ones():
+    built = suite()[2]
+    imported = {f'helpers/generated/{alias.name.rsplit(".", 1)[1]}.py'
+                for path, text in built.items() if path.startswith('testcode/')
+                for node in ast.walk(ast.parse(text)) if isinstance(node, ast.Import)
+                for alias in node.names if alias.name.startswith('helpers.generated.')}
+    generated = {path for path in built if path.startswith('helpers/generated/')}
+    assert generated == imported and generated
+    # The import runs inside a handler, so starting the app would not miss a file.
+    assert all((ROOT / path).is_file() for path in generated)
+
+
+def test_a_stale_generated_module_is_reported(tmp_path):
+    (tmp_path / 'helpers' / 'generated').mkdir(parents=True)
+    (tmp_path / 'helpers' / 'generated' / 'gone.py').write_text('')
+    assert differences({}, tmp_path) == ([], ['helpers/generated/gone.py'])
+
+
+def test_generated_modules_use_no_undefined_names():
+    import subprocess
+    import sys
+    result = subprocess.run(
+        [sys.executable, '-m', 'pyflakes', str(ROOT / 'helpers' / 'generated')],
+        capture_output=True, text=True)
+    assert (result.returncode, result.stdout) == (0, '')
+
+
+# One case per dropping flow whose sink fails on the constant, so that the
+# verifier observes what reaches the sink: case number, constant.
+OBSERVED = {1377: 'fixed_label', 1398: 'stored_default', 1419: 'module_default',
+            1440: 'second_result'}
+
+
+@pytest.mark.parametrize('number', OBSERVED)
+def test_the_verifier_observes_the_constant_behind_a_helper(number):
+    """In memory, with the sink replaced by a recording line."""
+    import dataclasses
+
+    from verify import probe
+
+    library, cases, _ = suite()
+    case = next(case for case in cases if case.number == number)
+    assert case.flow in DROPPING
+
+    def observed(case):
+        _, source, settings, payload = probe.prepare(case, library, load_categories(),
+                                                     'exploitability')
+        return probe.sink_input(case, library, source, settings, payload, 'exploitability')
+
+    assert observed(case) == OBSERVED[number]
+    keeping = KEEPING[DROPPING.index(case.flow)]
+    with pytest.raises(probe.NotObserved, match='depends on'):
+        observed(dataclasses.replace(case, flow=keeping))

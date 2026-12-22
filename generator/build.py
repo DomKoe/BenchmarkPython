@@ -4,7 +4,7 @@ from pathlib import Path
 import yaml
 
 from generator.model import ROOT, label, load_components, load_manifest
-from generator.render import render_case, render_page, render_text
+from generator.render import render_case, render_module, render_page, render_text
 
 TEMPLATES = ROOT / 'templates'
 
@@ -35,6 +35,10 @@ def build(manifest, library=None):
             raise ValueError(f'{case.name}: sink {case.sink} does not belong in {case.group}')
         files[f'testcode/{case.name}.py'] = render_case(
             case, library, _template('module.py.j2'), _template(f'header-{case.header}.txt'))
+        helper = library.get('flows', case.flow).meta.get('helper')
+        if helper and library.get('helpers', helper).meta.get('module'):
+            files[f'helpers/generated/{helper}.py'] = render_module(
+                helper, library, _template('header-added.txt'))
         page, crawler_entry, openapi_entry = render_page(case, library)
         files[f'templates/web/{case.group}/{case.name}.html'] = page
         crawler.append(crawler_entry)

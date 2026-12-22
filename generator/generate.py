@@ -13,7 +13,8 @@ from generator.model import load_manifest
 
 REPO = Path(__file__).resolve().parent.parent
 # Files the generator owns completely: any of these it did not produce is stale.
-OWNED = ('testcode/BenchmarkTest*.py', 'templates/web/*/BenchmarkTest*.html')
+OWNED = ('testcode/BenchmarkTest*.py', 'templates/web/*/BenchmarkTest*.html',
+         'helpers/generated/*.py')
 
 
 def differences(files, root=REPO):
