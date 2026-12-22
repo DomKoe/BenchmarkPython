@@ -1,7 +1,8 @@
 # Adding test cases
 
-Every test case is generated. Do not edit `testcode/`, `helpers/generated/`, the
-web pages, the crawler file, `openapi.yaml` or the expected results by hand: CI rejects the difference.
+Every test case is generated. Do not edit `testcode/`, `testcode_experimental/`,
+`helpers/generated/`, the web pages, the crawler files, the OpenAPI files or the
+expected results by hand: CI rejects the difference.
 
 ## How a case is built
 
@@ -124,6 +125,22 @@ confirm the case this way.
    reason.
 
 Add at least one vulnerable and one safe case for each new component.
+
+## The experimental suite
+
+`ssrf`, `ssti` and `nosqli` cases live in `generator/manifests/experimental.yaml`,
+numbered from 5001, and never in the main manifests: the scorer stops on a
+category it does not know. `python -m generator.generate` writes every suite.
+Give a suite's release a `suite:` name to get its own directory and files.
+
+- A sink with `needs: [structure]` is exploitable only if the client can send an
+  object. Sources that always give a string say `cannot_carry: [structure]`.
+- One failing probe does not show that a case is safe. The verifier sends every
+  safe case the category's `attacks` list, plus any `attacks` of the sink. When
+  you add a safe sink, add the payloads you would try against it.
+- `@service`, `@target` and `@tport` in a probe or attack stand for the loopback
+  listeners of the SSRF cases.
+- `verify/expected.yaml` has a section of its own for this suite.
 
 ## Limits
 

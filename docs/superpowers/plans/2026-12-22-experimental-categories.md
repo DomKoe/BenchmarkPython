@@ -45,7 +45,7 @@ reuses only modules the main suite already generates.
 | `ssti_string_template` | safe | `string.Template` | no expressions |
 | `nosqli_find_value` | unsafe, needs structure | value is the field condition | `{"$ne": null}` as an object |
 | `nosqli_string_operator_check` | unsafe, needs structure | checks only strings for `$` | the same object |
-| `nosqli_json_filter` | unsafe | filter built by concatenation, then parsed | quote breaking, last key wins |
+| `nosqli_json_filter` | unsafe | `$eq` filter built by concatenation, then parsed | closes the operator object; the last key wins |
 | `nosqli_json_value` | unsafe | value parsed as JSON | `{"$ne":null}` |
 | `nosqli_regex` | unsafe | value is a `$regex` | `.*` |
 | `nosqli_str_value` | safe | `str(value)` | always a string |

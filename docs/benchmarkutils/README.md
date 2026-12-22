@@ -1,0 +1,29 @@
+# Scoring the experimental suite
+
+The experimental suite has three categories that BenchmarkUtils, the scorer,
+does not define: `ssrf` (CWE 918), `ssti` (CWE 1336) and `nosqli` (CWE 943).
+An unknown category id stops the score calculation, so these cases are kept in
+their own expected results file, `expectedresults-experimental-0.1.csv`.
+
+`categories.patch` adds the three definitions. It was made against
+[BenchmarkUtils](https://github.com/OWASP-Benchmark/BenchmarkUtils) commit
+`347a6689dcdd784397ca862a25b6b10fe1c37947`. It is not part of BenchmarkUtils and
+has not been sent there.
+
+```sh
+git clone https://github.com/OWASP-Benchmark/BenchmarkUtils
+cd BenchmarkUtils
+git apply --check /path/to/BenchmarkPython/docs/benchmarkutils/categories.patch
+git apply /path/to/BenchmarkPython/docs/benchmarkutils/categories.patch
+```
+
+Then build BenchmarkUtils as its own instructions describe, and point
+`scoringconfigfile.yaml` at the experimental results file to score results for
+this suite. The patch is checked to apply; building and scoring with it have not
+been tested here.
+
+To check the patch against a clone you already have:
+
+```sh
+BENCHMARKUTILS_DIR=/path/to/BenchmarkUtils venv/bin/pytest -q tests/test_benchmarkutils.py
+```
