@@ -11,3 +11,5 @@ docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
 	--user 65534:65534 --memory 2g --pids-limit 512 \
 	-v "$root:/src:ro" -v "$out:/out" benchmark-python-verify \
 	sh -c 'mkdir /tmp/work && cp -r /src/app.py /src/helpers /src/testcode /src/templates /src/testfiles /src/data /src/generator /src/verify /tmp/work/ && cd /tmp/work && python verify/probe.py'
+# An exit inside a probed handler must not pass as a finished run.
+test -s "$out/verification.json"

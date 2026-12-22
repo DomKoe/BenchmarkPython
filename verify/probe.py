@@ -1,5 +1,8 @@
 """Send each case its probe and compare the outcome with the derived label.
 
+Fails if a case is contradicted, or if the cases that are not verifiable or not
+reached by the crawler differ from those listed in expected.yaml.
+
 Runs handlers that are deliberately exploitable. Only run it through run.sh,
 inside a container without network access.
 """
@@ -17,7 +20,9 @@ from pathlib import Path
 from xml.dom import minidom
 
 import flask
+import yaml
 
+EXPECTED = Path(__file__).with_name('expected.yaml')
 REPO = Path.cwd()
 sys.path.insert(0, str(REPO))
 
@@ -396,6 +401,32 @@ def reachable_by_crawler(app, case, library, categories, entry, rule='pattern'):
     return hit
 
 
+def load_expected():
+    return yaml.safe_load(EXPECTED.read_text(encoding='utf-8'))
+
+
+def gate(report, expected):
+    """Print how the report differs from what is expected; return the exit status.
+
+    Only case names are compared: the reasons in the file are documentation.
+    """
+    outcomes = {o: [r['case'] for r in report['cases'] if r['outcome'] == o]
+                for o in ('contradicted', 'not verifiable')}
+    problems = [f'{name} is contradicted' for name in outcomes['contradicted']]
+    for key, what, actual in (
+            ('not_verifiable', 'not verifiable', outcomes['not verifiable']),
+            ('not_reached_by_crawler', 'not reached by the crawler',
+             report['not_reached_by_crawler'])):
+        listed = set(expected[key] or ())
+        problems += [f'{name} is {what} but not listed in expected.yaml'
+                     for name in sorted(set(actual) - listed)]
+        problems += [f'{name} is listed as {key}, which it no longer is'
+                     for name in sorted(listed - set(actual))]
+    for problem in problems:
+        print('FAIL:', problem)
+    return 1 if problems else 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report', default='/out/verification.json')
@@ -437,7 +468,7 @@ def main():
     for result in results:
         if result['outcome'] == 'contradicted':
             print(' contradicted:', result['case'], result['sink'], result['detail'])
-    return 1 if report['totals']['contradicted'] else 0
+    return gate(report, load_expected())
 
 
 if __name__ == '__main__':

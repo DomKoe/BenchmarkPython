@@ -477,3 +477,45 @@ def test_the_listed_cases_drop_the_client_value(number, expected):
         # The same delivery with a flow that keeps the value must be noticed.
         with pytest.raises(probe.NotObserved, match='depends on'):
             observe_real(number, flow='assign')
+
+
+def gate_report(contradicted=(), not_verifiable=(), not_reached=()):
+    cases = [dict(case=name, outcome=outcome, detail='') for outcome, names in
+             (('contradicted', contradicted), ('not verifiable', not_verifiable))
+             for name in names]
+    return {'cases': cases, 'not_reached_by_crawler': list(not_reached)}
+
+
+EXPECTED = {'not_verifiable': {'A': 'reason'}, 'not_reached_by_crawler': {'B': 'reason'}}
+AS_EXPECTED = dict(not_verifiable=['A'], not_reached=['B'])
+
+
+def test_gate_passes_when_the_sets_match(capsys):
+    assert probe.gate(gate_report(**AS_EXPECTED), EXPECTED) == 0
+    assert capsys.readouterr().out == ''
+
+
+@pytest.mark.parametrize('change, problem', [
+    ({'not_verifiable': ['A', 'C']}, 'C is not verifiable but not listed'),
+    ({'not_verifiable': []}, 'A is listed as not_verifiable, which it no longer is'),
+    ({'not_reached': ['B', 'C']}, 'C is not reached by the crawler but not listed'),
+    ({'not_reached': []}, 'B is listed as not_reached_by_crawler, which it no longer is'),
+    ({'contradicted': ['C']}, 'C is contradicted'),
+])
+def test_gate_fails_on_any_difference(change, problem, capsys):
+    assert probe.gate(gate_report(**{**AS_EXPECTED, **change}), EXPECTED) == 1
+    assert problem in capsys.readouterr().out
+
+
+def test_gate_accepts_an_empty_section():
+    empty = {'not_verifiable': None, 'not_reached_by_crawler': None}
+    assert probe.gate(gate_report(), empty) == 0
+
+
+def test_the_expected_outcomes_name_cases_and_give_reasons():
+    expected = probe.load_expected()
+    assert set(expected) == {'not_verifiable', 'not_reached_by_crawler'}
+    names = {case.name for case in real_suite()[2]}
+    for section in expected.values():
+        assert set(section) <= names
+        assert all(reason.strip() for reason in section.values())
