@@ -20,6 +20,8 @@ SUITES = {
                  'helpers/generated/*.py'),
     'experimental': ('testcode_experimental/BenchmarkTest*.py',
                      'templates/web/*/BenchmarkTest0[5-9]*.html'),
+    'fastapi': ('testcode_fastapi/BenchmarkTest*.py',
+                'templates/web/*/BenchmarkTest[1-9]*.html'),
 }
 
 

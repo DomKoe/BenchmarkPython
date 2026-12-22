@@ -47,8 +47,15 @@ def render_case(case, library, module_template, header):
     # A module helper is generated on its own; the component that uses it imports it.
     inline = [_component(library, 'helpers', name, context) for name in dict.fromkeys(helpers)
               if name and not library.get('helpers', name).meta.get('module')]
+    meta = library.get('sources', case.source).meta
+    # Only the FastAPI module template reads these.
+    signature = ['request: Request'] + [render_text(entry, context)
+                                        for entry in meta.get('signature', [])]
     return render_text(module_template, {
         **context,
+        'signature': ', '.join(signature),
+        'define': 'async def' if meta.get('asynchronous') else 'def',
+        'route_suffix': meta.get('route_suffix', ''),
         'header': header,
         'helper': '\n\n'.join(inline),
         'get_handler': _component(library, 'handlers', context['handler'], context).rstrip(),

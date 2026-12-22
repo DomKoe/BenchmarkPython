@@ -33,6 +33,7 @@ from generator.model import (label, load_components, load_manifest, meta,  # noq
                              safe_only_by_cross_site)
 from generator.model import Component                                # noqa: E402
 from generator.render import render_case                              # noqa: E402
+from verify.asgi import CannotSend                                # noqa: E402
 from verify.listeners import Listeners, loopback_only                  # noqa: E402
 
 TOKEN = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
@@ -45,10 +46,6 @@ CLIENT_DATA = re.compile(r'\b(param|bar|request|session)\b')
 # Outbound calls of the standard library that are spelled with 'request'.
 STDLIB_CALLS = re.compile(r'\burllib\.request\b|\bconn\.request\(')
 WEAK_RANDOM = ('random', 'getrandbits', 'normalvariate', 'randbytes', 'randint')
-
-
-class CannotSend(Exception):
-    pass
 
 
 LISTENERS = None        # the loopback servers of the experimental suite
@@ -130,8 +127,10 @@ def request_for(case, source, value):
     elif kind == 'upload':
         extra['data'] = {name: (io.BytesIO(value.encode()), 'value.txt')}
         extra['content_type'] = 'multipart/form-data'
-    elif kind == 'json':
+    elif kind in ('json', 'json_text'):
         extra['json'] = {name: value}
+    elif kind == 'path':
+        method, extra['path_value'] = 'GET', value
     elif kind == 'environ_header':
         headers[f'X-{name}-Flag'] = value
     elif kind == 'session_header':
@@ -248,7 +247,13 @@ def observe(app, case, source, value, probe, check, request=None):
     elif check == 'body':
         expected = probe['expect']
         expected = [expected] if isinstance(expected, str) else expected
-        if source['send'] == 'header_name':     # the name's letter case is lost
+        # Markup only runs in a browser if the answer says it is HTML.
+        if (any('<script' in text for text in expected)
+                and 'text/html' not in response.headers.get('Content-Type', '')):
+            expected = [None]
+        if expected == [None]:
+            hit = False
+        elif source['send'] == 'header_name':   # the name's letter case is lost
             hit = all(text.lower() in body.lower() for text in expected)
         else:
             hit = all(text in body for text in expected)
@@ -339,12 +344,21 @@ def send_harmless(app, case, source, sink, probe):
     return '', None
 
 
-def handler_app(case, library):
-    """An app with just this case's handler, rendered in memory from the components."""
-    template = (TEMPLATES / 'module.py.j2').read_text(encoding='utf-8')
+def handler_app(case, library, **names):
+    """An app with just this case's handler, rendered in memory from the components.
+
+    names are made visible to the handler's module.
+    """
+    framework = library.get('sources', case.source).meta.get('framework')
+    module = f'module-{framework}.py.j2' if framework else 'module.py.j2'
+    template = (TEMPLATES / module).read_text(encoding='utf-8')
     namespace = {}
     exec(compile(render_case(case, library, template, ''), f'<{case.name}>', 'exec'),
          namespace)
+    namespace.update(names)
+    if framework == 'fastapi':
+        from verify import asgi
+        return asgi.application(namespace['init'])
     app = flask.Flask(__name__)
     app.secret_key = secrets.token_bytes()              # for the session sources
     namespace['init'](app)
@@ -364,15 +378,7 @@ def recording_app(case, library, record):
             return Component(kind, name, {}, '\t\trecord({@ value @}, locals().get("param"))\n'
                                              '\t\treturn "recorded"\n')
 
-    app = handler_app(case, Recording())
-    app.view_functions = {name: _with_global(view, 'record', record)
-                          for name, view in app.view_functions.items()}
-    return app
-
-
-def _with_global(view, name, value):
-    view.__globals__[name] = value
-    return view
+    return handler_app(case, Recording(), record=record)
 
 
 def reads_only_its_value(body):
@@ -568,7 +574,13 @@ def experimental_report(report_path):
     return report_path.with_name(f'{report_path.stem}-experimental.json')
 
 
+def fastapi_report(report_path):
+    return report_path.with_name(f'{report_path.stem}-fastapi.json')
+
+
 def main():
+    from verify import asgi
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report', type=Path, default=Path('/out/verification.json'))
     args = parser.parse_args()
@@ -579,6 +591,10 @@ def main():
     with Listeners() as listeners, loopback_only(), probing(listeners):
         status |= run_suite(app, 'experimental', experimental_report(args.report),
                             expected['experimental'])
+    from app_fastapi import app as fastapi_app
+    with loopback_only():
+        status |= run_suite(asgi.App(fastapi_app), 'fastapi', fastapi_report(args.report),
+                            expected['fastapi'])
     return status
 
 

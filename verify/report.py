@@ -131,18 +131,34 @@ def generated(results, expected):
     return '\n\n'.join(blocks) + '\n\n'
 
 
-def experimental(results, expected):
-    """The section for the suite that has its own manifest and results file."""
-    release = load_manifest(manifest_path('experimental'))[0]
+def fastapi_report(path):
+    return path.with_name(f'{path.stem}-fastapi.json')
+
+
+# The suites with their own manifest and results file: heading and introduction.
+SUITES = {
+    'experimental': ('Experimental suite',
+                     '`ssrf`, `ssti` and `nosqli`, verified in the same run and gated on its own '
+                     'list. Every safe case is sent a list of further attacks besides the probe, '
+                     'and any that works contradicts it.'),
+    'fastapi': ('FastAPI suite',
+                'The second framework, served by `app_fastapi.py`, verified in the same run and '
+                'gated on its own list. Requests go through Starlette\'s test client, not a '
+                'server. A safe case is sent the further attacks its sink lists.'),
+}
+
+
+def section(name, results, expected):
+    """The section for one of the SUITES."""
+    heading, introduction = SUITES[name]
+    release = load_manifest(manifest_path(name))[0]
     totals = results['totals']
     contradicted = [r['case'] for r in results['cases'] if r['outcome'] == 'contradicted']
     not_verifiable = [r['case'] for r in results['cases'] if r['outcome'] == 'not verifiable']
     observed = [r for r in results['cases'] if r['outcome'] == 'confirmed' and r['detail']]
     blocks = [
-        f"## Experimental suite {release['version']}",
-        wrap('`ssrf`, `ssti` and `nosqli`, verified in the same run and gated on its own '
-             'list. Every safe case is sent a list of further attacks besides the probe, '
-             'and any that works contradicts it.'),
+        f"## {heading} {release['version']}",
+        wrap(introduction),
         '\n'.join(['| Outcome | Cases |', '|---|---|',
                    f"| Confirmed | {totals['confirmed']:,} |",
                    f"| Contradicted | {totals['contradicted']:,} |",
@@ -151,7 +167,7 @@ def experimental(results, expected):
     if contradicted:
         blocks.append(wrap(f'Contradicted cases: {numbers(contradicted)}.'))
     blocks += [
-        wrap(f'Not exercised through `data/benchmark-crawler-experimental.xml`: '
+        wrap(f'Not exercised through `data/benchmark-crawler-{name}.xml`: '
              f"{len(results['not_reached_by_crawler'])}."),
         by_reason(results['not_reached_by_crawler'], expected['not_reached_by_crawler']),
         '### Not verifiable',
@@ -161,15 +177,16 @@ def experimental(results, expected):
     return '\n\n'.join(blocks) + '\n\n'
 
 
-def render(document, results, expected, other=None):
+def render(document, results, expected, other=None, fastapi=None):
     """document with everything above the marker generated anew.
 
-    other is the report of the experimental suite.
+    other and fastapi are the reports of the experimental and the FastAPI suite.
     """
     if document.count(MARKER) != 1:
         raise ValueError(f'the document must contain the marker once: {MARKER}')
-    section = experimental(other, expected['experimental']) if other else ''
-    return generated(results, expected) + section + document[document.index(MARKER):]
+    sections = ''.join(section(name, report, expected[name])
+                       for name, report in (('experimental', other), ('fastapi', fastapi)) if report)
+    return generated(results, expected) + sections + document[document.index(MARKER):]
 
 
 def main():
@@ -178,9 +195,11 @@ def main():
     args = parser.parse_args()
     results = json.loads(args.report.read_text(encoding='utf-8'))
     other = json.loads(experimental_report(args.report).read_text(encoding='utf-8'))
+    fastapi = json.loads(fastapi_report(args.report).read_text(encoding='utf-8'))
     expected = yaml.safe_load(EXPECTED.read_text(encoding='utf-8'))
     document = DOCUMENT.read_text(encoding='utf-8')
-    DOCUMENT.write_text(render(document, results, expected, other), encoding='utf-8')
+    DOCUMENT.write_text(render(document, results, expected, other, fastapi),
+                        encoding='utf-8')
 
 
 if __name__ == '__main__':

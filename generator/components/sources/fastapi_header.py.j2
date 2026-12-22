@@ -1,0 +1,13 @@
+---
+framework: fastapi
+controllable: true
+send: header
+cannot_carry: [structure]
+cross_site: false
+signature:
+  - "param: str = Header('', alias='{@ test @}')"
+---
+		RESPONSE = ""
+
+		if not param:
+			param = ""

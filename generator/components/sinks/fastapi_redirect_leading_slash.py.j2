@@ -1,0 +1,17 @@
+---
+framework: fastapi
+category: redirect
+safety: unsafe
+probe: {benign: /benchmark/, payload: //evil.example/, expect: //evil.example/}
+error_text: Invalid URL
+needs: [separator]
+---
+		if not isinstance({@ value @}, str) or not {@ value @}.startswith('/'):
+			RESPONSE += (
+				'Invalid URL.'
+			)
+			return RESPONSE
+
+		return RedirectResponse({@ value @}, status_code=302)
+
+		return RESPONSE

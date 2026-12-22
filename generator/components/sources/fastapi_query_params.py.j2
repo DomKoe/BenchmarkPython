@@ -1,0 +1,9 @@
+---
+framework: fastapi
+controllable: true
+send: query
+cannot_carry: [structure]
+---
+		RESPONSE = ""
+
+		param = request.query_params.get("{@ test @}", "")

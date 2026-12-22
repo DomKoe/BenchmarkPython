@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="/benchmark/favicon.ico">
+  <title>BenchmarkTest10143</title>
+</head>
+<body>
+<form id="FormBenchmarkTest10143" autocomplete="off">
+	<div><label>The value below is sent as the last part of the path of BenchmarkTest10143:</label></div>
+	<br>
+	<div><input type="text" id="BenchmarkTest10143" value="2222" ></div>
+	<br>
+	<div><input type="submit" value="Open" ></div>
+</form>
+<script>
+document.getElementById('FormBenchmarkTest10143').addEventListener('submit', function (event) {
+	event.preventDefault();
+	window.location = '/benchmark/xpathi-00/BenchmarkTest10143/' +
+		encodeURIComponent(document.getElementById('BenchmarkTest10143').value);
+});
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 # Adding test cases
 
 Every test case is generated. Do not edit `testcode/`, `testcode_experimental/`,
+`testcode_fastapi/`,
 `helpers/generated/`, the web pages, the crawler files, the OpenAPI files or the
 expected results by hand: CI rejects the difference.
 
@@ -141,6 +142,28 @@ Give a suite's release a `suite:` name to get its own directory and files.
 - `@service`, `@target` and `@tport` in a probe or attack stand for the loopback
   listeners of the SSRF cases.
 - `verify/expected.yaml` has a section of its own for this suite.
+
+## The FastAPI suite
+
+Its cases live in `generator/manifests/fastapi.yaml`, numbered from 10001. The
+release says `framework: fastapi`, which selects
+`templates/module-fastapi.py.j2`. Use only categories the scorer knows.
+
+- Sources say `framework: fastapi` too, and what the handler declares:
+  `signature` (parameters), `asynchronous` (`async def`) and `route_suffix`.
+  Every source binds `param`.
+- Flows and sinks are shared with Flask where they use no Flask API; otherwise
+  add a `fastapi_` sink, with safe and unsafe cases.
+- `async_await` and `async_gather_other` call `asyncio.run`, which fails inside
+  an `async def` handler.
+- A source that validates its value (`int`, a pattern) is `controllable: false`
+  only for the categories it lists in `only_categories`.
+- `cross_site: false` marks what another site cannot make a browser send.
+  `Body` parameters need a JSON content type; `await request.json()` does not.
+- A source must not use a name that a sink assigns, such as `dict` or `input`:
+  Python then treats it as local in the whole handler.
+- `verify/asgi.py` runs the handlers for the verifier and raises for values a
+  server would not deliver. `verify/expected.yaml` has a section for the suite.
 
 ## Limits
 
