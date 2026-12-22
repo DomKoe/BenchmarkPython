@@ -199,14 +199,16 @@ release says `framework: fastapi`, which selects
 ## Limits
 
 - The BenchmarkUtils crawler sends form, query, cookie and header parameters,
-  and JSON bodies for entries of type `SPRINGWS`. JSON cases are therefore sent;
-  this is checked with the verifier's model of the crawler, not yet by running
-  the real crawler. In a JSON body the crawler escapes only `"`, so the crawler
+  and JSON bodies for entries of type `SPRINGWS`. JSON cases are therefore sent.
+  `verify/crawl.sh` runs the real crawler to check this
+  ([crawler-results.md](crawler-results.md)); run it after changing how crawler
+  entries are generated. In a JSON body the crawler escapes only `"`, so the crawler
   file stores backslashes, line breaks and tabs already JSON-escaped. A tool
   that puts its own value in that place has to escape them the same way.
 - It cannot send file uploads, so upload cases are reached only through their
   web page or `openapi.yaml`. Tracked in
   [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28).
 - The bundled server title-cases HTTP header names and does not accept `:` or `_`
-  in them. It does accept `/`, which RFC 9110 does not allow. Cases that read a
+  in them. It does accept `/`, which RFC 9110 does not allow, and the crawler
+  sends it. Cases that read a
   header *name* cannot all be verified.

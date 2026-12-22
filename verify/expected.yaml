@@ -20,18 +20,6 @@ not_verifiable:
   BenchmarkTest01299: *victim
 
 not_reached_by_crawler:
-  BenchmarkTest00610: &slash >-
-    The probe has `/` in a header name, which RFC 9110 does not allow. The
-    verifier's model of the crawler refuses such names; the real crawler was not
-    tested.
-  BenchmarkTest00612: *slash
-  BenchmarkTest00613: *slash
-  BenchmarkTest00615: *slash
-  BenchmarkTest00618: *slash
-  BenchmarkTest00619: *slash
-  BenchmarkTest00620: *slash
-  BenchmarkTest00654: *slash
-  BenchmarkTest00655: *slash
   BenchmarkTest01235: &upload >-
     The case reads a file upload, which the BenchmarkUtils crawler cannot send;
     see [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28).
@@ -51,12 +39,27 @@ not_reached_by_crawler:
   BenchmarkTest01319: *upload
   BenchmarkTest01321: *upload
 
+# Cases verify/crawl.sh can write no payload for: the crawler file has no place
+# for it (upload, value in the path), or it is a JSON object.
+not_written_by_crawler: [
+  BenchmarkTest01235, BenchmarkTest01236, BenchmarkTest01245, BenchmarkTest01246,
+  BenchmarkTest01255, BenchmarkTest01256, BenchmarkTest01265, BenchmarkTest01266,
+  BenchmarkTest01275, BenchmarkTest01276, BenchmarkTest01281, BenchmarkTest01282,
+  BenchmarkTest01289, BenchmarkTest01290, BenchmarkTest01297, BenchmarkTest01298,
+  BenchmarkTest01307, BenchmarkTest01308, BenchmarkTest01309, BenchmarkTest01310,
+  BenchmarkTest01311, BenchmarkTest01312, BenchmarkTest01313, BenchmarkTest01314,
+  BenchmarkTest01315, BenchmarkTest01316, BenchmarkTest01317, BenchmarkTest01318,
+  BenchmarkTest01319, BenchmarkTest01320, BenchmarkTest01321, BenchmarkTest01322]
+
 # Differences of the run over HTTP (probe.py --http) from the run through the test
 # client. Each entry names the fields that differ and why.
 http: {}
 
 # The experimental suite (ssrf, ssti, nosqli), gated by the same rules.
 experimental:
+  not_written_by_crawler: [
+    BenchmarkTest05055, BenchmarkTest05056, BenchmarkTest05057, BenchmarkTest05060,
+    BenchmarkTest05061, BenchmarkTest05062, BenchmarkTest05063, BenchmarkTest05066]
   not_verifiable: {}
   not_reached_by_crawler:
     BenchmarkTest05055: &object >-
@@ -71,6 +74,19 @@ experimental:
 
 # The FastAPI suite, gated by the same rules.
 fastapi:
+  not_written_by_crawler: [
+    BenchmarkTest10005, BenchmarkTest10009, BenchmarkTest10017, BenchmarkTest10020,
+    BenchmarkTest10028, BenchmarkTest10032, BenchmarkTest10041, BenchmarkTest10046,
+    BenchmarkTest10054, BenchmarkTest10058, BenchmarkTest10066, BenchmarkTest10070,
+    BenchmarkTest10078, BenchmarkTest10082, BenchmarkTest10092, BenchmarkTest10096,
+    BenchmarkTest10106, BenchmarkTest10110, BenchmarkTest10119, BenchmarkTest10123,
+    BenchmarkTest10131, BenchmarkTest10135, BenchmarkTest10143, BenchmarkTest10148,
+    BenchmarkTest10157, BenchmarkTest10158, BenchmarkTest10161, BenchmarkTest10170,
+    BenchmarkTest10175, BenchmarkTest10183, BenchmarkTest10187, BenchmarkTest10195,
+    BenchmarkTest10199, BenchmarkTest10207, BenchmarkTest10210, BenchmarkTest10218,
+    BenchmarkTest10222, BenchmarkTest10230, BenchmarkTest10234, BenchmarkTest10242,
+    BenchmarkTest10246, BenchmarkTest10255, BenchmarkTest10259, BenchmarkTest10267,
+    BenchmarkTest10271]
   not_verifiable: {}
   not_reached_by_crawler:
     BenchmarkTest10005: &path >-

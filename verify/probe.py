@@ -43,10 +43,10 @@ from verify.asgi import CannotSend                                # noqa: E402
 from verify.listeners import Listeners, loopback_only                  # noqa: E402
 from verify.served import LEFT_OUT as LEFT_OUT_NAME, NotDelivered, Transport  # noqa: E402
 
-TOKEN = re.compile(r"^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
 # What the shipped server accepts as a header name: printable ASCII without ':'
-# (it ends the name) and '_' (dropped). This is wider than TOKEN, the characters
-# RFC 9110 allows. Checked against the server in tests/test_verify.py.
+# (it ends the name) and '_' (dropped). This is wider than the characters RFC 9110
+# allows in a name; the BenchmarkUtils crawler does not check them either.
+# Checked against the server in tests/test_verify.py.
 SERVED_NAME = re.compile(r'^[!-9;-^`-~]+$')
 SINK_VALUE = re.compile(r'\{@\s*value\s*@\}')
 CLIENT_DATA = re.compile(r'\b(param|bar|request|session)\b')
@@ -273,18 +273,17 @@ def json_escaped(text):
     return text
 
 
-def crawler_request(entry, case, value):
-    """What the BenchmarkUtils crawler would send, with value in the case's slot.
+def crawler_fill(entry, case, value):
+    """entry with value in the case's slot.
 
     The slot is wherever the entry carries the case's default value, or its
-    default used as a name. As in the crawler, a query parameter means GET,
-    except for SPRINGWS: always POST, a JSON body and no query string.
+    default used as a name. SPRINGWS entries send no query parameter.
     """
     if not isinstance(value, str):
         raise CannotSend('the crawler sends only strings')
     spring = entry['tcType'] == 'SPRINGWS'
     default = json_escaped(case.default) if spring else case.default
-    filled, found = {}, False
+    filled, found = {'tcType': entry['tcType']}, False
     for kind in PARAMETER_KINDS:
         filled[kind] = []
         for name, current in ([] if spring and kind == 'getparam' else entry[kind]):
@@ -295,22 +294,59 @@ def crawler_request(entry, case, value):
             filled[kind].append((name, current))
     if not found:
         raise CannotSend('the crawler entry has no place for the value')
-    headers = {'Content-Type': 'application/json'} if spring else {}
-    for name, current in filled['header']:
-        if not TOKEN.match(name) or '\n' in current:
-            raise CannotSend('not a valid HTTP header')
-        headers[name] = current
-    request = dict(method='GET' if filled['getparam'] else 'POST', headers=headers,
-                   query_string=urllib.parse.urlencode(filled['getparam']))
+    return filled
+
+
+def _utf16(char):
+    """'?' for each UTF-16 unit, as the crawler's Java replaces a character."""
+    return '??' if ord(char) > 0xffff else '?'
+
+
+def _replaced(text, line_break):
+    """text as HttpClient writes it into a header, observed with verify/crawl.sh."""
+    return NOT_IN_HEADER.sub(
+        lambda found: line_break if found[0] in '\r\n' else _utf16(found[0]), text)
+
+
+NOT_IN_HEADER = re.compile('[\r\n\x7f-\x9f\u0100-\U0010ffff]')
+
+
+def crawler_build(entry):
+    """The request the BenchmarkUtils crawler makes of an entry.
+
+    As in the crawler, a query parameter means GET, except for SPRINGWS: always
+    POST, a JSON body and no query string.
+    """
+    spring = entry['tcType'] == 'SPRINGWS'
+    headers = {'Content-Type': 'application/json' if spring
+               else 'application/x-www-form-urlencoded'}
+    for name, current in entry['header']:
+        headers[_replaced(name, '?')] = _replaced(current, ' ')
+    query = [] if spring else entry['getparam']
+    request = dict(method='GET' if query else 'POST', headers=headers,
+                   query_string=urllib.parse.urlencode(query))
     if spring:
         # As SpringTestCaseRequest builds it: only the double quote is escaped.
         request['data'] = ('{' + ','.join(
             '"%s":"%s"' % (name, current.replace('"', '\\"'))
-            for name, current in filled['formparam']) + '}').encode()
-    elif filled['formparam']:
-        request['data'] = dict(filled['formparam'])
-    for name, current in filled['cookie']:
-        request['cookie'] = (name, current if spring else urllib.parse.quote(current, safe=''))
+            for name, current in entry['formparam']) + '}').encode()
+    elif entry['formparam']:
+        # Java's form encoder uses ISO-8859-1 and writes '?' for what it lacks.
+        request['data'] = urllib.parse.urlencode(
+            entry['formparam'], encoding='latin-1', errors='replace').encode()
+    for name, current in entry['cookie']:
+        # As java.net.URLEncoder encodes, with %20 for a space.
+        request['cookie'] = (name, _replaced(current, ' ') if spring else
+                             urllib.parse.quote(current, safe='*').replace('~', '%7E'))
+    return request
+
+
+def crawler_request(entry, case, value):
+    """What the BenchmarkUtils crawler would send, with value in the case's slot."""
+    request = crawler_build(crawler_fill(entry, case, value))
+    for name in request['headers']:
+        if not SERVED_NAME.match(name):
+            raise CannotSend('the server does not hand on this header name')
     return request
 
 

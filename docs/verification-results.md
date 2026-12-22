@@ -31,11 +31,9 @@ Components without a confirmed case of either label: `sources/header_flag`,
 
 Every confirmed vulnerable case is replayed using only its entry in
 `data/benchmark-crawler-http.xml`, built the way the BenchmarkUtils crawler
-builds requests. Not exercised: 25.
+builds requests ([crawler-results.md](crawler-results.md) compares this with
+the real crawler). Not exercised: 16.
 
-- The probe has `/` in a header name, which RFC 9110 does not allow. The
-  verifier's model of the crawler refuses such names; the real crawler was not
-  tested: 00610, 00612, 00613, 00615, 00618, 00619, 00620, 00654, 00655.
 - The case reads a file upload, which the BenchmarkUtils crawler cannot send;
   see [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28): 01235,
   01245, 01255, 01265, 01275, 01281, 01289, 01297, 01307, 01309, 01311, 01313,
@@ -154,8 +152,9 @@ what `$eq`, `$regex` and operator objects do is shown for `mongomock` only.
 
 ## The crawler model
 
-JSON cases are sent through the crawler file; this is checked with the
-verifier's model of the crawler, not yet by running the real crawler. A
+The verifier builds requests from the crawler file with its own model of the
+BenchmarkUtils crawler. `verify/crawl.sh` runs the real one and checks that it
+reaches the same cases; see [crawler-results.md](crawler-results.md). A
 crawler-driven tool will not exercise the cases the crawler cannot reach, which
 affects its score.
 
