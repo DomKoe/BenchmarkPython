@@ -21,3 +21,19 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m generator.generate --check
       - run: pytest -q
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: verify/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification
+          path: verify/out/verification.json
+      - run: python -m verify.report verify/out/verification.json
+      - run: git diff --exit-code -- docs/verification-results.md

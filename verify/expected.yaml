@@ -1,0 +1,44 @@
+# Cases verify/probe.py may report as other than confirmed, with the reason.
+# verify/run.sh fails if either set differs from this file in either direction.
+# Only the names are compared. verify/report.py prints the reasons.
+
+not_verifiable:
+  BenchmarkTest00657: >-
+    It reads an HTTP header name, whose letter case the server changes, and this
+    probe's payload needs that case. It is labelled vulnerable; whether an attack
+    is possible is undetermined.
+  BenchmarkTest00658: &header_name >-
+    It reads an HTTP header name, whose letter case the server changes, and this
+    probe's payload needs that case.
+  BenchmarkTest00659: *header_name
+  BenchmarkTest00660: *header_name
+  BenchmarkTest01291: &victim >-
+    The victim's request would need a custom header, which another site cannot
+    add. Labelled safe since 0.3; see [label-changes.md](label-changes.md).
+  BenchmarkTest01293: *victim
+  BenchmarkTest01295: *victim
+  BenchmarkTest01299: *victim
+
+not_reached_by_crawler:
+  BenchmarkTest00610: &slash >-
+    The probe has `/` in a header name, which RFC 9110 does not allow. The
+    verifier's model of the crawler refuses such names; the real crawler was not
+    tested.
+  BenchmarkTest00612: *slash
+  BenchmarkTest00613: *slash
+  BenchmarkTest00615: *slash
+  BenchmarkTest00618: *slash
+  BenchmarkTest00619: *slash
+  BenchmarkTest00620: *slash
+  BenchmarkTest00654: *slash
+  BenchmarkTest00655: *slash
+  BenchmarkTest01235: &upload >-
+    The case reads a file upload, which the BenchmarkUtils crawler cannot send;
+    see [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28).
+  BenchmarkTest01245: *upload
+  BenchmarkTest01255: *upload
+  BenchmarkTest01265: *upload
+  BenchmarkTest01275: *upload
+  BenchmarkTest01281: *upload
+  BenchmarkTest01289: *upload
+  BenchmarkTest01297: *upload

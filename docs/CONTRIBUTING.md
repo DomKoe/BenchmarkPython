@@ -113,6 +113,15 @@ confirm the case this way.
    your sink, set `probe:` in the sink header; `generator/categories.yaml` shows
    the fields.
 
+5. Update the results document, which CI compares with the committed one:
+
+       python -m verify.report verify/out/verification.json
+
+   `verify/run.sh` fails if the cases that are not verifiable, or not reached by
+   the crawler, differ from those in `verify/expected.yaml`. If your change
+   means to move a case into or out of either set, edit that file and give the
+   reason.
+
 Add at least one vulnerable and one safe case for each new component.
 
 ## Limits

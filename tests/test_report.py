@@ -1,0 +1,50 @@
+"""The generated part of docs/verification-results.md."""
+import pytest
+
+from verify import report
+
+PROSE = f'{report.MARKER}\n\n## By hand\n\nKept  as written.  \n'
+
+
+def results(**change):
+    cases = [
+        dict(case='BenchmarkTest00001', source='header_flag', flow='none',
+             sink='cookie_computed_flag', vulnerable=False, outcome='not verifiable',
+             detail='detail from the probe'),
+        dict(case='BenchmarkTest00002', source='form', flow='assign',
+             sink='sqli_string_format', vulnerable=True, outcome='confirmed', detail=''),
+    ]
+    return {'totals': {'confirmed': 1, 'contradicted': 0, 'not verifiable': 1},
+            'unconfirmed_components': ['sources/header_flag'],
+            'safe_because_every_input_is_rejected': ['BenchmarkTest00003'],
+            'not_reached_by_crawler': ['BenchmarkTest00002'],
+            'cases': cases, **change}
+
+
+EXPECTED = {'not_verifiable': {'BenchmarkTest00001': 'the listed reason'},
+            'not_reached_by_crawler': {}}
+
+
+def test_the_prose_is_kept_and_the_counts_are_replaced():
+    text = report.render('old counts\n' + PROSE, results(), EXPECTED)
+    assert text.endswith(PROSE)
+    assert 'old counts' not in text
+    assert '| Confirmed | 1 |' in text
+    assert 'the listed reason: 00001.' in text
+    assert 'detail from the probe' not in text
+
+
+def test_a_second_run_changes_nothing():
+    text = report.render(PROSE, results(), EXPECTED)
+    assert report.render(text, results(), EXPECTED) == text
+
+
+def test_an_unlisted_case_is_shown_as_unlisted():
+    text = report.render(PROSE, results(), EXPECTED)
+    assert 'not listed in verify/expected.yaml: 00002.' in text
+
+
+@pytest.mark.parametrize('document', ['prose only\n', PROSE + PROSE])
+def test_the_marker_must_occur_once(document):
+    with pytest.raises(ValueError, match='marker'):
+        report.render(document, results(), EXPECTED)
