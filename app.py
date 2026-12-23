@@ -17,12 +17,14 @@ PURPOSE. See the GNU General Public License for more details.
 
 import os
 import importlib
+import secrets
 
 from flask import (Flask, redirect, render_template, send_from_directory)
 
 app = Flask(__name__)
 
-app.secret_key = b'if you need this you are doing something wrong'
+# New at every start: the labels take a session to be something a client cannot forge.
+app.secret_key = secrets.token_bytes()
 
 # The experimental suite is served too; no main page links to it.
 test_files = [f'{package}.{file}' for package in ('testcode', 'testcode_experimental')

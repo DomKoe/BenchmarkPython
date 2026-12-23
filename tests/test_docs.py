@@ -55,3 +55,14 @@ def test_the_readme_repeats_the_verification_results():
     assert (f'main suite {main} confirmed and {unverifiable} not verifiable, experimental '
             f'{experimental} confirmed, FastAPI {fastapi} confirmed') in \
         (ROOT / 'README.md').read_text(encoding='utf-8')
+
+
+def test_only_the_recorded_components_print_a_wrong_message():
+    wrong = set()
+    for path in (ROOT / 'generator' / 'components' / 'sinks').glob('*.j2'):
+        code = path.read_text(encoding='utf-8')
+        if '{{escape_for_html(fileName)}}' in code or (
+                'secure=True' in code and 'secure flag set to false' in code):
+            wrong.add(path.name.removesuffix('.py.j2'))
+    assert wrong == {'cookie_secure', 'fastapi_cookie_secure', 'path_open_read',
+                     'path_open_read_dotdot_check', 'path_with_open_read'}

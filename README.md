@@ -58,7 +58,7 @@ A case is vulnerable when the sink is unsafe, the client controls the value, the
 * **The probes are finite.** A safe case that is confirmed withstood the listed values; that does not show that no other attack exists. Some safe cases are confirmed only by observing what the sink receives. Browser and crawler behaviour is modelled, and NoSQL is probed against `mongomock`.
 * **Cross-site delivery is an open question** for XSS and redirects fed by headers, cookies or JSON bodies (the `Referer` included). Those labels do not decide it.
 * **[Case 657](https://github.com/DomKoe/BenchmarkPython/issues/32) is undetermined.** It is labelled vulnerable, but no label for it is established.
-* **`app.secret_key` is assumed secret,** although the committed value is a constant anyone can read. Some safe labels rest on session values that only the server sets. Do not rely on that key.
+* **Sessions are taken to be unforgeable.** Some safe labels rest on session values that only the server sets. `app.py` makes a new `app.secret_key` at every start, so a session cookie does not survive a restart.
 * **Crawlers do not reach every case.** The BenchmarkUtils crawler cannot send file uploads ([issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28)); see [docs/crawler-results.md](docs/crawler-results.md).
 
 [docs/tool-results.md](docs/tool-results.md) has results for one static analysis tool, Bandit. Semgrep results are not included.

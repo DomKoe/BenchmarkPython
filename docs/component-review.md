@@ -363,19 +363,27 @@ same handler (unescaped output, for example) is not scored.
 
 ## The session secret key
 
-`app.py` sets a constant `app.secret_key`, which is public with the source. Some
-safe labels rest on a session value that only the server sets: 01232, 01234,
-01242, 01244, 01252, 01254, 01262, 01264, 01272, 01274, 01288 and 01296.
-Anyone who knows the key can sign a session cookie with a value of their choice
-and send it straight to the POST route, which then reaches the sink; the cookie
-can also hold a list or object, which the `session` sources are said not to
-carry.
+Some safe labels rest on a session value that only the server sets:
+01232, 01234,
+01242, 01244, 01252, 01254, 01262, 01264, 01272, 01274, 01288 and 01296. Anyone who knows the key could sign a
+session cookie with a value of their choice and send it straight to the POST
+route, which would then reach the sink.
 
-**Decision:** the labels assume the key is secret. It stands for a deployment
-setting, not for a flaw of the case, and no case is labelled for it. A tool that
-reports the hard-coded key is right about `app.py`, but that is outside the case
-files and their categories. No label and no released code changes. Whoever
-serves the application to others should not rely on that key.
+**Decision (issue 65):** `app.py` makes a new `app.secret_key` at every start,
+so the key is not known from the source. Until then it was a constant in that
+file, and these labels held only if it was taken to be secret.
+
+## Released messages that are wrong
+
+Some components print a message that does not fit what they do. It is part of
+the released case code, which does not change, so it stays (issues 73 and 100):
+
+- `cookie_secure` and `fastapi_cookie_secure` set `secure=True` and say "secure
+  flag set to false".
+- `path_open_read`, `path_open_read_dotdot_check` and `path_with_open_read` print
+  `{escape_for_html(fileName)}` as it stands, where the file name was meant.
+
+No label depends on either. A new component must not repeat them.
 
 ## Path existence after `esapi_escape`
 
