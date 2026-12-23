@@ -92,16 +92,16 @@ of its category and its sink.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 297 |
+| Confirmed | 356 |
 | Contradicted | 0 |
 | Not verifiable | 0 |
 
-Not exercised through `data/benchmark-crawler-fastapi.xml`: 23.
+Not exercised through `data/benchmark-crawler-fastapi.xml`: 26.
 
 - The value is the last part of the path, which the crawler file only carries
   inside the URL; the verifier's model of the crawler puts an attack into
   parameters, headers and cookies: 10005, 10041, 10066, 10078, 10092, 10106,
-  10143, 10170, 10183, 10207, 10230, 10255.
+  10143, 10170, 10183, 10207, 10230, 10255, 10303, 10314, 10331.
 - The case reads a file upload, which the BenchmarkUtils crawler cannot send;
   see [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28): 10032,
   10058, 10082, 10096, 10110, 10123, 10148, 10161, 10187, 10246, 10271.
@@ -110,7 +110,7 @@ Not exercised through `data/benchmark-crawler-fastapi.xml`: 23.
 
 None.
 
-Safe cases confirmed by observing what the sink receives: 24.
+Safe cases confirmed by observing what the sink receives: 25.
 
 ## Over HTTP
 
@@ -126,7 +126,7 @@ the run.
 |---|---|---|---|
 | extended | 1,764 | 1,757 | 7 |
 | experimental | 121 | 121 | 0 |
-| fastapi | 297 | 297 | 0 |
+| fastapi | 356 | 356 | 0 |
 
 Not probed: 00657.
 

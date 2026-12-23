@@ -300,3 +300,62 @@ cases:
 - {number: 10295, group: redirect-00, source: fastapi_body_any, flow: assign, sink: fastapi_redirect_allowlist, page: json_post, default: "http://localhost:5000/", params: {}, header: added}
 - {number: 10296, group: redirect-00, source: fastapi_body_any, flow: assign, sink: fastapi_redirect_target_map, page: json_post, default: "home", params: {}, header: added}
 - {number: 10297, group: securecookie-00, source: fastapi_body_any, flow: assign, sink: fastapi_cookie_secure, page: json_post, default: "whatever", params: {sink0: "1000"}, header: added}
+- {number: 10298, group: securecookie-00, source: fastapi_query, flow: queue_relay, sink: fastapi_cookie_insecure, page: login_form_get, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 10299, group: securecookie-00, source: fastapi_cookie, flow: if_constant_safe, sink: fastapi_cookie_insecure, page: cookie_button, default: whatever, params: {sink0: '1000', image: '500px'}, header: added}
+- {number: 10300, group: securecookie-00, source: fastapi_header, flow: closure_relay, sink: fastapi_cookie_insecure, page: ajax_header, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 10301, group: securecookie-00, source: fastapi_form, flow: function_relay, sink: fastapi_cookie_insecure, page: checkbox_form, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 10302, group: securecookie-00, source: fastapi_body_field, flow: queue_relay, sink: fastapi_cookie_insecure, page: json_post, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 10303, group: securecookie-00, source: fastapi_path, flow: if_constant_safe, sink: fastapi_cookie_insecure, page: path_link, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 10304, group: securecookie-00, source: fastapi_path, flow: function_relay, sink: fastapi_cookie_secure, page: path_link, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 10305, group: securecookie-00, source: fastapi_form, flow: closure_relay, sink: fastapi_cookie_secure, page: checkbox_form, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 10306, group: securecookie-00, source: fastapi_cookie, flow: if_constant_safe, sink: fastapi_cookie_secure, page: cookie_button, default: whatever, params: {sink0: '1000', image: '500px'}, header: added}
+- {number: 10307, group: securecookie-00, source: fastapi_query, flow: function_relay, sink: fastapi_cookie_secure, page: login_form_get, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 10308, group: securecookie-00, source: fastapi_header, flow: queue_relay, sink: fastapi_cookie_secure, page: ajax_header, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 10309, group: weakrand-00, source: fastapi_body_field, flow: closure_relay, sink: rand_random_choices, page: json_post, default: whatever, params: {}, header: added}
+- {number: 10310, group: weakrand-00, source: fastapi_query, flow: queue_relay, sink: rand_random_normalvariate, page: login_form_get, default: whatever, params: {}, header: added}
+- {number: 10311, group: weakrand-00, source: fastapi_form, flow: if_constant_safe, sink: rand_random_getrandbits, page: checkbox_form, default: whatever, params: {}, header: added}
+- {number: 10312, group: weakrand-00, source: fastapi_cookie, flow: function_relay, sink: rand_random_random, page: cookie_button, default: whatever, params: {image: '500px'}, header: added}
+- {number: 10313, group: weakrand-00, source: fastapi_header, flow: closure_relay, sink: rand_random_randint, page: ajax_header, default: whatever, params: {}, header: added}
+- {number: 10314, group: weakrand-00, source: fastapi_path, flow: queue_relay, sink: rand_random_randbytes, page: path_link, default: whatever, params: {}, header: added}
+- {number: 10315, group: weakrand-00, source: fastapi_body_field, flow: closure_relay, sink: rand_systemrandom_randint, page: json_post, default: whatever, params: {}, header: added}
+- {number: 10316, group: weakrand-00, source: fastapi_cookie, flow: if_constant_safe, sink: rand_secrets_randbits, page: cookie_button, default: whatever, params: {image: '500px'}, header: added}
+- {number: 10317, group: weakrand-00, source: fastapi_path, flow: function_relay, sink: rand_secrets_randbelow, page: path_link, default: whatever, params: {}, header: added}
+- {number: 10318, group: weakrand-00, source: fastapi_query, flow: closure_relay, sink: rand_uuid4, page: login_form_get, default: whatever, params: {}, header: added}
+- {number: 10319, group: weakrand-00, source: fastapi_form, flow: queue_relay, sink: rand_secrets_token_bytes, page: checkbox_form, default: whatever, params: {}, header: added}
+- {number: 10320, group: hash-00, source: fastapi_body_field, flow: function_relay, sink: hash_algorithm_table, page: json_post, default: someSecret, params: {sink0: '1000'}, header: added}
+- {number: 10321, group: hash-00, source: fastapi_header, flow: if_constant_safe, sink: hash_new_sha384, page: ajax_header, default: someSecret, params: {sink0: '1000'}, header: added}
+- {number: 10322, group: hash-00, source: fastapi_body_field, flow: queue_relay, sink: hash_sha384, page: json_post, default: someSecret, params: {sink0: '1000'}, header: added}
+- {number: 10323, group: hash-00, source: fastapi_cookie, flow: if_constant_safe, sink: hash_new_sha512, page: cookie_button, default: someSecret, params: {sink0: '1000', image: '500px'}, header: added}
+- {number: 10324, group: hash-00, source: fastapi_form, flow: closure_relay, sink: hash_sha512, page: checkbox_form, default: someSecret, params: {sink0: '1000'}, header: added}
+- {number: 10325, group: hash-00, source: fastapi_query, flow: function_relay, sink: hash_pbkdf2_sha256, page: login_form_get, default: someSecret, params: {sink0: '1000'}, header: added}
+- {number: 10326, group: hash-00, source: fastapi_header, flow: queue_relay, sink: hash_new_sha512, page: ajax_header, default: someSecret, params: {sink0: '1000'}, header: added}
+- {number: 10327, group: hash-00, source: fastapi_path, flow: if_constant_safe, sink: hash_sha512, page: path_link, default: someSecret, params: {sink0: '1000'}, header: added}
+- {number: 10328, group: hash-00, source: fastapi_header, flow: function_relay, sink: hash_sha384, page: ajax_header, default: someSecret, params: {sink0: '1000'}, header: added}
+- {number: 10329, group: sqli-00, source: fastapi_body_field, flow: closure_relay, sink: sqli_numeric_quotes, page: json_post, default: bar, params: {}, header: added}
+- {number: 10330, group: sqli-00, source: fastapi_cookie, flow: closure_relay, sink: sqli_string_format, page: cookie_button, default: bar, params: {image: '500px'}, header: added}
+- {number: 10331, group: sqli-00, source: fastapi_path, flow: function_relay, sink: sqli_backslash_quotes, page: path_link, default: bar, params: {}, header: added}
+- {number: 10332, group: sqli-00, source: fastapi_query, flow: queue_relay, sink: sqli_string_format, page: login_form_get, default: bar, params: {}, header: added}
+- {number: 10333, group: sqli-00, source: fastapi_form, flow: closure_relay, sink: sqli_numeric_quotes, page: checkbox_form, default: bar, params: {}, header: added}
+- {number: 10334, group: sqli-00, source: fastapi_header, flow: queue_relay, sink: sqli_backslash_quotes, page: ajax_header, default: bar, params: {}, header: added}
+- {number: 10335, group: sqli-00, source: fastapi_body_field, flow: function_relay, sink: sqli_string_format, page: json_post, default: bar, params: {}, header: added}
+- {number: 10336, group: sqli-00, source: fastapi_query, flow: closure_relay, sink: sqli_backslash_quotes, page: login_form_get, default: bar, params: {}, header: added}
+- {number: 10337, group: xss-00, source: fastapi_form, flow: if_constant_safe, sink: xss_fstring, page: checkbox_form, default: SafeText, params: {}, header: added}
+- {number: 10338, group: xss-00, source: fastapi_cookie, flow: if_constant_safe, sink: xss_concat, page: cookie_button, default: SafeText, params: {image: '500px'}, header: added}
+- {number: 10339, group: xss-00, source: fastapi_path, flow: if_constant_safe, sink: xss_unquoted_attribute, page: path_link, default: SafeText, params: {}, header: added}
+- {number: 10340, group: xss-00, source: fastapi_body_field, flow: if_constant_safe, sink: xss_dict_format, page: json_post, default: SafeText, params: {}, header: added}
+- {number: 10341, group: xss-00, source: fastapi_form, flow: if_constant_safe, sink: xss_str_format, page: checkbox_form, default: SafeText, params: {}, header: added}
+- {number: 10342, group: xss-00, source: fastapi_header, flow: if_constant_safe, sink: xss_percent_format, page: ajax_header, default: SafeText, params: {}, header: added}
+- {number: 10343, group: xss-00, source: fastapi_query, flow: if_constant_safe, sink: xss_unquoted_attribute, page: login_form_get, default: SafeText, params: {}, header: added}
+- {number: 10344, group: xss-00, source: fastapi_cookie, flow: if_constant_safe, sink: xss_str_format, page: cookie_button, default: SafeText, params: {image: '500px'}, header: added}
+- {number: 10345, group: weakrand-00, source: fastapi_body_any, flow: assign, sink: rand_systemrandom_randint, page: json_post, default: "whatever", params: {}, header: added}
+- {number: 10346, group: weakrand-00, source: fastapi_body_any, flow: assign, sink: rand_secrets_randbits, page: json_post, default: "whatever", params: {}, header: added}
+- {number: 10347, group: weakrand-00, source: fastapi_body_any, flow: assign, sink: rand_secrets_randbelow, page: json_post, default: "whatever", params: {}, header: added}
+- {number: 10348, group: weakrand-00, source: fastapi_body_any, flow: assign, sink: rand_uuid4, page: json_post, default: "whatever", params: {}, header: added}
+- {number: 10349, group: weakrand-00, source: fastapi_body_any, flow: assign, sink: rand_secrets_token_bytes, page: json_post, default: "whatever", params: {}, header: added}
+- {number: 10350, group: hash-00, source: fastapi_body_any, flow: assign, sink: hash_new_sha384, page: json_post, default: "someSecret", params: {sink0: '1000'}, header: added}
+- {number: 10351, group: hash-00, source: fastapi_body_any, flow: assign, sink: hash_sha384, page: json_post, default: "someSecret", params: {sink0: '1000'}, header: added}
+- {number: 10352, group: hash-00, source: fastapi_body_any, flow: assign, sink: hash_new_sha512, page: json_post, default: "someSecret", params: {sink0: '1000'}, header: added}
+- {number: 10353, group: hash-00, source: fastapi_body_any, flow: assign, sink: hash_pbkdf2_sha256, page: json_post, default: "someSecret", params: {sink0: '1000'}, header: added}
+- {number: 10354, group: sqli-00, source: fastapi_form, flow: if_constant_safe, sink: sqli_numeric_quotes, page: checkbox_form, default: "bar", params: {}, header: added}
+- {number: 10355, group: sqli-00, source: fastapi_form, flow: if_constant_safe, sink: sqli_backslash_quotes, page: checkbox_form, default: "bar", params: {}, header: added}
+- {number: 10356, group: xss-00, source: fastapi_form, flow: closure_relay, sink: xss_unquoted_attribute, page: checkbox_form, default: "SafeText", params: {}, header: added}
