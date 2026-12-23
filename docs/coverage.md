@@ -1120,7 +1120,7 @@ it is more than one. A combination that is not listed has no case.
 
 ## experimental
 
-201 cases, 201 distinct combinations of source, flow and sink; 9 sources, 43 flows, 49 sinks.
+241 cases, 241 distinct combinations of source, flow and sink; 9 sources, 43 flows, 57 sinks.
 
 | Sink | Source | Flows |
 |---|---|---|
@@ -1319,6 +1319,44 @@ it is more than one. A combination that is not listed has no case.
 | `ssti_string_template` | `form_getlist` | `base64_round_trip` |
 | `ssti_string_template` | `header` | `dict_read_tainted` |
 | `ssti_string_template` | `json_body_param` | `direct` |
+| `zip_entry_basename` | `args_getlist` | `hex_round_trip` |
+| `zip_entry_basename` | `form` | `always_true_condition` |
+| `zip_entry_basename` | `header` | `config_read_tainted` |
+| `zip_entry_basename` | `json_body_param` | `assign` |
+| `zip_entry_dotdot_refused` | `cookie` | `comprehension_relay` |
+| `zip_entry_dotdot_refused` | `json_body` | `none` |
+| `zip_entry_dotdot_refused` | `json_body_param` | `assign` |
+| `zip_entry_dotdot_refused` | `wrapper_form` | `base64_round_trip` |
+| `zip_entry_dotdot_removed_once` | `args_getlist` | `if_constant_safe`, `thing_factory` |
+| `zip_entry_dotdot_removed_once` | `cookie` | `generator_discard` |
+| `zip_entry_dotdot_removed_once` | `form` | `decorator_relay` |
+| `zip_entry_dotdot_removed_once` | `json_body_param` | `match_tainted` |
+| `zip_entry_dotdot_removed_once` | `wrapper_form` | `generator_relay` |
+| `zip_entry_extract` | `form` | `context_manager_relay` |
+| `zip_entry_extract` | `form_getlist` | `superstring_slice` |
+| `zip_entry_extract` | `json_body` | `none` |
+| `zip_entry_extract` | `json_body_param` | `assign` |
+| `zip_entry_join` | `cookie` | `config_read_safe` |
+| `zip_entry_join` | `form` | `function_relay` |
+| `zip_entry_join` | `form_getlist` | `queue_discard` |
+| `zip_entry_join` | `header` | `class_field` |
+| `zip_entry_join` | `json_body_param` | `base64_round_trip` |
+| `zip_entry_join` | `wrapper_form` | `async_await` |
+| `zip_entry_leading_dotdot_check` | `args` | `copy_before_append` |
+| `zip_entry_leading_dotdot_check` | `cookie` | `not_in_condition` |
+| `zip_entry_leading_dotdot_check` | `header` | `ternary_constant_tainted` |
+| `zip_entry_leading_dotdot_check` | `json_body` | `none` |
+| `zip_entry_leading_dotdot_check` | `json_body_param` | `ternary_constant_safe` |
+| `zip_entry_leading_dotdot_check` | `wrapper_form` | `direct` |
+| `zip_entry_prefix_check` | `args` | `dict_overwritten_safe`, `dict_read_tainted` |
+| `zip_entry_prefix_check` | `args_getlist` | `module_relay` |
+| `zip_entry_prefix_check` | `form_getlist` | `match_safe` |
+| `zip_entry_prefix_check` | `header` | `list_pop_tainted` |
+| `zip_entry_prefix_check` | `json_body` | `none` |
+| `zip_entry_realpath_check` | `args` | `closure_relay` |
+| `zip_entry_realpath_check` | `form_getlist` | `slice_concatenation` |
+| `zip_entry_realpath_check` | `json_body_param` | `assign` |
+| `zip_entry_realpath_check` | `wrapper_form` | `queue_relay` |
 
 ## fastapi
 

@@ -2,7 +2,7 @@ diff --git a/library/src/main/resources/categories.xml b/library/src/main/resour
 index 447c9a3..1daefc6 100644
 --- a/library/src/main/resources/categories.xml
 +++ b/library/src/main/resources/categories.xml
-@@ -178,4 +178,38 @@
+@@ -178,4 +178,45 @@
          <isInjection>false</isInjection>
          <shortname>DESER</shortname>
      </category>
@@ -39,5 +39,12 @@ index 447c9a3..1daefc6 100644
 +        <cwe>1236</cwe>
 +        <isInjection>true</isInjection>
 +        <shortname>CSVI</shortname>
++    </category>
++    <category>
++        <id>zipslip</id>
++        <name>Archive Path Traversal</name>
++        <cwe>22</cwe>
++        <isInjection>true</isInjection>
++        <shortname>ZIPSLIP</shortname>
 +    </category>
  </categories>

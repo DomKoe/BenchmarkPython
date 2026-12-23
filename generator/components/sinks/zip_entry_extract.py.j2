@@ -1,0 +1,25 @@
+---
+# ZipFile.extract drops ".." and leading slashes.
+category: zipslip
+safety: safe
+error_text: "Extraction failed"
+---
+		import io
+		import os
+		import zipfile
+		import helpers.utils
+
+		try:
+			stored = io.BytesIO()
+			with zipfile.ZipFile(stored, 'w') as upload:
+				upload.writestr(str({@ value @}), b'extracted')
+			with zipfile.ZipFile(stored) as archive:
+				for entry in archive.infolist():
+					archive.extract(entry, helpers.utils.TESTFILES_DIR)
+			RESPONSE += 'Archive extracted.'
+		except FileExistsError:
+			RESPONSE += 'The file is already there.'
+		except (OSError, ValueError):
+			RESPONSE += 'Extraction failed.'
+
+		return RESPONSE

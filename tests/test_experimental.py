@@ -16,7 +16,7 @@ from generator.render import render_text
 from verify import probe
 from verify.listeners import Listeners, loopback_only
 
-NEW = {'ssrf': 918, 'ssti': 1336, 'nosqli': 943, 'loginjection': 117, 'csvi': 1236}
+NEW = {'ssrf': 918, 'ssti': 1336, 'nosqli': 943, 'loginjection': 117, 'csvi': 1236, 'zipslip': 22}
 # Every id the BenchmarkUtils scorer knows that the main suite may use.
 SCORER = {'cmdi', 'codeinj', 'deserialization', 'hash', 'ldapi', 'pathtraver', 'redirect',
           'securecookie', 'sqli', 'trustbound', 'weakrand', 'xpathi', 'xss', 'xxe'}
@@ -122,6 +122,7 @@ def loopback(monkeypatch, tmp_path):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(urllib.request, '_opener', None)
     (tmp_path / 'testfiles').mkdir()
+    monkeypatch.chdir(tmp_path)                 # the sinks name their files relatively
     monkeypatch.setattr(probe, 'REPO', tmp_path)
     with Listeners() as listeners, loopback_only(), probe.probing(listeners):
         yield listeners

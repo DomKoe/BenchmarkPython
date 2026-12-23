@@ -759,4 +759,152 @@
         <formparam name="foo" value="foo"/>
         <formparam name="BenchmarkTest05201" value="User01"/>
     </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05202" tcName="BenchmarkTest05202" tcType="SERVLET">
+        <header name="BenchmarkTest05202" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05203" tcName="BenchmarkTest05203" tcType="SERVLET">
+        <formparam name="BenchmarkTest05203" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05204" tcName="BenchmarkTest05204" tcType="SERVLET">
+        <formparam name="BenchmarkTest05204" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05205" tcName="BenchmarkTest05205" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05205" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05206" tcName="BenchmarkTest05206" tcType="SERVLET">
+        <cookie name="BenchmarkTest05206" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05207" tcName="BenchmarkTest05207" tcType="SERVLET">
+        <formparam name="productID" value=""/>
+        <formparam name="secure" value=""/>
+        <formparam name="foo" value="foo"/>
+        <formparam name="BenchmarkTest05207" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05208" tcName="BenchmarkTest05208" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05208" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05209" tcName="BenchmarkTest05209" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05209" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05210" tcName="BenchmarkTest05210" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05210" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05211" tcName="BenchmarkTest05211" tcType="SERVLET">
+        <header name="BenchmarkTest05211" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05212" tcName="BenchmarkTest05212" tcType="SERVLET">
+        <formparam name="productID" value=""/>
+        <formparam name="secure" value=""/>
+        <formparam name="foo" value="foo"/>
+        <formparam name="BenchmarkTest05212" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05213" tcName="BenchmarkTest05213" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05213" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05214" tcName="BenchmarkTest05214" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05214" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05215" tcName="BenchmarkTest05215" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05215" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05216" tcName="BenchmarkTest05216" tcType="SERVLET">
+        <formparam name="BenchmarkTest05216" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05217" tcName="BenchmarkTest05217" tcType="SERVLET">
+        <formparam name="BenchmarkTest05217" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05218" tcName="BenchmarkTest05218" tcType="SERVLET">
+        <cookie name="BenchmarkTest05218" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05219" tcName="BenchmarkTest05219" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05219" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05220" tcName="BenchmarkTest05220" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05220" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05221" tcName="BenchmarkTest05221" tcType="SERVLET">
+        <formparam name="BenchmarkTest05221" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05222" tcName="BenchmarkTest05222" tcType="SERVLET">
+        <cookie name="BenchmarkTest05222" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05223" tcName="BenchmarkTest05223" tcType="SERVLET">
+        <header name="BenchmarkTest05223" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05224" tcName="BenchmarkTest05224" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05224" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05225" tcName="BenchmarkTest05225" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05225" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05226" tcName="BenchmarkTest05226" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05226" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05227" tcName="BenchmarkTest05227" tcType="SERVLET">
+        <formparam name="productID" value=""/>
+        <formparam name="secure" value=""/>
+        <formparam name="foo" value="foo"/>
+        <formparam name="BenchmarkTest05227" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05228" tcName="BenchmarkTest05228" tcType="SERVLET">
+        <formparam name="BenchmarkTest05228" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05229" tcName="BenchmarkTest05229" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05229" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05230" tcName="BenchmarkTest05230" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05230" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05231" tcName="BenchmarkTest05231" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05231" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05232" tcName="BenchmarkTest05232" tcType="SERVLET">
+        <formparam name="BenchmarkTest05232" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05233" tcName="BenchmarkTest05233" tcType="SERVLET">
+        <formparam name="productID" value=""/>
+        <formparam name="secure" value=""/>
+        <formparam name="foo" value="foo"/>
+        <formparam name="BenchmarkTest05233" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05234" tcName="BenchmarkTest05234" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05234" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05235" tcName="BenchmarkTest05235" tcType="SERVLET">
+        <formparam name="BenchmarkTest05235" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05236" tcName="BenchmarkTest05236" tcType="SERVLET">
+        <header name="BenchmarkTest05236" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05237" tcName="BenchmarkTest05237" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05237" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05238" tcName="BenchmarkTest05238" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05238" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05239" tcName="BenchmarkTest05239" tcType="SERVLET">
+        <cookie name="BenchmarkTest05239" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05240" tcName="BenchmarkTest05240" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05240" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/zipslip-00/BenchmarkTest05241" tcName="BenchmarkTest05241" tcType="SERVLET">
+        <formparam name="BenchmarkTest05241" value="User01"/>
+    </benchmarkTest>
 </benchmarkSuite>
