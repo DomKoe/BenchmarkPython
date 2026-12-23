@@ -4,7 +4,6 @@
     python -m generator.generate --check          # fail if files differ
 """
 import argparse
-import re
 import sys
 from pathlib import Path
 

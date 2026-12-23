@@ -18,7 +18,7 @@ PURPOSE. See the GNU General Public License for more details.
 import os
 import importlib
 
-from flask import (Flask, redirect, request, render_template, send_from_directory)
+from flask import (Flask, redirect, render_template, send_from_directory)
 
 app = Flask(__name__)
 
