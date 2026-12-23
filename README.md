@@ -53,7 +53,7 @@ A case is vulnerable when the sink is unsafe, the client controls the value, the
 
 ## Verification and its limits
 
-`verify/run.sh` (needs Docker) probes the cases in a container without network access. The committed report, [docs/verification-results.md](docs/verification-results.md), has no contradicted label: main suite 1,539 confirmed and 8 not verifiable, experimental 94 confirmed, FastAPI 297 confirmed. Read these with the following in mind:
+`verify/run.sh` (needs Docker) probes the cases in a container without network access. The committed report, [docs/verification-results.md](docs/verification-results.md), has no contradicted label: main suite 1,769 confirmed and 8 not verifiable, experimental 241 confirmed, FastAPI 356 confirmed. Read these with the following in mind:
 
 * **The probes are finite.** A safe case that is confirmed withstood the listed values; that does not show that no other attack exists. Some safe cases are confirmed only by observing what the sink receives. Browser and crawler behaviour is modelled, and NoSQL is probed against `mongomock`.
 * **Cross-site delivery is an open question** for XSS and redirects fed by headers, cookies or JSON bodies (the `Referer` included). Those labels do not decide it.
