@@ -114,7 +114,8 @@ def test_cookies_are_sent_as_written(transport):
     client.set_cookie('other', 'x y')
     got = json.loads(client.open('/').get_data(as_text=True))
     assert dict(got['headers'])['Cookie'] == 'name=a+b%20c; other=x y'
-    assert got['cookies'] == {'name': 'a+b%20c', 'other': 'x y'}
+    # Werkzeug skips an unquoted value with a space; probes send cookies encoded.
+    assert got['cookies'] == {'name': 'a+b%20c'}
 
 
 @pytest.mark.parametrize('request_, field, expected', [
