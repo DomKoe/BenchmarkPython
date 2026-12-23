@@ -6,12 +6,81 @@
 
 > **Warning:** the application is deliberately vulnerable. Run it only on your own machine or in an isolated container.
 
-**Test cases are generated** from the components in `generator/`; see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) to add some.
-The committed suite is version 0.4 (1,547 cases, `expectedresults-0.4.csv`). The first 1,230 cases form the baseline (`expectedresults-0.1.csv`).
-From 0.3 a label also asks whether an attacker can deliver the attack; [docs/label-changes.md](docs/label-changes.md) lists every change.
-Verification results: [docs/verification-results.md](docs/verification-results.md).
+The benchmark is a Python web application made of many small test cases, each labelled as vulnerable or not, for measuring what security scanners (SAST, DAST, IAST) find and what they wrongly report. The cases are generated from the components in `generator/`; see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) to add some. The upstream project, its releases and its documentation are at [OWASP Benchmark for Python](https://github.com/OWASP-Benchmark/BenchmarkPython) and on the [OWASP Benchmark](https://owasp.org/www-project-benchmark) pages. This fork has its own version numbers.
 
-### Run it safely
+## Suites
+
+| Suite | Version | Cases (vulnerable / not) | Numbers | Code | Expected results |
+|---|---|---|---|---|---|
+| Main (Flask) | 0.4 | 1,547 (584 / 963) | 1–1547 | `testcode/` | `expectedresults-0.4.csv` |
+| Experimental (Flask) | 0.1 | 94 (32 / 62) | 5001–5094 | `testcode_experimental/` | `expectedresults-experimental-0.1.csv` |
+| FastAPI | 0.1 | 297 (126 / 171) | 10001–10297 | `testcode_fastapi/` | `expectedresults-fastapi-0.1.csv` |
+
+The first 1,230 cases of the main suite are the baseline, with its own labels in `expectedresults-0.1.csv` (452 / 778). Score the file that matches what you scanned.
+
+## Categories
+
+What is safe, what is not and why:
+
+| Category | CWE | Main | Experimental | FastAPI |
+|---|---|---|---|---|
+| [Command injection](docs/categories/cmdi.md) (`cmdi`) | 78 | yes |  | yes |
+| [Code injection](docs/categories/codeinj.md) (`codeinj`) | 94 | yes |  | yes |
+| [Insecure deserialization](docs/categories/deserialization.md) (`deserialization`) | 502 | yes |  | yes |
+| [Weak hashing](docs/categories/hash.md) (`hash`) | 328 | yes |  | yes |
+| [LDAP injection](docs/categories/ldapi.md) (`ldapi`) | 90 | yes |  | yes |
+| [Path traversal](docs/categories/pathtraver.md) (`pathtraver`) | 22 | yes |  | yes |
+| [Open redirect](docs/categories/redirect.md) (`redirect`) | 601 | yes |  | yes |
+| [Insecure cookie](docs/categories/securecookie.md) (`securecookie`) | 614 | yes |  | yes |
+| [SQL injection](docs/categories/sqli.md) (`sqli`) | 89 | yes |  | yes |
+| [Trust boundary violation](docs/categories/trustbound.md) (`trustbound`) | 501 | yes |  |  |
+| [Weak randomness](docs/categories/weakrand.md) (`weakrand`) | 330 | yes |  | yes |
+| [XPath injection](docs/categories/xpathi.md) (`xpathi`) | 643 | yes |  | yes |
+| [Cross-site scripting](docs/categories/xss.md) (`xss`) | 79 | yes |  | yes |
+| [XML external entities](docs/categories/xxe.md) (`xxe`) | 611 | yes |  | yes |
+| [NoSQL injection](docs/categories/nosqli.md) (`nosqli`) | 943 |  | yes |  |
+| [Server-side request forgery](docs/categories/ssrf.md) (`ssrf`) | 918 |  | yes |  |
+| [Server-side template injection](docs/categories/ssti.md) (`ssti`) | 1336 |  | yes |  |
+
+## How a case is labelled
+
+A case takes a value from a *source* (form field, header, upload and so on), moves it through a *flow* and hands it to a *sink*. The label is derived from these components, never written by hand. It is about the case's own category only.
+
+A case is vulnerable when the sink is unsafe, the client controls the value, the flow keeps it, and no transformation on the way makes the sink harmless. From main suite 0.3, and in the other two suites, the attacker must also be able to deliver the attack: the characters or structure it needs must arrive, and where it only harms the sender, another site must be able to make a victim send it. In `hash`, `weakrand` and the cookies with a fixed flag, the sink alone decides. The baseline 0.1 follows the simpler rule without the delivery conditions. [docs/label-changes.md](docs/label-changes.md) lists the differences; [docs/component-review.md](docs/component-review.md) reviews each component.
+
+## Verification and its limits
+
+`verify/run.sh` (needs Docker) probes the cases in a container without network access. The committed report, [docs/verification-results.md](docs/verification-results.md), has no contradicted label: main suite 1,539 confirmed and 8 not verifiable, experimental 94 confirmed, FastAPI 297 confirmed. Read these with the following in mind:
+
+* **The probes are finite.** A safe case that is confirmed withstood the listed values; that does not show that no other attack exists. Some safe cases are confirmed only by observing what the sink receives. Browser and crawler behaviour is modelled, and NoSQL is probed against `mongomock`.
+* **Cross-site delivery is an open question** for XSS and redirects fed by headers, cookies or JSON bodies (the `Referer` included). Those labels do not decide it.
+* **[Case 657](https://github.com/DomKoe/BenchmarkPython/issues/32) is undetermined.** It is labelled vulnerable, but no label for it is established.
+* **`app.secret_key` is assumed secret,** although the committed value is a constant anyone can read. Some safe labels rest on session values that only the server sets. Do not rely on that key.
+* **Crawlers do not reach every case.** The BenchmarkUtils crawler cannot send file uploads ([issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28)); see [docs/crawler-results.md](docs/crawler-results.md).
+
+[docs/tool-results.md](docs/tool-results.md) has results for one static analysis tool, Bandit. Semgrep results are not included.
+
+## Setup
+
+Requires Python 3.12 or newer. `requirements.txt` holds what the application needs; `requirements-tools.txt` adds the analysis tools.
+
+To check that the committed files match the generator, and to run the tests:
+
+```shell
+pip install -r requirements-dev.txt
+python -m generator.generate --check
+pytest
+```
+
+## Running the Benchmark
+
+* `runContainer.sh`: run it in a confined Docker container, accessible from the local machine only (preferred, see "Run it safely").
+* `runBenchmark.sh`: run the Flask application directly on your machine, listening on the local machine only. Anything that can reach it can run commands as you.
+* `runRemoteAccessibleBenchmark.sh`: like the above, but port 8443 is reachable from other machines. Anyone who can reach it can run commands on your machine.
+
+`runCrawler.sh` and `createScorecards.sh` run the crawler and the scorecard generator of [BenchmarkUtils](https://github.com/OWASP/BenchmarkUtils) for the main suite; both need its Maven plugin installed.
+
+## Run it safely
 
 The application is deliberately vulnerable: anyone who can reach it can run commands in it. With Docker installed, start it in a container:
 
@@ -35,13 +104,13 @@ It serves `https://127.0.0.1:8443/` with a certificate made for that run. Stop i
 
 The SSRF cases of the experimental suite expect a backend that the container does not have. The FastAPI suite is not in the image.
 
-### Experimental suite
+## Experimental suite
 
 A separate suite covers server-side request forgery (CWE 918), server-side template injection (CWE 1336) and NoSQL injection (CWE 943): 94 cases from 5001 in `testcode_experimental/`, with `expectedresults-experimental-0.1.csv`, `data/benchmark-crawler-experimental.xml` and `data/openapi-experimental.yaml`. The main results do not list these cases. The application serves them too; their index pages are `/benchmark/ssrf-Index.html`, `/benchmark/ssti-Index.html` and `/benchmark/nosqli-Index.html`. BenchmarkUtils needs a patch to score them: [docs/benchmarkutils](docs/benchmarkutils/README.md).
 
 The SSRF cases' permitted destination is a backend on loopback that is not part of the application. Its port is 5000 unless `BENCHMARK_SERVICE_PORT` says otherwise; without one, a harmless request to these cases answers `Request failed`.
 
-### FastAPI suite
+## FastAPI suite
 
 The same kinds of flaw in a second framework: 297 cases from 10001 in `testcode_fastapi/`, in thirteen categories the BenchmarkUtils scorer already knows, with `expectedresults-fastapi-0.1.csv`, `data/benchmark-crawler-fastapi.xml` and `data/openapi-fastapi.yaml`. Score it on its own; the main results do not list these cases. It has its own application, `app_fastapi.py`; the Flask application does not serve it. No ASGI server is among the requirements, so install uvicorn, then run from the repository root:
 
@@ -54,21 +123,9 @@ It serves `https://localhost:8443/benchmark/fastapi-sqli-Index.html` (and the ot
 
 `verify/run.sh` checks the labels in process through Starlette's test client, and again against the app served by uvicorn on loopback inside its container.
 
-Requires Python 3.12 or newer. `requirements.txt` holds what the application needs; `requirements-tools.txt` adds the analysis tools.
-The OWASP Benchmark Project is a Python test suite designed to verify the speed and accuracy of vulnerability detection tools. It is a fully runnable open source web application that can be analyzed by any type of Application Security Testing (AST) tool, including SAST, DAST (like <a href="https://www.zaproxy.org/">ZAP</a>), and IAST tools. The intent is that all the vulnerabilities deliberately included in and scored by the Benchmark are actually exploitable so it's a fair test for any kind of application vulnerability detection tool.
+## Licence
 
-The Benchmark project also includes scorecard generators for numerous open source and commercial AST tools, and the set of supported tools is growing all the time. This scoring capability is implemented in the BenchmarkUtils project, which is at: https://github.com/OWASP/BenchmarkUtils.
-
-The project documentation is all on the OWASP site at the <a href="https://owasp.org/www-project-benchmark">OWASP Benchmark</a> project pages. Please refer to that site for all the project details.
-
-This is a preliminary initial release we are calling v0.1. Over the next several months we plan to improve/upgrade this project to get to a full v1.0 release when we have sufficient vulnerability coverage implemented.
-
-Note that all the releases that are available here: https://github.com/OWASP/BenchmarkPython/releases, are historical. The latest release is always available live by simply cloning or pulling the head of this repository (i.e., git pull).
-
-Running Benchmark Itself:
-* runContainer.sh - run it in a confined Docker container, accessible via local machine only (preferred, see "Run it safely")
-* runBenchmark.sh - run the Benchmark Python Web Application (accessible via local machine only)
-* runRemoteAccessibleBenchmark.sh - like the above but allows port 8443 to be accessible outside the machine the Python Benchmark is running on.
+GPL-3.0, see [LICENSE](LICENSE).
 
 ACKNOWLEDGEMENTS:
 The OWASP Benchmark project would like to thank the contributions of AppSecAI (https://www.appsecai.io) and their team members Theo Cartsonis and Jessica Salawu for doing the bulk of the development work to produce this first release of the Benchmark for Python test suite.

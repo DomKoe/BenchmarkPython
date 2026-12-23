@@ -171,7 +171,7 @@ specific; a broad entry hides a success.
 2. Add a case at the end of `generator/manifests/extended.yaml`, using the next
    free number:
 
-       - {number: 1455, group: sqli-00, source: form, flow: assign, sink: sqli_executescript, page: email_password_form, default: bar}
+       - {number: 1548, group: sqli-00, source: form, flow: assign, sink: sqli_executescript, page: email_password_form, default: bar}
 
 3. Generate, test and verify:
 
@@ -201,6 +201,10 @@ specific; a broad entry hides a success.
    reason.
 
 Add at least one vulnerable and one safe case for each new component.
+
+If the change alters what is safe in a category, update its page in
+[categories](categories). A new category needs a page there and a row in the
+category table of [README.md](../README.md); a test checks the pages.
 
 ## The experimental suite
 
