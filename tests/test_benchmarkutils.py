@@ -16,7 +16,7 @@ def test_the_patch_adds_the_new_categories_with_their_cwes():
                     if line.startswith('+') and not line.startswith('+++'))
     found = dict(re.findall(r'<id>(\w+)</id>.*?<cwe>(\d+)</cwe>', added, re.S))
     categories = load_categories()
-    assert found == {name: str(categories[name]['cwe']) for name in ('ssrf', 'ssti', 'nosqli')}
+    assert found == {name: str(categories[name]['cwe']) for name in ('ssrf', 'ssti', 'nosqli', 'loginjection')}
 
 
 def test_the_patch_applies_to_a_fresh_clone(tmp_path):

@@ -123,3 +123,43 @@ cases:
 - {number: 5119, group: nosqli-00, source: form_getlist, flow: markupsafe_escape, sink: nosqli_regex_prefix, page: product_form, default: User01, params: {}, header: added}
 - {number: 5120, group: nosqli-00, source: args, flow: match_safe, sink: nosqli_regex_prefix, page: login_form_get, default: User01, params: {}, header: added}
 - {number: 5121, group: nosqli-00, source: args_getlist, flow: dict_overwritten_safe, sink: nosqli_regex_prefix, page: login_form_get, default: User01, params: {flow0: '50820'}, header: added}
+- {number: 5122, group: loginjection-00, source: args, flow: not_in_condition, sink: log_concat, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5123, group: loginjection-00, source: wrapper_form, flow: decorator_relay, sink: log_concat, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5124, group: loginjection-00, source: cookie, flow: split_first_word, sink: log_concat, page: cookie_button, default: User01, params: {image: '500px'}, header: added}
+- {number: 5125, group: loginjection-00, source: json_body_param, flow: config_read_tainted, sink: log_concat, page: json_post, default: User01, params: {flow0: '30279'}, header: added}
+- {number: 5126, group: loginjection-00, source: form, flow: match_safe, sink: log_concat, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5127, group: loginjection-00, source: args_getlist, flow: ternary_constant_safe, sink: log_concat, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5128, group: loginjection-00, source: form_getlist, flow: comprehension_relay, sink: log_percent_argument, page: product_form, default: User01, params: {}, header: added}
+- {number: 5129, group: loginjection-00, source: json_body, flow: none, sink: log_percent_argument, page: json_post, default: User01, params: {}, header: added}
+- {number: 5130, group: loginjection-00, source: json_body_param, flow: module_relay, sink: log_percent_argument, page: json_post, default: User01, params: {}, header: added}
+- {number: 5131, group: loginjection-00, source: cookie, flow: class_field, sink: log_percent_argument, page: cookie_button, default: User01, params: {image: '500px'}, header: added}
+- {number: 5132, group: loginjection-00, source: args_getlist, flow: if_constant_safe, sink: log_percent_argument, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5133, group: loginjection-00, source: wrapper_form, flow: config_read_safe, sink: log_percent_argument, page: checkbox_form, default: User01, params: {flow0: '37732'}, header: added}
+- {number: 5134, group: loginjection-00, source: args, flow: context_manager_relay, sink: log_line_feed_removed, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5135, group: loginjection-00, source: form, flow: markupsafe_escape, sink: log_line_feed_removed, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5136, group: loginjection-00, source: form_getlist, flow: always_true_condition, sink: log_line_feed_removed, page: product_form, default: User01, params: {}, header: added}
+- {number: 5137, group: loginjection-00, source: json_body, flow: none, sink: log_line_feed_removed, page: json_post, default: User01, params: {}, header: added}
+- {number: 5138, group: loginjection-00, source: wrapper_form, flow: queue_discard, sink: log_line_feed_removed, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5139, group: loginjection-00, source: args_getlist, flow: dict_overwritten_safe, sink: log_line_feed_removed, page: login_form_get, default: User01, params: {flow0: '77747'}, header: added}
+- {number: 5140, group: loginjection-00, source: form, flow: list_pop_tainted, sink: log_crlf_pair_removed, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5141, group: loginjection-00, source: form_getlist, flow: ternary_constant_tainted, sink: log_crlf_pair_removed, page: product_form, default: User01, params: {}, header: added}
+- {number: 5142, group: loginjection-00, source: cookie, flow: match_tainted, sink: log_crlf_pair_removed, page: cookie_button, default: User01, params: {image: '500px'}, header: added}
+- {number: 5143, group: loginjection-00, source: args, flow: base64_round_trip, sink: log_crlf_pair_removed, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5144, group: loginjection-00, source: json_body_param, flow: list_pop_safe, sink: log_crlf_pair_removed, page: json_post, default: User01, params: {}, header: added}
+- {number: 5145, group: loginjection-00, source: wrapper_form, flow: copy_before_append, sink: log_crlf_pair_removed, page: checkbox_form, default: User01, params: {flow0: '94480'}, header: added}
+- {number: 5146, group: loginjection-00, source: json_body_param, flow: assign, sink: log_repr, page: json_post, default: User01, params: {}, header: added}
+- {number: 5147, group: loginjection-00, source: json_body, flow: none, sink: log_repr, page: json_post, default: User01, params: {}, header: added}
+- {number: 5148, group: loginjection-00, source: form_getlist, flow: dict_read_tainted, sink: log_repr, page: product_form, default: User01, params: {flow0: '81424'}, header: added}
+- {number: 5149, group: loginjection-00, source: args, flow: superstring_slice, sink: log_repr, page: login_form_get, default: User01, params: {flow0: '42552'}, header: added}
+- {number: 5150, group: loginjection-00, source: json_body_param, flow: assign, sink: log_breaks_replaced, page: json_post, default: User01, params: {}, header: added}
+- {number: 5151, group: loginjection-00, source: cookie, flow: closure_relay, sink: log_breaks_replaced, page: cookie_button, default: User01, params: {image: '500px'}, header: added}
+- {number: 5152, group: loginjection-00, source: args_getlist, flow: queue_relay, sink: log_breaks_replaced, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5153, group: loginjection-00, source: form, flow: generator_relay, sink: log_breaks_replaced, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5154, group: loginjection-00, source: json_body_param, flow: assign, sink: log_unicode_escape, page: json_post, default: User01, params: {}, header: added}
+- {number: 5155, group: loginjection-00, source: json_body, flow: none, sink: log_unicode_escape, page: json_post, default: User01, params: {}, header: added}
+- {number: 5156, group: loginjection-00, source: cookie, flow: async_await, sink: log_unicode_escape, page: cookie_button, default: User01, params: {image: '500px'}, header: added}
+- {number: 5157, group: loginjection-00, source: wrapper_form, flow: slice_concatenation, sink: log_unicode_escape, page: checkbox_form, default: User01, params: {flow0: '56839'}, header: added}
+- {number: 5158, group: loginjection-00, source: json_body_param, flow: assign, sink: log_json_encoded, page: json_post, default: User01, params: {}, header: added}
+- {number: 5159, group: loginjection-00, source: form_getlist, flow: hex_round_trip, sink: log_json_encoded, page: product_form, default: User01, params: {}, header: added}
+- {number: 5160, group: loginjection-00, source: args, flow: thing_factory, sink: log_json_encoded, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5161, group: loginjection-00, source: args_getlist, flow: direct, sink: log_json_encoded, page: login_form_get, default: User01, params: {}, header: added}

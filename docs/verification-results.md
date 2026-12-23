@@ -62,20 +62,22 @@ Safe because the sink rejects every input
 
 ## Experimental suite 0.1
 
-`ssrf`, `ssti` and `nosqli`, verified in the same run and gated on its own
-list. A verifiable safe case is sent further attacks besides the probe, and any
-that works contradicts it.
+`ssrf`, `ssti`, `nosqli` and `loginjection`, verified in the same run and gated
+on its own list. A verifiable safe case is sent further attacks besides the
+probe, and any that works contradicts it.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 121 |
+| Confirmed | 161 |
 | Contradicted | 0 |
 | Not verifiable | 0 |
 
-Not exercised through `data/benchmark-crawler-experimental.xml`: 6.
+Not exercised through `data/benchmark-crawler-experimental.xml`: 10.
 
 - The attack is a JSON object, and the BenchmarkUtils crawler sends only
   strings: 05055, 05056, 05057, 05061, 05062, 05063.
+- The attack holds a line break. The crawler's JSON body escapes double quotes
+  only, so a raw line break makes it invalid: 05125, 05129, 05130, 05137.
 
 ### Not verifiable
 
@@ -125,7 +127,7 @@ the run.
 | Suite | Cases compared | Confirmed | Not verifiable |
 |---|---|---|---|
 | extended | 1,776 | 1,769 | 7 |
-| experimental | 121 | 121 | 0 |
+| experimental | 161 | 161 | 0 |
 | fastapi | 356 | 356 | 0 |
 
 Not probed: 00657.

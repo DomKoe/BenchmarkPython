@@ -327,6 +327,14 @@ same handler (unescaped output, for example) is not scored.
 | `xxe_lxml_resolve_entities` | safety: unsafe, needs: [case], exploitability: {neutralised_by: [html-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). No DTD without '<' or upper-case keywords: added `neutralised_by` and `needs: [case]`. |
 | `xxe_doctype_refused` | safety: safe | holds | With the check removed, an external entity is read. |
 | `xxe_system_keyword_refused` | safety: unsafe, needs: [case], exploitability: {neutralised_by: [html-escape]} | holds | A PUBLIC entity gets past the check. A SYSTEM one is refused. |
+| `log_concat` | safety: unsafe, needs: [newline] | holds | A line break in the value starts a new entry. |
+| `log_percent_argument` | safety: unsafe, needs: [newline] | holds | A lazy argument is written as it is. |
+| `log_line_feed_removed` | safety: unsafe, needs: [newline] | holds | A carriage return gets through. A line feed is removed. |
+| `log_crlf_pair_removed` | safety: unsafe, needs: [newline] | holds | A bare line feed gets through. The pair is removed. |
+| `log_repr` | safety: safe | holds | With `%s` an attack works. |
+| `log_breaks_replaced` | safety: safe | holds | With the replacement removed, an attack works. |
+| `log_unicode_escape` | safety: safe | holds | With the encoding removed, an attack works. |
+| `log_json_encoded` | safety: safe | holds | With the encoding removed, an attack works. |
 
 ## Handlers and helpers
 

@@ -44,6 +44,11 @@ SAFE = {
     'ssti_format_escaped': ("'<p>Hello {}</p>'.format(markupsafe.escape(str({@ value @})))",
                             "__import__('flask').render_template_string(str({@ value @}))"),
     'nosqli_in_string_list': ("{'$in': [str({@ value @})]}", '{@ value @}'),
+    'log_repr': ("'Search: %r'", "'Search: %s'"),
+    'log_breaks_replaced': (r"re.sub(r'[\r\n]', ' ', str({@ value @}))", 'str({@ value @})'),
+    'log_unicode_escape': ("str({@ value @}).encode('unicode_escape').decode('ascii')",
+                           'str({@ value @})'),
+    'log_json_encoded': ('json.dumps({@ value @}, default=str)', 'str({@ value @})'),
 }
 # unsafe sink: a value that a reader might try first, and that it stops
 UNSAFE = {
@@ -66,6 +71,10 @@ UNSAFE = {
     'ssrf_host_only_check': 'http://localhost:@tport/',
     'ssti_expression_marker_check': 'PROBE{{6*7}}',
     'nosqli_regex_prefix': {'$ne': None},       # an object, read as text
+    'log_concat': None,                         # any line break does it
+    'log_percent_argument': None,
+    'log_line_feed_removed': 'x\nPROBE-entry',
+    'log_crlf_pair_removed': 'x\r\nPROBE-entry',
 }
 
 # sinks whose attacks need an object, which a form cannot send

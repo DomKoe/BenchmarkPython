@@ -1,0 +1,13 @@
+---
+# A carriage return also ends a line.
+category: loginjection
+safety: unsafe
+needs: [newline]
+probe: {payload: "x\rPROBE-entry"}
+---
+		import helpers.audit
+
+		helpers.audit.logger.info('Search: ' + str({@ value @}).replace('\n', ''))
+		RESPONSE += 'Entry logged.'
+
+		return RESPONSE

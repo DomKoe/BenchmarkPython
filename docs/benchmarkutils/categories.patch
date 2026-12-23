@@ -2,7 +2,7 @@ diff --git a/library/src/main/resources/categories.xml b/library/src/main/resour
 index 447c9a3..1daefc6 100644
 --- a/library/src/main/resources/categories.xml
 +++ b/library/src/main/resources/categories.xml
-@@ -178,4 +178,24 @@
+@@ -178,4 +178,31 @@
          <isInjection>false</isInjection>
          <shortname>DESER</shortname>
      </category>
@@ -25,5 +25,12 @@ index 447c9a3..1daefc6 100644
 +        <cwe>943</cwe>
 +        <isInjection>true</isInjection>
 +        <shortname>NOSQLI</shortname>
++    </category>
++    <category>
++        <id>loginjection</id>
++        <name>Log Injection</name>
++        <cwe>117</cwe>
++        <isInjection>true</isInjection>
++        <shortname>LOGI</shortname>
 +    </category>
  </categories>

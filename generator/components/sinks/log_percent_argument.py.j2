@@ -1,0 +1,12 @@
+---
+# Lazy formatting does not escape anything.
+category: loginjection
+safety: unsafe
+needs: [newline]
+---
+		import helpers.audit
+
+		helpers.audit.logger.info('Search: %s', {@ value @})
+		RESPONSE += 'Entry logged.'
+
+		return RESPONSE

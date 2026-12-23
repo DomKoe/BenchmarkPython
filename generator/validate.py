@@ -10,7 +10,7 @@ CAPABILITIES = ('separator', 'colon', 'newline', 'structure', 'case')
 TRANSFORMS = ('html-escape', 'entity-escape', 'markup', 'suffix')
 SENDS = ('cookie', 'environ_header', 'form', 'form_key', 'header', 'header_name', 'json',
          'json_text', 'path', 'query', 'raw_body', 'referer', 'session_header', 'upload')
-CHECKS = ('body', 'file_created', 'insecure_cookie', 'listener', 'redirect', 'session',
+CHECKS = ('body', 'file_created', 'insecure_cookie', 'listener', 'log', 'redirect', 'session',
           'weak_digest', 'weak_random')
 
 # Components that no case uses on purpose: {'kind/name': reason}.

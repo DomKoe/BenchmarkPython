@@ -1,0 +1,12 @@
+---
+# Both line break characters are replaced.
+category: loginjection
+safety: safe
+---
+		import helpers.audit
+		import re
+		entry = re.sub(r'[\r\n]', ' ', str({@ value @}))
+		helpers.audit.logger.info('Search: %s', entry)
+		RESPONSE += 'Entry logged.'
+
+		return RESPONSE

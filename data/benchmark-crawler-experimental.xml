@@ -453,4 +453,159 @@
         <getparam name="username" value=""/>
         <getparam name="BenchmarkTest05121" value="User01"/>
     </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05122" tcName="BenchmarkTest05122" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05122" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05123" tcName="BenchmarkTest05123" tcType="SERVLET">
+        <formparam name="BenchmarkTest05123" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05124" tcName="BenchmarkTest05124" tcType="SERVLET">
+        <cookie name="BenchmarkTest05124" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05125" tcName="BenchmarkTest05125" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05125" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05126" tcName="BenchmarkTest05126" tcType="SERVLET">
+        <formparam name="BenchmarkTest05126" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05127" tcName="BenchmarkTest05127" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05127" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05128" tcName="BenchmarkTest05128" tcType="SERVLET">
+        <formparam name="productID" value=""/>
+        <formparam name="secure" value=""/>
+        <formparam name="foo" value="foo"/>
+        <formparam name="BenchmarkTest05128" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05129" tcName="BenchmarkTest05129" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05129" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05130" tcName="BenchmarkTest05130" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05130" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05131" tcName="BenchmarkTest05131" tcType="SERVLET">
+        <cookie name="BenchmarkTest05131" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05132" tcName="BenchmarkTest05132" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05132" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05133" tcName="BenchmarkTest05133" tcType="SERVLET">
+        <formparam name="BenchmarkTest05133" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05134" tcName="BenchmarkTest05134" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05134" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05135" tcName="BenchmarkTest05135" tcType="SERVLET">
+        <formparam name="BenchmarkTest05135" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05136" tcName="BenchmarkTest05136" tcType="SERVLET">
+        <formparam name="productID" value=""/>
+        <formparam name="secure" value=""/>
+        <formparam name="foo" value="foo"/>
+        <formparam name="BenchmarkTest05136" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05137" tcName="BenchmarkTest05137" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05137" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05138" tcName="BenchmarkTest05138" tcType="SERVLET">
+        <formparam name="BenchmarkTest05138" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05139" tcName="BenchmarkTest05139" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05139" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05140" tcName="BenchmarkTest05140" tcType="SERVLET">
+        <formparam name="BenchmarkTest05140" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05141" tcName="BenchmarkTest05141" tcType="SERVLET">
+        <formparam name="productID" value=""/>
+        <formparam name="secure" value=""/>
+        <formparam name="foo" value="foo"/>
+        <formparam name="BenchmarkTest05141" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05142" tcName="BenchmarkTest05142" tcType="SERVLET">
+        <cookie name="BenchmarkTest05142" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05143" tcName="BenchmarkTest05143" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05143" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05144" tcName="BenchmarkTest05144" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05144" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05145" tcName="BenchmarkTest05145" tcType="SERVLET">
+        <formparam name="BenchmarkTest05145" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05146" tcName="BenchmarkTest05146" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05146" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05147" tcName="BenchmarkTest05147" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05147" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05148" tcName="BenchmarkTest05148" tcType="SERVLET">
+        <formparam name="productID" value=""/>
+        <formparam name="secure" value=""/>
+        <formparam name="foo" value="foo"/>
+        <formparam name="BenchmarkTest05148" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05149" tcName="BenchmarkTest05149" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05149" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05150" tcName="BenchmarkTest05150" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05150" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05151" tcName="BenchmarkTest05151" tcType="SERVLET">
+        <cookie name="BenchmarkTest05151" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05152" tcName="BenchmarkTest05152" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05152" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05153" tcName="BenchmarkTest05153" tcType="SERVLET">
+        <formparam name="BenchmarkTest05153" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05154" tcName="BenchmarkTest05154" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05154" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05155" tcName="BenchmarkTest05155" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05155" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05156" tcName="BenchmarkTest05156" tcType="SERVLET">
+        <cookie name="BenchmarkTest05156" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05157" tcName="BenchmarkTest05157" tcType="SERVLET">
+        <formparam name="BenchmarkTest05157" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05158" tcName="BenchmarkTest05158" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05158" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05159" tcName="BenchmarkTest05159" tcType="SERVLET">
+        <formparam name="productID" value=""/>
+        <formparam name="secure" value=""/>
+        <formparam name="foo" value="foo"/>
+        <formparam name="BenchmarkTest05159" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05160" tcName="BenchmarkTest05160" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05160" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/loginjection-00/BenchmarkTest05161" tcName="BenchmarkTest05161" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05161" value="User01"/>
+    </benchmarkTest>
 </benchmarkSuite>

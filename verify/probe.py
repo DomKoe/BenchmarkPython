@@ -16,6 +16,7 @@ import contextlib
 import html.parser
 import io
 import json
+import logging
 import pickle
 import random
 import re
@@ -401,6 +402,9 @@ def _succeeded(client, source, probe, check, response, body, called, stored, mar
         hit = len(base64.b64decode(digests[-1])) <= 20     # MD5 or SHA-1
     elif check == 'weak_random':
         hit = bool(called)
+    elif check == 'log':                        # a line of the log that the client began
+        hit = any(line.startswith(probe['expect'])
+                  for entry in called for line in re.split(r'[\r\n]+', entry)[1:])
     elif check == 'insecure_cookie':
         cookies = [c for c in response.headers.getlist('Set-Cookie') if c.startswith('SomeCookie=')]
         if not cookies:
@@ -409,6 +413,17 @@ def _succeeded(client, source, probe, check, response, body, called, stored, mar
     else:
         raise ValueError(f'unknown check {check}')
     return hit
+
+
+class _Recorder(logging.Handler):
+    """Keep the text of every entry."""
+
+    def __init__(self, entries):
+        super().__init__()
+        self.entries = entries
+
+    def emit(self, record):
+        self.entries.append(record.getMessage())
 
 
 def observe(app, case, source, value, probe, check, request=None, errors=None):
@@ -435,7 +450,11 @@ def observe(app, case, source, value, probe, check, request=None, errors=None):
         client.set_cookie(*request.pop('cookie'))
     if check == 'listener':
         LISTENERS.reset()
+    audit = logging.getLogger('benchmark.audit')
+    recorder = _Recorder(called)
     try:
+        if check == 'log':
+            audit.addHandler(recorder)
         if check == 'weak_random':
             for f, original in originals.items():
                 setattr(random, f,
@@ -446,6 +465,7 @@ def observe(app, case, source, value, probe, check, request=None, errors=None):
             errors.append(response.error)
         body = response.get_data(as_text=True)
     finally:
+        audit.removeHandler(recorder)
         for f, original in originals.items():
             setattr(random, f, original)
 
