@@ -2,7 +2,7 @@ diff --git a/library/src/main/resources/categories.xml b/library/src/main/resour
 index 447c9a3..1daefc6 100644
 --- a/library/src/main/resources/categories.xml
 +++ b/library/src/main/resources/categories.xml
-@@ -178,4 +178,31 @@
+@@ -178,4 +178,38 @@
          <isInjection>false</isInjection>
          <shortname>DESER</shortname>
      </category>
@@ -32,5 +32,12 @@ index 447c9a3..1daefc6 100644
 +        <cwe>117</cwe>
 +        <isInjection>true</isInjection>
 +        <shortname>LOGI</shortname>
++    </category>
++    <category>
++        <id>csvi</id>
++        <name>CSV Formula Injection</name>
++        <cwe>1236</cwe>
++        <isInjection>true</isInjection>
++        <shortname>CSVI</shortname>
 +    </category>
  </categories>

@@ -140,7 +140,7 @@ def fastapi_report(path):
 # The suites with their own manifest and results file: heading and introduction.
 SUITES = {
     'experimental': ('Experimental suite',
-                     '`ssrf`, `ssti`, `nosqli` and `loginjection`, verified in the same run and gated on its own '
+                     '`ssrf`, `ssti`, `nosqli`, `loginjection` and `csvi`, verified in the same run and gated on its own '
                      'list. A verifiable safe case is sent further attacks besides the probe, '
                      'and any that works contradicts it.'),
     'fastapi': ('FastAPI suite',

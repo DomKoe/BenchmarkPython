@@ -1,0 +1,14 @@
+---
+# A spreadsheet reads a formula inside quotes too.
+category: csvi
+safety: unsafe
+---
+		import csv
+		import io
+		import flask
+
+		entry = str({@ value @})
+		output = io.StringIO()
+		csv.writer(output, quoting=csv.QUOTE_ALL).writerow(['name', entry])
+
+		return flask.Response(output.getvalue(), mimetype='text/csv')

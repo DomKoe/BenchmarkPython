@@ -13,6 +13,7 @@ inside a container without network access.
 import argparse
 import base64
 import contextlib
+import csv
 import html.parser
 import io
 import json
@@ -402,6 +403,12 @@ def _succeeded(client, source, probe, check, response, body, called, stored, mar
         hit = len(base64.b64decode(digests[-1])) <= 20     # MD5 or SHA-1
     elif check == 'weak_random':
         hit = bool(called)
+    elif check == 'csv':                        # a cell a spreadsheet reads as a formula
+        cells = []
+        if response.headers.get('Content-Type', '').startswith('text/csv'):
+            cells = [cell for row in csv.reader(io.StringIO(body, newline='')) for cell in row]
+        hit = any(cell[:1] in ('=', '+', '-', '@', '\t', '\r') and probe['expect'] in cell
+                  for cell in cells)
     elif check == 'log':                        # a line of the log that the client began
         hit = any(line.startswith(probe['expect'])
                   for entry in called for line in re.split(r'[\r\n]+', entry)[1:])

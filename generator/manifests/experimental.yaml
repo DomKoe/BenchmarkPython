@@ -163,3 +163,43 @@ cases:
 - {number: 5159, group: loginjection-00, source: form_getlist, flow: hex_round_trip, sink: log_json_encoded, page: product_form, default: User01, params: {}, header: added}
 - {number: 5160, group: loginjection-00, source: args, flow: thing_factory, sink: log_json_encoded, page: login_form_get, default: User01, params: {}, header: added}
 - {number: 5161, group: loginjection-00, source: args_getlist, flow: direct, sink: log_json_encoded, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5162, group: csvi-00, source: form_getlist, flow: queue_relay, sink: csv_writer_plain, page: product_form, default: User01, params: {}, header: added}
+- {number: 5163, group: csvi-00, source: args_getlist, flow: closure_relay, sink: csv_writer_plain, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5164, group: csvi-00, source: wrapper_form, flow: base64_round_trip, sink: csv_writer_plain, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5165, group: csvi-00, source: args, flow: assign, sink: csv_writer_plain, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5166, group: csvi-00, source: header, flow: generator_discard, sink: csv_writer_plain, page: ajax_header, default: User01, params: {}, header: added}
+- {number: 5167, group: csvi-00, source: json_body_param, flow: list_pop_safe, sink: csv_writer_plain, page: json_post, default: User01, params: {}, header: added}
+- {number: 5168, group: csvi-00, source: form, flow: superstring_slice, sink: csv_quote_all, page: checkbox_form, default: User01, params: {flow0: '36187'}, header: added}
+- {number: 5169, group: csvi-00, source: args, flow: generator_relay, sink: csv_quote_all, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5170, group: csvi-00, source: wrapper_form, flow: slice_concatenation, sink: csv_quote_all, page: checkbox_form, default: User01, params: {flow0: '58666'}, header: added}
+- {number: 5171, group: csvi-00, source: form, flow: function_relay, sink: csv_quote_all, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5172, group: csvi-00, source: cookie, flow: closure_discard, sink: csv_quote_all, page: cookie_button, default: User01, params: {image: '500px'}, header: added}
+- {number: 5173, group: csvi-00, source: json_body_param, flow: dict_overwritten_safe, sink: csv_quote_all, page: json_post, default: User01, params: {flow0: '91156'}, header: added}
+- {number: 5174, group: csvi-00, source: form_getlist, flow: direct, sink: csv_equals_prefixed, page: product_form, default: User01, params: {}, header: added}
+- {number: 5175, group: csvi-00, source: args_getlist, flow: class_field, sink: csv_equals_prefixed, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5176, group: csvi-00, source: form, flow: not_in_condition, sink: csv_equals_prefixed, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5177, group: csvi-00, source: wrapper_form, flow: ternary_constant_tainted, sink: csv_equals_prefixed, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5178, group: csvi-00, source: header, flow: config_read_safe, sink: csv_equals_prefixed, page: ajax_header, default: User01, params: {flow0: '22697'}, header: added}
+- {number: 5179, group: csvi-00, source: cookie, flow: if_constant_safe, sink: csv_equals_prefixed, page: cookie_button, default: User01, params: {image: '500px'}, header: added}
+- {number: 5180, group: csvi-00, source: args, flow: always_true_condition, sink: csv_equals_stripped, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5181, group: csvi-00, source: args_getlist, flow: list_pop_tainted, sink: csv_equals_stripped, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5182, group: csvi-00, source: form_getlist, flow: dict_read_tainted, sink: csv_equals_stripped, page: product_form, default: User01, params: {flow0: '30934'}, header: added}
+- {number: 5183, group: csvi-00, source: form, flow: module_relay, sink: csv_equals_stripped, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5184, group: csvi-00, source: json_body_param, flow: comprehension_discard, sink: csv_equals_stripped, page: json_post, default: User01, params: {}, header: added}
+- {number: 5185, group: csvi-00, source: cookie, flow: queue_discard, sink: csv_equals_stripped, page: cookie_button, default: User01, params: {image: '500px'}, header: added}
+- {number: 5186, group: csvi-00, source: json_body_param, flow: assign, sink: csv_apostrophe_prefix, page: json_post, default: User01, params: {}, header: added}
+- {number: 5187, group: csvi-00, source: json_body, flow: none, sink: csv_apostrophe_prefix, page: json_post, default: User01, params: {}, header: added}
+- {number: 5188, group: csvi-00, source: header, flow: thing_factory, sink: csv_apostrophe_prefix, page: ajax_header, default: User01, params: {}, header: added}
+- {number: 5189, group: csvi-00, source: form_getlist, flow: comprehension_relay, sink: csv_apostrophe_prefix, page: product_form, default: User01, params: {}, header: added}
+- {number: 5190, group: csvi-00, source: json_body_param, flow: assign, sink: csv_always_prefixed, page: json_post, default: User01, params: {}, header: added}
+- {number: 5191, group: csvi-00, source: json_body, flow: none, sink: csv_always_prefixed, page: json_post, default: User01, params: {}, header: added}
+- {number: 5192, group: csvi-00, source: cookie, flow: hex_round_trip, sink: csv_always_prefixed, page: cookie_button, default: User01, params: {image: '500px'}, header: added}
+- {number: 5193, group: csvi-00, source: wrapper_form, flow: config_read_tainted, sink: csv_always_prefixed, page: checkbox_form, default: User01, params: {flow0: '38800'}, header: added}
+- {number: 5194, group: csvi-00, source: json_body_param, flow: assign, sink: csv_labelled_cell, page: json_post, default: User01, params: {}, header: added}
+- {number: 5195, group: csvi-00, source: json_body, flow: none, sink: csv_labelled_cell, page: json_post, default: User01, params: {}, header: added}
+- {number: 5196, group: csvi-00, source: args_getlist, flow: decorator_relay, sink: csv_labelled_cell, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5197, group: csvi-00, source: args, flow: context_manager_relay, sink: csv_labelled_cell, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5198, group: csvi-00, source: json_body_param, flow: assign, sink: csv_alphanumeric_only, page: json_post, default: User01, params: {}, header: added}
+- {number: 5199, group: csvi-00, source: header, flow: async_await, sink: csv_alphanumeric_only, page: ajax_header, default: User01, params: {}, header: added}
+- {number: 5200, group: csvi-00, source: json_body, flow: none, sink: csv_alphanumeric_only, page: json_post, default: User01, params: {}, header: added}
+- {number: 5201, group: csvi-00, source: form_getlist, flow: match_tainted, sink: csv_alphanumeric_only, page: product_form, default: User01, params: {}, header: added}

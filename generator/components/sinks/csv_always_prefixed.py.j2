@@ -1,0 +1,14 @@
+---
+# Every cell is marked as text.
+category: csvi
+safety: safe
+---
+		import csv
+		import io
+		import flask
+
+		entry = "'" + str({@ value @})
+		output = io.StringIO()
+		csv.writer(output).writerow(['name', entry])
+
+		return flask.Response(output.getvalue(), mimetype='text/csv')

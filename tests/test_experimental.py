@@ -16,7 +16,7 @@ from generator.render import render_text
 from verify import probe
 from verify.listeners import Listeners, loopback_only
 
-NEW = {'ssrf': 918, 'ssti': 1336, 'nosqli': 943, 'loginjection': 117}
+NEW = {'ssrf': 918, 'ssti': 1336, 'nosqli': 943, 'loginjection': 117, 'csvi': 1236}
 # Every id the BenchmarkUtils scorer knows that the main suite may use.
 SCORER = {'cmdi', 'codeinj', 'deserialization', 'hash', 'ldapi', 'pathtraver', 'redirect',
           'securecookie', 'sqli', 'trustbound', 'weakrand', 'xpathi', 'xss', 'xxe'}

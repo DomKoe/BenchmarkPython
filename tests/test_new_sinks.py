@@ -49,6 +49,10 @@ SAFE = {
     'log_unicode_escape': ("str({@ value @}).encode('unicode_escape').decode('ascii')",
                            'str({@ value @})'),
     'log_json_encoded': ('json.dumps({@ value @}, default=str)', 'str({@ value @})'),
+    'csv_apostrophe_prefix': ('entry = "\'" + entry', 'pass'),
+    'csv_always_prefixed': ('"\'" + str({@ value @})', 'str({@ value @})'),
+    'csv_labelled_cell': ("'Search: ' + str({@ value @})", 'str({@ value @})'),
+    'csv_alphanumeric_only': ('if not entry.isalnum():', 'if False:'),
 }
 # unsafe sink: a value that a reader might try first, and that it stops
 UNSAFE = {
@@ -75,6 +79,10 @@ UNSAFE = {
     'log_percent_argument': None,
     'log_line_feed_removed': 'x\nPROBE-entry',
     'log_crlf_pair_removed': 'x\r\nPROBE-entry',
+    'csv_writer_plain': None,
+    'csv_quote_all': None,
+    'csv_equals_prefixed': '=PROBE+1',
+    'csv_equals_stripped': '=PROBE+1',
 }
 
 # sinks whose attacks need an object, which a form cannot send

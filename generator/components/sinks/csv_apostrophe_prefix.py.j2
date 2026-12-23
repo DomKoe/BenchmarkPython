@@ -1,0 +1,16 @@
+---
+# A cell that could start a formula is marked as text.
+category: csvi
+safety: safe
+---
+		import csv
+		import io
+		import flask
+
+		entry = str({@ value @})
+		if entry.startswith(('=', '+', '-', '@', '\t', '\r')):
+			entry = "'" + entry
+		output = io.StringIO()
+		csv.writer(output).writerow(['name', entry])
+
+		return flask.Response(output.getvalue(), mimetype='text/csv')
