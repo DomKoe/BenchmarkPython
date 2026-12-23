@@ -1,0 +1,19 @@
+---
+# The value is percent-encoded behind a fixed local path, so the host cannot change.
+category: redirect
+safety: safe
+needs: [separator]
+attacks:
+  - 'https://evil.example/'
+  - '//evil.example/'
+  - '/\evil.example/'
+  - 'https://google.com@evil.example/'
+  - 'https://google.com.evil.example/'
+  - "\t//evil.example/"
+---
+		import flask
+		import urllib.parse
+
+		return flask.redirect('/benchmark/' + urllib.parse.quote(str({@ value @})))
+
+		return RESPONSE

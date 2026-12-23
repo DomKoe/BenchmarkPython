@@ -8,10 +8,12 @@ The sink alone decides: the label depends on the algorithm, not on where the val
 
 - MD5 (`hashlib.md5`, `hashlib.new('md5')`).
 - SHA-1 (`hashlib.sha1`, `hashlib.new('sha1')`).
+- `hashlib.new` takes the name from a table, and the entry used is `md5`.
 
 ## Safe sinks
 
 - SHA-384 and SHA-512, by either call.
+- `pbkdf2_hmac` with SHA-256, a random salt and many rounds.
 
 ## Exceptions and limits
 

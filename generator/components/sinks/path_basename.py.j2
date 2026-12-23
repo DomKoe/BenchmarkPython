@@ -1,0 +1,34 @@
+---
+# Only the last part of the path is kept, so the file is looked for in testfiles.
+category: pathtraver
+safety: safe
+error_text: "Problem reading from file"
+needs: [separator]
+raises: ["is not iterable"]
+---
+		import os
+		import helpers.utils
+
+		fileName = None
+		fd = None
+
+		try:
+			fileName = f'{helpers.utils.TESTFILES_DIR}/{os.path.basename(str({@ value @}))}'
+			fd = open(fileName, 'rb')
+			RESPONSE += (
+				f'The beginning of file: \'{escape_for_html(fileName)}\' is:\n\n'
+				f'{escape_for_html(fd.read({@ sink0 @}).decode('utf-8'))}'
+			)
+		except (IOError, ValueError) as e:
+			RESPONSE += (
+				f'Problem reading from file \'{escape_for_html(fileName)}\': '
+				f'{escape_for_html(str(e))}'
+			)
+		finally:
+			try:
+				if fd is not None:
+					fd.close()
+			except IOError:
+				pass # "// we tried..."
+
+		return RESPONSE

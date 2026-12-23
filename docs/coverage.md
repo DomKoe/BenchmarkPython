@@ -8,7 +8,7 @@ it is more than one. A combination that is not listed has no case.
 
 ## extended
 
-1588 cases, 1586 distinct combinations of source, flow and sink; 41 sources, 37 flows, 110 sinks.
+1623 cases, 1621 distinct combinations of source, flow and sink; 41 sources, 37 flows, 118 sinks.
 
 | Sink | Source | Flows |
 |---|---|---|
@@ -170,6 +170,10 @@ it is more than one. A combination that is not listed has no case.
 | `deser_yaml_safe_load_raw_output` | `cookie` | `html_escape` |
 | `deser_yaml_safe_load_raw_output` | `session_param` | `always_true_condition` |
 | `deser_yaml_safe_load_raw_output` | `upload_param` | `dict_read_tainted` |
+| `hash_algorithm_table` | `args` | `superstring_slice` |
+| `hash_algorithm_table` | `form_key_name` | `esapi_escape` |
+| `hash_algorithm_table` | `header` | `slice_concatenation` |
+| `hash_algorithm_table` | `path_segment` | `always_true_condition` |
 | `hash_md5` | `args` | `copy_before_append` |
 | `hash_md5` | `args_getlist` | `not_in_condition` |
 | `hash_md5` | `cookie` | `list_pop_safe` |
@@ -220,6 +224,10 @@ it is more than one. A combination that is not listed has no case.
 | `hash_new_sha512` | `path_segment` | `always_true_condition`, `list_pop_tainted` |
 | `hash_new_sha512` | `wrapper_form` | `assign`, `not_in_condition` |
 | `hash_new_sha512` | `wrapper_query` | `base64_round_trip`, `if_constant_safe` |
+| `hash_pbkdf2_sha256` | `args_getlist` | `function_relay` |
+| `hash_pbkdf2_sha256` | `json_body_param` | `base64_round_trip` |
+| `hash_pbkdf2_sha256` | `query_string` | `ternary_constant_tainted` |
+| `hash_pbkdf2_sha256` | `wrapper_form` | `module_relay` |
 | `hash_sha1` | `args` | `base64_round_trip`, `copy_before_append`, `list_pop_safe` |
 | `hash_sha1` | `args_getlist` | `copy_before_append` |
 | `hash_sha1` | `constant_value` | `assign`, `base64_round_trip`, `match_safe` |
@@ -283,9 +291,18 @@ it is more than one. A combination that is not listed has no case.
 | `ldapi_dn_escape_filter` | `header` | `dict_read_tainted` |
 | `ldapi_dn_escape_filter` | `json_body_param` | `match_tainted` |
 | `ldapi_dn_escape_filter` | `query_string` | `if_constant_safe` |
+| `ldapi_escape_parentheses` | `form_getlist` | `if_constant_safe` |
+| `ldapi_escape_parentheses` | `referer` | `thing_factory` |
+| `ldapi_escape_parentheses` | `referer_getlist` | `config_read_tainted` |
+| `ldapi_escape_parentheses` | `wrapper_query` | `match_safe` |
+| `ldapi_escape_parentheses` | `wsgi_environ` | `none` |
 | `ldapi_filter_escape` | `form` | `function_relay` |
 | `ldapi_filter_escape` | `json_body_param` | `assign` |
 | `ldapi_filter_escape` | `wrapper_form` | `slice_concatenation` |
+| `ldapi_hex_every_byte` | `cookie` | `assign` |
+| `ldapi_hex_every_byte` | `form` | `dict_read_tainted` |
+| `ldapi_hex_every_byte` | `header_getlist` | `list_pop_tainted` |
+| `ldapi_hex_every_byte` | `wsgi_environ_param` | `direct` |
 | `ldapi_uid_filter` | `args` | `match_tainted` |
 | `ldapi_uid_filter` | `args_getlist` | `match_tainted` |
 | `ldapi_uid_filter` | `constant_value` | `config_read_tainted` |
@@ -297,6 +314,10 @@ it is more than one. A combination that is not listed has no case.
 | `ldapi_uid_filter` | `json_body_param` | `dict_read_tainted`, `if_constant_safe` |
 | `ldapi_uid_filter` | `path_segment` | `match_safe` |
 | `ldapi_uid_filter` | `upload_param` | `list_pop_tainted`, `match_safe` |
+| `path_basename` | `args` | `async_await` |
+| `path_basename` | `form` | `not_in_condition` |
+| `path_basename` | `json_body` | `none` |
+| `path_basename` | `upload_param` | `match_tainted` |
 | `path_codecs_open` | `args_getlist` | `match_safe`, `match_tainted` |
 | `path_codecs_open` | `cookie` | `always_true_condition`, `assign`, `ternary_constant_safe`, `thing_factory` |
 | `path_codecs_open` | `form_getlist` | `config_read_safe`, `dict_read_tainted`, `slice_concatenation` |
@@ -304,6 +325,11 @@ it is more than one. A combination that is not listed has no case.
 | `path_codecs_open` | `header_name` | `always_true_condition`, `if_constant_safe`, `thing_factory` |
 | `path_codecs_open` | `path_segment` | `base64_round_trip` |
 | `path_codecs_open` | `query_string` | `list_pop_tainted` |
+| `path_dotdot_removed_once` | `form_getlist` | `config_read_safe` |
+| `path_dotdot_removed_once` | `header` | `split_first_word` |
+| `path_dotdot_removed_once` | `query_string` | `list_pop_safe` |
+| `path_dotdot_removed_once` | `wrapper_form` | `markupsafe_escape` |
+| `path_dotdot_removed_once` | `wrapper_query` | `class_field` |
 | `path_file_uri_open` | `args_getlist` | `ternary_constant_tainted` |
 | `path_file_uri_open` | `form_getlist` | `slice_concatenation` |
 | `path_file_uri_open` | `form_key_name` | `if_constant_safe` |
@@ -443,11 +469,20 @@ it is more than one. A combination that is not listed has no case.
 | `redirect_direct` | `header_getlist` | `config_read_tainted`, `list_pop_safe` |
 | `redirect_direct` | `header_name` | `list_pop_tainted`, `slice_concatenation` |
 | `redirect_direct` | `query_string` | `assign` |
+| `redirect_fixed_prefix` | `form_key_name` | `match_tainted` |
+| `redirect_fixed_prefix` | `header_getlist` | `async_await` |
+| `redirect_fixed_prefix` | `path_segment` | `slice_concatenation` |
+| `redirect_fixed_prefix` | `upload` | `none` |
 | `redirect_leading_slash` | `args` | `class_field`, `match_tainted` |
 | `redirect_leading_slash` | `form` | `assign` |
 | `redirect_leading_slash` | `form_getlist` | `if_constant_safe`, `if_constant_safe_value` |
 | `redirect_leading_slash` | `query_string` | `copy_before_append`, `copy_before_append_value` |
 | `redirect_leading_slash` | `wrapper_form` | `dict_read_tainted` |
+| `redirect_prefix_check` | `args` | `base64_round_trip` |
+| `redirect_prefix_check` | `args_getlist` | `append_suffix` |
+| `redirect_prefix_check` | `form_getlist` | `html_escape` |
+| `redirect_prefix_check` | `upload_param` | `ternary_constant_safe` |
+| `redirect_prefix_check` | `wsgi_environ_param` | `dict_overwritten_safe` |
 | `redirect_target_map` | `args` | `slice_concatenation` |
 | `redirect_target_map` | `form` | `module_relay` |
 | `redirect_target_map` | `json_body_param` | `assign` |

@@ -8,11 +8,13 @@ The question is whether the client value can change the meaning of a search filt
 
 - The value is placed into a filter as it is, in a single condition or in a compound one.
 - The value is escaped with `escape_rdn`, which is meant for distinguished names and does not protect a filter.
+- Only parentheses are escaped before the value joins the filter.
 
 ## Safe sinks
 
 - The value is escaped with `escape_filter_chars`.
 - The value must be a string matching `[A-Za-z0-9 ]+`; anything else is refused.
+- Every byte of the value is written as an LDAP escape.
 
 ## Exceptions and limits
 
