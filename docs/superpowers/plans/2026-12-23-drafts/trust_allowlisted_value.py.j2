@@ -1,0 +1,24 @@
+---
+category: trustbound
+safety: safe
+probe: {benign: 'light'}
+attacks:
+  - PROBE42
+  - 'light PROBE42'
+  - ['PROBE42']
+  - {'PROBE42': 'PROBE42'}
+  - true
+  - null
+  - 42
+---
+		import flask
+
+		chosen = str({@ value @})
+		if chosen in ('light', 'dark'):
+			flask.session['theme'] = chosen
+
+		RESPONSE += (
+			'Theme request handled.'
+		)
+
+		return RESPONSE

@@ -1,0 +1,31 @@
+---
+# The header is built by http.cookies with the Secure attribute set.
+{category: securecookie, safety: safe, decides: sink, raises: ["object has no attribute 'decode'", "UnicodeEncodeError: 'latin-1' codec"]}
+---
+		from flask import make_response
+		import http.cookies
+		import io
+		import helpers.utils
+
+		input = ''
+		if isinstance({@ value @}, str):
+			input = {@ value @}.encode('utf-8')
+		elif isinstance({@ value @}, io.IOBase):
+			input = {@ value @}.read({@ sink0 @})
+
+		cookie = 'SomeCookie'
+		value = input.decode('utf-8')
+
+		RESPONSE += (
+			f'Created cookie: \'{cookie}\' with value \'{helpers.utils.escape_for_html(value)}\' and the Secure flag set.'
+		)
+
+		RESPONSE = make_response(RESPONSE)
+		jar = http.cookies.SimpleCookie()
+		jar[cookie] = value
+		jar[cookie]['path'] = request.path
+		jar[cookie]['httponly'] = True
+		jar[cookie]['secure'] = True
+		RESPONSE.headers.add('Set-Cookie', jar[cookie].OutputString())
+
+		return RESPONSE
