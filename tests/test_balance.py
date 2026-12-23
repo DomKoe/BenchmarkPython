@@ -28,7 +28,7 @@ def by_category():
 
 
 # The experimental categories are a suite of their own.
-CATEGORIES = sorted(set(load_categories()) - {'ssrf', 'ssti', 'nosqli', 'loginjection', 'csvi'})
+CATEGORIES = sorted(set(load_categories()) - {'ssrf', 'ssti', 'nosqli', 'loginjection', 'csvi', 'zipslip'})
 
 
 def test_every_category_of_the_main_suite_is_measured():

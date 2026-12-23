@@ -343,6 +343,14 @@ same handler (unescaped output, for example) is not scored.
 | `csv_always_prefixed` | safety: safe | holds | With the prefix removed, an attack works. |
 | `csv_labelled_cell` | safety: safe | holds | With the fixed text removed, an attack works. |
 | `csv_alphanumeric_only` | safety: safe | holds | With the check removed, an attack works. |
+| `zip_entry_join` | safety: unsafe, needs: [separator] | holds | A "../" name leaves the directory. |
+| `zip_entry_prefix_check` | safety: unsafe, needs: [separator] | holds | A "../" name passes the check. An absolute path does not. |
+| `zip_entry_dotdot_removed_once` | safety: unsafe, needs: [separator] | holds | A nested "....//" gets through. A plain "../" is removed. |
+| `zip_entry_leading_dotdot_check` | safety: unsafe, needs: [separator] | holds | A "./../" name gets through. A leading ".." is refused. |
+| `zip_entry_extract` | safety: safe | holds | With the entry opened by name, an attack works. |
+| `zip_entry_realpath_check` | safety: safe | holds | With the check removed, an attack works. |
+| `zip_entry_basename` | safety: safe | holds | With the whole name used, an attack works. |
+| `zip_entry_dotdot_refused` | safety: safe | holds | With the check removed, an attack works. |
 
 ## Handlers and helpers
 

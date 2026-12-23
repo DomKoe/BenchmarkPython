@@ -1,0 +1,29 @@
+---
+# A name with a ".." component or a leading slash is refused.
+category: zipslip
+safety: safe
+error_text: ["Extraction failed", "Rejected"]
+---
+		import io
+		import os
+		import zipfile
+		import helpers.utils
+
+		try:
+			stored = io.BytesIO()
+			with zipfile.ZipFile(stored, 'w') as upload:
+				upload.writestr(str({@ value @}), b'extracted')
+			with zipfile.ZipFile(stored) as archive:
+				for entry in archive.infolist():
+					if entry.filename.startswith('/') or '..' in entry.filename.split('/'):
+						return 'Rejected.'
+					path = os.path.join(helpers.utils.TESTFILES_DIR, entry.filename)
+					with open(path, 'xb') as target:
+						target.write(archive.read(entry))
+			RESPONSE += 'Archive extracted.'
+		except FileExistsError:
+			RESPONSE += 'The file is already there.'
+		except (OSError, ValueError):
+			RESPONSE += 'Extraction failed.'
+
+		return RESPONSE

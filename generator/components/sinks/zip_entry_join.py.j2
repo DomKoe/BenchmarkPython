@@ -1,0 +1,28 @@
+---
+# The entry name is joined to the directory as it is.
+category: zipslip
+safety: unsafe
+needs: [separator]
+error_text: "Extraction failed"
+---
+		import io
+		import os
+		import zipfile
+		import helpers.utils
+
+		try:
+			stored = io.BytesIO()
+			with zipfile.ZipFile(stored, 'w') as upload:
+				upload.writestr(str({@ value @}), b'extracted')
+			with zipfile.ZipFile(stored) as archive:
+				for entry in archive.infolist():
+					path = os.path.join(helpers.utils.TESTFILES_DIR, entry.filename)
+					with open(path, 'xb') as target:
+						target.write(archive.read(entry))
+			RESPONSE += 'Archive extracted.'
+		except FileExistsError:
+			RESPONSE += 'The file is already there.'
+		except (OSError, ValueError):
+			RESPONSE += 'Extraction failed.'
+
+		return RESPONSE

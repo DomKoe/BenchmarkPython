@@ -1,0 +1,30 @@
+---
+# The resolved path must stay below the directory.
+category: zipslip
+safety: safe
+error_text: ["Extraction failed", "Rejected"]
+---
+		import io
+		import os
+		import zipfile
+		import helpers.utils
+
+		try:
+			stored = io.BytesIO()
+			with zipfile.ZipFile(stored, 'w') as upload:
+				upload.writestr(str({@ value @}), b'extracted')
+			with zipfile.ZipFile(stored) as archive:
+				for entry in archive.infolist():
+					root = os.path.realpath(helpers.utils.TESTFILES_DIR)
+					path = os.path.realpath(os.path.join(root, entry.filename))
+					if not path.startswith(root + os.sep):
+						return 'Rejected.'
+					with open(path, 'xb') as target:
+						target.write(archive.read(entry))
+			RESPONSE += 'Archive extracted.'
+		except FileExistsError:
+			RESPONSE += 'The file is already there.'
+		except (OSError, ValueError):
+			RESPONSE += 'Extraction failed.'
+
+		return RESPONSE

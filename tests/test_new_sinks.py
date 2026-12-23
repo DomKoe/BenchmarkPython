@@ -53,6 +53,12 @@ SAFE = {
     'csv_always_prefixed': ('"\'" + str({@ value @})', 'str({@ value @})'),
     'csv_labelled_cell': ("'Search: ' + str({@ value @})", 'str({@ value @})'),
     'csv_alphanumeric_only': ('if not entry.isalnum():', 'if False:'),
+    'zip_entry_extract': ('archive.extract(entry, helpers.utils.TESTFILES_DIR)',
+                          "open(os.path.join(helpers.utils.TESTFILES_DIR, entry.filename), 'xb').close()"),
+    'zip_entry_realpath_check': ('if not path.startswith(root + os.sep):', 'if False:'),
+    'zip_entry_basename': ('os.path.basename(entry.filename)', 'entry.filename'),
+    'zip_entry_dotdot_refused': ("if entry.filename.startswith('/') or '..' in entry.filename.split('/'):",
+                                 'if False:'),
 }
 # unsafe sink: a value that a reader might try first, and that it stops
 UNSAFE = {
@@ -83,6 +89,10 @@ UNSAFE = {
     'csv_quote_all': None,
     'csv_equals_prefixed': '=PROBE+1',
     'csv_equals_stripped': '=PROBE+1',
+    'zip_entry_join': None,
+    'zip_entry_prefix_check': '@root/probe-{case}',
+    'zip_entry_dotdot_removed_once': '../probe-{case}',
+    'zip_entry_leading_dotdot_check': '../probe-{case}',
 }
 
 # sinks whose attacks need an object, which a form cannot send

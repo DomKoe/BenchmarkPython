@@ -285,6 +285,20 @@ csvi:
     - "=PROBE\n1"
   shapes: [['=PROBE+1'], {a: '=PROBE+1'}, null, true, 5]
 
+zipslip:
+  probe: {payload: '../probe-{case}', benign: FileName, check: file_created}
+  cwe: 22
+  title: OWASP Benchmark Archive Path Traversal Test Case Index
+  attacks:
+    - '../probe-{case}'
+    - '@root/probe-{case}'
+    - './../probe-{case}'
+    - '..//probe-{case}'
+    - '....//probe-{case}'
+    - '../testfiles/../probe-{case}'
+    - './/../probe-{case}'
+  shapes: [['../probe-{case}'], {a: '../probe-{case}'}, null, true, 5]
+
 nosqli:
   probe: {payload: '{"$ne":null}', benign: User01, check: body, expect: User02}
   cwe: 943

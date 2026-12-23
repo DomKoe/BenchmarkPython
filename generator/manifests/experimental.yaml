@@ -203,3 +203,43 @@ cases:
 - {number: 5199, group: csvi-00, source: header, flow: async_await, sink: csv_alphanumeric_only, page: ajax_header, default: User01, params: {}, header: added}
 - {number: 5200, group: csvi-00, source: json_body, flow: none, sink: csv_alphanumeric_only, page: json_post, default: User01, params: {}, header: added}
 - {number: 5201, group: csvi-00, source: form_getlist, flow: match_tainted, sink: csv_alphanumeric_only, page: product_form, default: User01, params: {}, header: added}
+- {number: 5202, group: zipslip-00, source: header, flow: class_field, sink: zip_entry_join, page: ajax_header, default: User01, params: {}, header: added}
+- {number: 5203, group: zipslip-00, source: wrapper_form, flow: async_await, sink: zip_entry_join, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5204, group: zipslip-00, source: form, flow: function_relay, sink: zip_entry_join, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5205, group: zipslip-00, source: json_body_param, flow: base64_round_trip, sink: zip_entry_join, page: json_post, default: User01, params: {}, header: added}
+- {number: 5206, group: zipslip-00, source: cookie, flow: config_read_safe, sink: zip_entry_join, page: cookie_button, default: User01, params: {flow0: '22286', image: '500px'}, header: added}
+- {number: 5207, group: zipslip-00, source: form_getlist, flow: queue_discard, sink: zip_entry_join, page: product_form, default: User01, params: {}, header: added}
+- {number: 5208, group: zipslip-00, source: args_getlist, flow: module_relay, sink: zip_entry_prefix_check, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5209, group: zipslip-00, source: args, flow: dict_read_tainted, sink: zip_entry_prefix_check, page: login_form_get, default: User01, params: {flow0: '61129'}, header: added}
+- {number: 5210, group: zipslip-00, source: json_body, flow: none, sink: zip_entry_prefix_check, page: json_post, default: User01, params: {}, header: added}
+- {number: 5211, group: zipslip-00, source: header, flow: list_pop_tainted, sink: zip_entry_prefix_check, page: ajax_header, default: User01, params: {}, header: added}
+- {number: 5212, group: zipslip-00, source: form_getlist, flow: match_safe, sink: zip_entry_prefix_check, page: product_form, default: User01, params: {}, header: added}
+- {number: 5213, group: zipslip-00, source: args, flow: dict_overwritten_safe, sink: zip_entry_prefix_check, page: login_form_get, default: User01, params: {flow0: '42359'}, header: added}
+- {number: 5214, group: zipslip-00, source: json_body_param, flow: match_tainted, sink: zip_entry_dotdot_removed_once, page: json_post, default: User01, params: {}, header: added}
+- {number: 5215, group: zipslip-00, source: args_getlist, flow: thing_factory, sink: zip_entry_dotdot_removed_once, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5216, group: zipslip-00, source: wrapper_form, flow: generator_relay, sink: zip_entry_dotdot_removed_once, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5217, group: zipslip-00, source: form, flow: decorator_relay, sink: zip_entry_dotdot_removed_once, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5218, group: zipslip-00, source: cookie, flow: generator_discard, sink: zip_entry_dotdot_removed_once, page: cookie_button, default: User01, params: {image: '500px'}, header: added}
+- {number: 5219, group: zipslip-00, source: args_getlist, flow: if_constant_safe, sink: zip_entry_dotdot_removed_once, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5220, group: zipslip-00, source: json_body, flow: none, sink: zip_entry_leading_dotdot_check, page: json_post, default: User01, params: {}, header: added}
+- {number: 5221, group: zipslip-00, source: wrapper_form, flow: direct, sink: zip_entry_leading_dotdot_check, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5222, group: zipslip-00, source: cookie, flow: not_in_condition, sink: zip_entry_leading_dotdot_check, page: cookie_button, default: User01, params: {image: '500px'}, header: added}
+- {number: 5223, group: zipslip-00, source: header, flow: ternary_constant_tainted, sink: zip_entry_leading_dotdot_check, page: ajax_header, default: User01, params: {}, header: added}
+- {number: 5224, group: zipslip-00, source: args, flow: copy_before_append, sink: zip_entry_leading_dotdot_check, page: login_form_get, default: User01, params: {flow0: '18035'}, header: added}
+- {number: 5225, group: zipslip-00, source: json_body_param, flow: ternary_constant_safe, sink: zip_entry_leading_dotdot_check, page: json_post, default: User01, params: {}, header: added}
+- {number: 5226, group: zipslip-00, source: json_body_param, flow: assign, sink: zip_entry_extract, page: json_post, default: User01, params: {}, header: added}
+- {number: 5227, group: zipslip-00, source: form_getlist, flow: superstring_slice, sink: zip_entry_extract, page: product_form, default: User01, params: {flow0: '11644'}, header: added}
+- {number: 5228, group: zipslip-00, source: form, flow: context_manager_relay, sink: zip_entry_extract, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5229, group: zipslip-00, source: json_body, flow: none, sink: zip_entry_extract, page: json_post, default: User01, params: {}, header: added}
+- {number: 5230, group: zipslip-00, source: json_body_param, flow: assign, sink: zip_entry_realpath_check, page: json_post, default: User01, params: {}, header: added}
+- {number: 5231, group: zipslip-00, source: args, flow: closure_relay, sink: zip_entry_realpath_check, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5232, group: zipslip-00, source: wrapper_form, flow: queue_relay, sink: zip_entry_realpath_check, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5233, group: zipslip-00, source: form_getlist, flow: slice_concatenation, sink: zip_entry_realpath_check, page: product_form, default: User01, params: {flow0: '24615'}, header: added}
+- {number: 5234, group: zipslip-00, source: json_body_param, flow: assign, sink: zip_entry_basename, page: json_post, default: User01, params: {}, header: added}
+- {number: 5235, group: zipslip-00, source: form, flow: always_true_condition, sink: zip_entry_basename, page: checkbox_form, default: User01, params: {}, header: added}
+- {number: 5236, group: zipslip-00, source: header, flow: config_read_tainted, sink: zip_entry_basename, page: ajax_header, default: User01, params: {flow0: '22436'}, header: added}
+- {number: 5237, group: zipslip-00, source: args_getlist, flow: hex_round_trip, sink: zip_entry_basename, page: login_form_get, default: User01, params: {}, header: added}
+- {number: 5238, group: zipslip-00, source: json_body_param, flow: assign, sink: zip_entry_dotdot_refused, page: json_post, default: User01, params: {}, header: added}
+- {number: 5239, group: zipslip-00, source: cookie, flow: comprehension_relay, sink: zip_entry_dotdot_refused, page: cookie_button, default: User01, params: {image: '500px'}, header: added}
+- {number: 5240, group: zipslip-00, source: json_body, flow: none, sink: zip_entry_dotdot_refused, page: json_post, default: User01, params: {}, header: added}
+- {number: 5241, group: zipslip-00, source: wrapper_form, flow: base64_round_trip, sink: zip_entry_dotdot_refused, page: checkbox_form, default: User01, params: {}, header: added}

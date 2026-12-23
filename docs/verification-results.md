@@ -62,13 +62,13 @@ Safe because the sink rejects every input
 
 ## Experimental suite 0.1
 
-`ssrf`, `ssti`, `nosqli`, `loginjection` and `csvi`, verified in the same run
-and gated on its own list. A verifiable safe case is sent further attacks
-besides the probe, and any that works contradicts it.
+`ssrf`, `ssti`, `nosqli`, `loginjection`, `csvi` and `zipslip`, verified in the
+same run and gated on its own list. A verifiable safe case is sent further
+attacks besides the probe, and any that works contradicts it.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 201 |
+| Confirmed | 241 |
 | Contradicted | 0 |
 | Not verifiable | 0 |
 
@@ -112,7 +112,7 @@ Not exercised through `data/benchmark-crawler-fastapi.xml`: 26.
 
 None.
 
-Safe cases confirmed by observing what the sink receives: 25.
+Safe cases confirmed by observing what the sink receives: 24.
 
 ## Over HTTP
 
@@ -127,7 +127,7 @@ the run.
 | Suite | Cases compared | Confirmed | Not verifiable |
 |---|---|---|---|
 | extended | 1,776 | 1,769 | 7 |
-| experimental | 201 | 201 | 0 |
+| experimental | 241 | 241 | 0 |
 | fastapi | 356 | 356 | 0 |
 
 Not probed: 00657.
