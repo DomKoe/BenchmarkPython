@@ -1120,10 +1120,50 @@ it is more than one. A combination that is not listed has no case.
 
 ## experimental
 
-121 cases, 121 distinct combinations of source, flow and sink; 9 sources, 29 flows, 33 sinks.
+161 cases, 161 distinct combinations of source, flow and sink; 9 sources, 40 flows, 41 sinks.
 
 | Sink | Source | Flows |
 |---|---|---|
+| `log_breaks_replaced` | `args_getlist` | `queue_relay` |
+| `log_breaks_replaced` | `cookie` | `closure_relay` |
+| `log_breaks_replaced` | `form` | `generator_relay` |
+| `log_breaks_replaced` | `json_body_param` | `assign` |
+| `log_concat` | `args` | `not_in_condition` |
+| `log_concat` | `args_getlist` | `ternary_constant_safe` |
+| `log_concat` | `cookie` | `split_first_word` |
+| `log_concat` | `form` | `match_safe` |
+| `log_concat` | `json_body_param` | `config_read_tainted` |
+| `log_concat` | `wrapper_form` | `decorator_relay` |
+| `log_crlf_pair_removed` | `args` | `base64_round_trip` |
+| `log_crlf_pair_removed` | `cookie` | `match_tainted` |
+| `log_crlf_pair_removed` | `form` | `list_pop_tainted` |
+| `log_crlf_pair_removed` | `form_getlist` | `ternary_constant_tainted` |
+| `log_crlf_pair_removed` | `json_body_param` | `list_pop_safe` |
+| `log_crlf_pair_removed` | `wrapper_form` | `copy_before_append` |
+| `log_json_encoded` | `args` | `thing_factory` |
+| `log_json_encoded` | `args_getlist` | `direct` |
+| `log_json_encoded` | `form_getlist` | `hex_round_trip` |
+| `log_json_encoded` | `json_body_param` | `assign` |
+| `log_line_feed_removed` | `args` | `context_manager_relay` |
+| `log_line_feed_removed` | `args_getlist` | `dict_overwritten_safe` |
+| `log_line_feed_removed` | `form` | `markupsafe_escape` |
+| `log_line_feed_removed` | `form_getlist` | `always_true_condition` |
+| `log_line_feed_removed` | `json_body` | `none` |
+| `log_line_feed_removed` | `wrapper_form` | `queue_discard` |
+| `log_percent_argument` | `args_getlist` | `if_constant_safe` |
+| `log_percent_argument` | `cookie` | `class_field` |
+| `log_percent_argument` | `form_getlist` | `comprehension_relay` |
+| `log_percent_argument` | `json_body` | `none` |
+| `log_percent_argument` | `json_body_param` | `module_relay` |
+| `log_percent_argument` | `wrapper_form` | `config_read_safe` |
+| `log_repr` | `args` | `superstring_slice` |
+| `log_repr` | `form_getlist` | `dict_read_tainted` |
+| `log_repr` | `json_body` | `none` |
+| `log_repr` | `json_body_param` | `assign` |
+| `log_unicode_escape` | `cookie` | `async_await` |
+| `log_unicode_escape` | `json_body` | `none` |
+| `log_unicode_escape` | `json_body_param` | `assign` |
+| `log_unicode_escape` | `wrapper_form` | `slice_concatenation` |
 | `nosqli_eq_value` | `args_getlist` | `base64_round_trip` |
 | `nosqli_eq_value` | `json_body_param` | `direct` |
 | `nosqli_eq_value` | `wrapper_form` | `slice_concatenation` |

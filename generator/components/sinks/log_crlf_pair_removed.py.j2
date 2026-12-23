@@ -1,0 +1,13 @@
+---
+# Only the pair is removed; either character alone stays.
+category: loginjection
+safety: unsafe
+needs: [newline]
+probe: {payload: "x\nPROBE-entry"}
+---
+		import helpers.audit
+
+		helpers.audit.logger.info('Search: ' + str({@ value @}).replace('\r\n', ''))
+		RESPONSE += 'Entry logged.'
+
+		return RESPONSE

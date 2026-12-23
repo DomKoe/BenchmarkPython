@@ -73,6 +73,12 @@ experimental:
     BenchmarkTest05061: *object
     BenchmarkTest05062: *object
     BenchmarkTest05063: *object
+    BenchmarkTest05125: &rawjson >-
+      The attack holds a line break. The crawler's JSON body escapes double quotes
+      only, so a raw line break makes it invalid.
+    BenchmarkTest05129: *rawjson
+    BenchmarkTest05130: *rawjson
+    BenchmarkTest05137: *rawjson
   http: {}
 
 # The FastAPI suite, gated by the same rules.

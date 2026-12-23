@@ -1,0 +1,11 @@
+---
+# A JSON string holds no raw line break.
+category: loginjection
+safety: safe
+---
+		import helpers.audit
+		import json
+		helpers.audit.logger.info('Search: %s', json.dumps({@ value @}, default=str))
+		RESPONSE += 'Entry logged.'
+
+		return RESPONSE

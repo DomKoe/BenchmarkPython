@@ -256,6 +256,20 @@ xxe:
   shapes: [true, false, null, 0, 5, 1.5, [], ['x'], {'a': 'b'}, "<!DOCTYPE t [<!ENTITY x SYSTEM \"file://@root/helpers/resources/xxe.txt\">]><t a=\"&x;\">q</t>", "<!DOCTYPE t [<!ENTITY % p SYSTEM \"file://@root/helpers/resources/xxe.txt\"> %p;]><t/>", "<!DOCTYPE t SYSTEM \"file://@root/helpers/resources/xxe.txt\"><t>&x;</t>", ["<t/>"], {"<t/>": 1}]
 # The experimental suite. 'attacks' are all sent to every safe case, besides the
 # probe; @service, @target and @tport stand for the loopback listeners.
+loginjection:
+  probe: {payload: "x\r\nPROBE-entry", benign: User01, check: log, expect: PROBE-entry}
+  cwe: 117
+  title: OWASP Benchmark Log Injection Test Case Index
+  attacks:
+    - "x\r\nPROBE-entry"
+    - "x\nPROBE-entry"
+    - "x\rPROBE-entry"
+    - "x\n\rPROBE-entry"
+    - "\nPROBE-entry"
+    - "x\r\n\r\nPROBE-entry"
+    - "x\nPROBE-entry\n"
+  shapes: [["x\nPROBE-entry"], {a: "x\nPROBE-entry"}, null, true, 5]
+
 nosqli:
   probe: {payload: '{"$ne":null}', benign: User01, check: body, expect: User02}
   cwe: 943

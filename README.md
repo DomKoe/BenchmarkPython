@@ -39,6 +39,7 @@ What is safe, what is not and why:
 | [Cross-site scripting](docs/categories/xss.md) (`xss`) | 79 | yes |  | yes |
 | [XML external entities](docs/categories/xxe.md) (`xxe`) | 611 | yes |  | yes |
 | [NoSQL injection](docs/categories/nosqli.md) (`nosqli`) | 943 |  | yes |  |
+| [Log injection](docs/categories/loginjection.md) (`loginjection`) | 117 |  | yes |  |
 | [Server-side request forgery](docs/categories/ssrf.md) (`ssrf`) | 918 |  | yes |  |
 | [Server-side template injection](docs/categories/ssti.md) (`ssti`) | 1336 |  | yes |  |
 
@@ -110,7 +111,7 @@ The SSRF cases of the experimental suite expect a backend that the container doe
 
 ## Experimental suite
 
-A separate suite covers server-side request forgery (CWE 918), server-side template injection (CWE 1336) and NoSQL injection (CWE 943): 94 cases from 5001 in `testcode_experimental/`, with `expectedresults-experimental-0.1.csv`, `data/benchmark-crawler-experimental.xml` and `data/openapi-experimental.yaml`. The main results do not list these cases. The application serves them too; their index pages are `/benchmark/ssrf-Index.html`, `/benchmark/ssti-Index.html` and `/benchmark/nosqli-Index.html`. BenchmarkUtils needs a patch to score them: [docs/benchmarkutils](docs/benchmarkutils/README.md).
+A separate suite covers server-side request forgery (CWE 918), server-side template injection (CWE 1336), NoSQL injection (CWE 943) and log injection (CWE 117): 161 cases from 5001 in `testcode_experimental/`, with `expectedresults-experimental-0.1.csv`, `data/benchmark-crawler-experimental.xml` and `data/openapi-experimental.yaml`. The main results do not list these cases. The application serves them too; their index pages are `/benchmark/ssrf-Index.html`, `/benchmark/ssti-Index.html`, `/benchmark/nosqli-Index.html` and `/benchmark/loginjection-Index.html`. BenchmarkUtils needs a patch to score them: [docs/benchmarkutils](docs/benchmarkutils/README.md).
 
 The SSRF cases' permitted destination is a backend on loopback that is not part of the application. Its port is 5000 unless `BENCHMARK_SERVICE_PORT` says otherwise; without one, a harmless request to these cases answers `Request failed`.
 

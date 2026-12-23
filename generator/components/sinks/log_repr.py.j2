@@ -1,0 +1,11 @@
+---
+# repr() writes a line break as two characters.
+category: loginjection
+safety: safe
+---
+		import helpers.audit
+
+		helpers.audit.logger.info('Search: %r', {@ value @})
+		RESPONSE += 'Entry logged.'
+
+		return RESPONSE

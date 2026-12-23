@@ -1,0 +1,12 @@
+---
+# Control characters are written as escapes.
+category: loginjection
+safety: safe
+---
+		import helpers.audit
+
+		entry = str({@ value @}).encode('unicode_escape').decode('ascii')
+		helpers.audit.logger.info('Search: %s', entry)
+		RESPONSE += 'Entry logged.'
+
+		return RESPONSE
