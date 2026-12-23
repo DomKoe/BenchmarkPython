@@ -40,6 +40,7 @@ not_reached_by_crawler:
   BenchmarkTest01321: *upload
   BenchmarkTest01630: *upload
   BenchmarkTest01645: *upload
+  BenchmarkTest01769: *upload
 
 # Cases verify/crawl.sh can write no payload for: the crawler file has no place
 # for it (upload, value in the path), or it is a JSON object.
