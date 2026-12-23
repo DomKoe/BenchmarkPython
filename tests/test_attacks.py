@@ -5,7 +5,6 @@ in the container that each one can succeed somewhere.
 """
 import json
 
-import flask
 import pytest
 
 from generator.build import load_categories, manifest_path

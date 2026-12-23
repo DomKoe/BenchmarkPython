@@ -4,7 +4,6 @@ import functools
 import subprocess
 import sys
 import urllib.request
-from pathlib import Path
 from xml.dom import minidom
 
 import pytest
@@ -12,7 +11,7 @@ import pytest
 from conftest import ROOT, expected_results
 from generator.build import build, layout, load_categories, manifest_path, results_name
 from generator.generate import SUITES, differences, main, write
-from generator.model import Component, label, load_components, load_manifest, meta
+from generator.model import Component, label, load_components, load_manifest
 from generator.render import render_text
 from verify import probe
 from verify.listeners import Listeners, loopback_only
@@ -109,7 +108,6 @@ def test_a_sink_that_needs_a_structure_is_fed_by_sources_that_say_so():
 def test_objects_reach_structure_sinks_only_through_flows_that_pass_them_on():
     _, cases, library = suite()
     for case in cases:
-        flow = library.get('flows', case.flow).meta
         if not (labelled(case) and case.source.startswith('json_body')
                 and 'structure' in library.get('sinks', case.sink).meta.get('needs', [])):
             continue

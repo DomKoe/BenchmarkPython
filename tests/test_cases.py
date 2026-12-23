@@ -1,6 +1,6 @@
 import re
 
-from conftest import ROOT, expected_results
+from conftest import ROOT
 
 CRAWLER = ROOT / 'data' / 'benchmark-crawler-http.xml'
 # RFC 9110 token characters, the only ones an HTTP header name may contain.
