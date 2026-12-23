@@ -8,12 +8,14 @@ The question is whether parsing client XML makes the server read a file the docu
 
 - `xml.sax` with external general entities switched on.
 - `lxml` with `resolve_entities=True`.
+- Only documents containing `SYSTEM` are refused.
 
 ## Safe sinks
 
 - `xml.sax` with its default features.
 - `xml.etree.ElementTree`.
 - `lxml` with `resolve_entities=False`, `no_network=True` and `load_dtd=False`.
+- A document that declares a DTD is refused before it is parsed.
 
 ## Exceptions and limits
 

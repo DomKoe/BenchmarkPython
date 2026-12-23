@@ -7,11 +7,13 @@ The sink alone decides: a "remember me" value is produced by one generator or an
 ## Unsafe sinks
 
 - Functions of the `random` module: `random`, `randint`, `getrandbits`, `randbytes`, `normalvariate`.
+- A token is drawn with `random.choices`.
 
 ## Safe sinks
 
 - `random.SystemRandom()` with the same functions.
 - The `secrets` module: `token_bytes`, `token_hex`, `token_urlsafe`, `randbits`, `randbelow`.
+- `uuid.uuid4` draws from the operating system.
 
 ## The case around the sink
 

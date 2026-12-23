@@ -5,7 +5,7 @@ without network access.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 1,615 |
+| Confirmed | 1,667 |
 | Contradicted | 0 |
 | Not verifiable | 8 |
 
@@ -32,12 +32,12 @@ Components without a confirmed case of either label: `sources/header_flag`,
 Every confirmed vulnerable case is replayed using only its entry in
 `data/benchmark-crawler-http.xml`, built the way the BenchmarkUtils crawler
 builds requests ([crawler-results.md](crawler-results.md) compares this with
-the real crawler). Not exercised: 16.
+the real crawler). Not exercised: 18.
 
 - The case reads a file upload, which the BenchmarkUtils crawler cannot send;
   see [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28): 01235,
   01245, 01255, 01265, 01275, 01281, 01289, 01297, 01307, 01309, 01311, 01313,
-  01315, 01317, 01319, 01321.
+  01315, 01317, 01319, 01321, 01630, 01645.
 
 ## Not verifiable
 
@@ -52,7 +52,7 @@ the real crawler). Not exercised: 16.
 
 ## Safe cases confirmed in another way
 
-Confirmed by observing what the sink receives: 98.
+Confirmed by observing what the sink receives: 100.
 
 Safe because the sink rejects every input
 (`safe_because_every_input_is_rejected`): 29, namely 00009, 00010, 00090,
@@ -124,7 +124,7 @@ the run.
 
 | Suite | Cases compared | Confirmed | Not verifiable |
 |---|---|---|---|
-| extended | 1,622 | 1,615 | 7 |
+| extended | 1,674 | 1,667 | 7 |
 | experimental | 94 | 94 | 0 |
 | fastapi | 297 | 297 | 0 |
 

@@ -7,12 +7,14 @@ The question is whether the client value can change an XPath query over an emplo
 ## Unsafe sinks
 
 - The value is built into the query string (f-string, concatenation, `join`, `StringIO`, compiled expression).
+- Double quotes are removed from a value placed in single quotes.
 
 ## Safe sinks
 
 - Apostrophes are replaced with `&apos;` before the value is placed between apostrophes.
 - The value is passed as an XPath variable.
 - A value containing an apostrophe is refused.
+- The value is converted to a whole number before it enters the query.
 
 ## Exceptions and limits
 

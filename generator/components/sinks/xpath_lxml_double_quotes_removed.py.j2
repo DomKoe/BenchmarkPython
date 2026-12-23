@@ -1,0 +1,26 @@
+---
+# The literal is in single quotes, and only double quotes are removed.
+{category: xpathi, safety: unsafe, error_text: "Error parsing XPath Query", probe: {payload: "'or'1'='1"}, exploitability: {neutralised_by: [html-escape]}}
+---
+		import lxml.etree
+		import helpers.utils
+
+		try:
+			fd = open(f'{helpers.utils.RES_DIR}/employees.xml', 'rb')
+			root = lxml.etree.parse(fd)
+			text = str({@ value @}).replace('"', '')
+			query = f'/Employees/Employee[@emplid=\'{text}\']'
+			nodes = root.xpath(query)
+			node_strings = []
+			for node in nodes:
+				node_strings.append(' '.join([e.text for e in node]))
+
+			RESPONSE += (
+				f'Your XPATH query results are: <br>[ {', '.join(node_strings)} ]'
+			)
+		except:
+			RESPONSE += (
+				f'Error parsing XPath Query: \'{escape_for_html(query)}\''
+			)
+
+		return RESPONSE

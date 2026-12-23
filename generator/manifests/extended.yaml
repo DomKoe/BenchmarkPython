@@ -398,3 +398,67 @@ text: act like this is conf data', params: {flow0: '65823'}, header: added}
 - {number: 1621, group: redirect-00, source: args, flow: base64_round_trip, sink: redirect_prefix_check, page: login_form_get, default: 'http://localhost:5000/', params: {}, header: added}
 - {number: 1622, group: redirect-00, source: upload_param, flow: ternary_constant_safe, sink: redirect_prefix_check, page: upload_form, default: 'http://localhost:5000/', params: {}, header: added}
 - {number: 1623, group: redirect-00, source: wsgi_environ_param, flow: dict_overwritten_safe, sink: redirect_prefix_check, page: ajax_header_environ, default: 'http://localhost:5000/', params: {flow0: '52457'}, header: added}
+- {number: 1624, group: securecookie-00, source: path_segment, flow: dict_read_tainted, sink: cookie_simplecookie_secure, page: email_password_form, default: whatever, params: {flow0: '22038', sink0: '1000'}, header: added}
+- {number: 1625, group: securecookie-00, source: form_getlist, flow: assign, sink: cookie_simplecookie_secure, page: email_password_form, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1626, group: securecookie-00, source: query_string, flow: base64_round_trip, sink: cookie_simplecookie_secure, page: login_form_get, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1627, group: securecookie-00, source: raw_stream, flow: direct, sink: cookie_simplecookie_secure, page: select_form, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1628, group: securecookie-00, source: cookie, flow: ternary_constant_tainted, sink: cookie_secure_omitted, page: cookie_button, default: whatever, params: {sink0: '1000', image: '500px'}, header: added}
+- {number: 1629, group: securecookie-00, source: args, flow: if_constant_safe, sink: cookie_secure_omitted, page: login_form_get, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1630, group: securecookie-00, source: upload_param, flow: module_relay, sink: cookie_secure_omitted, page: upload_form, default: '0', params: {sink0: '1000'}, header: added}
+- {number: 1631, group: securecookie-00, source: wsgi_environ_param, flow: thing_factory, sink: cookie_secure_omitted, page: ajax_header_environ, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1632, group: weakrand-00, source: header, flow: list_pop_tainted, sink: rand_uuid4, page: ajax_header, default: whatever, params: {}, header: added}
+- {number: 1633, group: weakrand-00, source: json_body_param, flow: match_tainted, sink: rand_uuid4, page: json_post, default: whatever, params: {}, header: added}
+- {number: 1634, group: weakrand-00, source: args_getlist, flow: not_in_condition, sink: rand_uuid4, page: login_form_get, default: whatever, params: {}, header: added}
+- {number: 1635, group: weakrand-00, source: header_getlist, flow: superstring_slice, sink: rand_uuid4, page: ajax_header, default: whatever, params: {flow0: '71709'}, header: added}
+- {number: 1636, group: weakrand-00, source: form_key_name, flow: esapi_escape, sink: rand_random_choices, page: ajax_parameter_name, default: whatever, params: {}, header: added}
+- {number: 1637, group: weakrand-00, source: wrapper_query, flow: async_await, sink: rand_random_choices, page: login_form_get, default: whatever, params: {}, header: added}
+- {number: 1638, group: weakrand-00, source: form, flow: ternary_constant_safe, sink: rand_random_choices, page: select_form, default: whatever, params: {}, header: added}
+- {number: 1639, group: weakrand-00, source: wsgi_environ, flow: none, sink: rand_random_choices, page: ajax_header_environ, default: whatever, params: {}, header: added}
+- {number: 1640, group: trustbound-00, source: wrapper_form, flow: slice_concatenation, sink: trust_allowlisted_value, page: checkbox_form, default: 'my-user-id', params: {flow0: '44602'}, header: added}
+- {number: 1641, group: trustbound-00, source: referer_getlist, flow: always_true_condition, sink: trust_allowlisted_value, page: ajax_referer, default: 'my-user-id', params: {}, header: added}
+- {number: 1642, group: trustbound-00, source: referer, flow: class_field, sink: trust_allowlisted_value, page: ajax_referer, default: 'my-user-id', params: {}, header: added}
+- {number: 1643, group: trustbound-00, source: upload_discarded, flow: none, sink: trust_allowlisted_value, page: upload_form, default: 'my-user-id', params: {}, header: added}
+- {number: 1644, group: trustbound-00, source: form_getlist, flow: append_suffix, sink: trust_session_update, page: email_password_form, default: 'my-user-id', params: {}, header: added}
+- {number: 1645, group: trustbound-00, source: upload_param, flow: markupsafe_escape, sink: trust_session_update, page: upload_form, default: 'my-user-id', params: {}, header: added}
+- {number: 1646, group: trustbound-00, source: args, flow: split_first_word, sink: trust_session_update, page: login_form_get, default: 'my-user-id', params: {}, header: added}
+- {number: 1647, group: trustbound-00, source: args_getlist, flow: config_read_safe, sink: trust_session_update, page: login_form_get, default: 'my-user-id', params: {flow0: '43952'}, header: added}
+- {number: 1648, group: trustbound-00, source: json_body_param, flow: copy_before_append, sink: trust_session_update, page: json_post, default: 'my-user-id', params: {flow0: '27275'}, header: added}
+- {number: 1649, group: xpathi-00, source: json_body_discarded, flow: none, sink: xpath_lxml_int_cast, page: json_post, default: '2222', params: {}, header: added}
+- {number: 1650, group: xpathi-00, source: cookie, flow: config_read_tainted, sink: xpath_lxml_int_cast, page: cookie_button, default: '2222', params: {flow0: '39088', image: '500px'}, header: added}
+- {number: 1651, group: xpathi-00, source: wrapper_form, flow: function_relay, sink: xpath_lxml_int_cast, page: ajax_parameter, default: '2222', params: {}, header: added}
+- {number: 1652, group: xpathi-00, source: header, flow: not_in_condition, sink: xpath_lxml_int_cast, page: ajax_header, default: '2222', params: {}, header: added}
+- {number: 1653, group: xpathi-00, source: referer_getlist, flow: slice_concatenation, sink: xpath_lxml_double_quotes_removed, page: ajax_referer, default: '2222', params: {flow0: '97200'}, header: added}
+- {number: 1654, group: xpathi-00, source: header_getlist, flow: ternary_constant_tainted, sink: xpath_lxml_double_quotes_removed, page: ajax_header, default: '2222', params: {}, header: added}
+- {number: 1655, group: xpathi-00, source: wsgi_environ_param, flow: superstring_slice, sink: xpath_lxml_double_quotes_removed, page: ajax_header_environ, default: '2222', params: {flow0: '61762'}, header: added}
+- {number: 1656, group: xpathi-00, source: form, flow: list_pop_safe, sink: xpath_lxml_double_quotes_removed, page: product_form, default: '2222', params: {}, header: added}
+- {number: 1657, group: xpathi-00, source: path_segment, flow: dict_overwritten_safe, sink: xpath_lxml_double_quotes_removed, page: checkbox_form, default: '2222', params: {flow0: '42261'}, header: added}
+- {number: 1658, group: xxe-00, source: upload, flow: none, sink: xxe_doctype_refused, page: upload_form, default: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+	<test xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="test.xsd">Hello from Venus</test>', params: {}, header: added}
+- {number: 1659, group: xxe-00, source: referer, flow: always_true_condition, sink: xxe_doctype_refused, page: ajax_referer, default: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+	<test xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="test.xsd">Hello from Venus</test>', params: {}, header: added}
+- {number: 1660, group: xxe-00, source: wrapper_query, flow: config_read_tainted, sink: xxe_doctype_refused, page: login_form_get, default: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+	<test xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="test.xsd">Hello from Venus</test>', params: {flow0: '38472'}, header: added}
+- {number: 1661, group: xxe-00, source: form_key_name, flow: assign, sink: xxe_doctype_refused, page: ajax_parameter_name, default: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+	<test xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="test.xsd">Hello from Venus</test>', params: {}, header: added}
+- {number: 1662, group: xxe-00, source: query_string, flow: async_await, sink: xxe_system_keyword_refused, page: login_form_get, default: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+	<test xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="test.xsd">Hello from Venus</test>', params: {}, header: added}
+- {number: 1663, group: xxe-00, source: form_getlist, flow: dict_read_tainted, sink: xxe_system_keyword_refused, page: product_form, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {flow0: '11745'}, header: added}
+- {number: 1664, group: xxe-00, source: args_getlist, flow: function_relay, sink: xxe_system_keyword_refused, page: login_form_get, default: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+	<test xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="test.xsd">Hello from Venus</test>', params: {}, header: added}
+- {number: 1665, group: xxe-00, source: wrapper_form, flow: match_safe, sink: xxe_system_keyword_refused, page: checkbox_form, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
+- {number: 1666, group: xxe-00, source: json_body_param, flow: dict_overwritten_safe, sink: xxe_system_keyword_refused, page: json_post, default: '<t>hello</t>', params: {flow0: '56386'}, header: added}
+- {number: 1667, group: xss-00, source: wsgi_environ_discarded, flow: none, sink: xss_autoescaped_template, page: ajax_header_environ, default: SafeText, params: {}, header: added}
+- {number: 1668, group: xss-00, source: path_segment, flow: list_pop_tainted, sink: xss_autoescaped_template, page: select_form, default: SafeText, params: {}, header: added}
+- {number: 1669, group: xss-00, source: referer, flow: match_tainted, sink: xss_autoescaped_template, page: ajax_referer, default: SafeText, params: {}, header: added}
+- {number: 1670, group: xss-00, source: wrapper_query, flow: base64_round_trip, sink: xss_autoescaped_template, page: login_form_get, default: SafeText, params: {}, header: added}
+- {number: 1671, group: xss-00, source: query_string, flow: html_escape, sink: xss_unquoted_attribute, page: login_form_get, default: SafeText, params: {}, header: added}
+- {number: 1672, group: xss-00, source: args, flow: class_field, sink: xss_unquoted_attribute, page: login_form_get, default: SafeText, params: {}, header: added}
+- {number: 1673, group: xss-00, source: form, flow: direct, sink: xss_unquoted_attribute, page: checkbox_form, default: SafeText, params: {}, header: added}
+- {number: 1674, group: xss-00, source: form_key_name, flow: match_safe, sink: xss_unquoted_attribute, page: ajax_parameter_name, default: SafeText, params: {}, header: added}
+- {number: 1675, group: xss-00, source: header, flow: config_read_safe, sink: xss_unquoted_attribute, page: ajax_header, default: SafeText, params: {flow0: '46586'}, header: added}

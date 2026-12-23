@@ -594,3 +594,17 @@ def test_with_http_each_suite_is_compared_with_its_first_report(monkeypatch, tmp
                    ('experimental', 'out-http-experimental.json', 'out-experimental.json'),
                    ('fastapi', 'out-http-fastapi.json', 'out-fastapi.json')]
     assert probe.TRANSPORT is None
+
+
+@pytest.mark.parametrize('name', ['choice', 'choices'])
+def test_a_value_drawn_from_random_is_noticed_whatever_draws_it(name):
+    def answer(value):
+        import random
+        assert getattr(random, name)('ab', **({'k': 2} if name == 'choices' else {}))
+        return 'ok'
+
+    app = flask.Flask(__name__)
+    app.add_url_rule('/benchmark/xss-00/BenchmarkTest00001', 'case', lambda: answer(''),
+                     methods=['POST'])
+    hit, _, _ = probe.observe(app, CASE, {'send': 'form'}, 'x', {}, 'weak_random')
+    assert hit
