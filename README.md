@@ -12,9 +12,9 @@ The benchmark is a Python web application made of many small test cases, each la
 
 | Suite | Version | Cases (vulnerable / not) | Numbers | Code | Expected results |
 |---|---|---|---|---|---|
-| Main (Flask) | 0.4 | 1,547 (584 / 963) | 1–1547 | `testcode/` | `expectedresults-0.4.csv` |
-| Experimental (Flask) | 0.1 | 94 (32 / 62) | 5001–5094 | `testcode_experimental/` | `expectedresults-experimental-0.1.csv` |
-| FastAPI | 0.1 | 297 (126 / 171) | 10001–10297 | `testcode_fastapi/` | `expectedresults-fastapi-0.1.csv` |
+| Main (Flask) | 0.4 | 1,777 (672 / 1,105) | 1–1777 | `testcode/` | `expectedresults-0.4.csv` |
+| Experimental (Flask) | 0.1 | 241 (89 / 152) | 5001–5241 | `testcode_experimental/` | `expectedresults-experimental-0.1.csv` |
+| FastAPI | 0.1 | 356 (148 / 208) | 10001–10356 | `testcode_fastapi/` | `expectedresults-fastapi-0.1.csv` |
 
 The first 1,230 cases of the main suite are the baseline, with its own labels in `expectedresults-0.1.csv` (452 / 778). Score the file that matches what you scanned.
 
@@ -113,13 +113,13 @@ The SSRF cases of the experimental suite expect a backend that the container doe
 
 ## Experimental suite
 
-A separate suite covers server-side request forgery (CWE 918), server-side template injection (CWE 1336), NoSQL injection (CWE 943), log injection (CWE 117), CSV formula injection (CWE 1236) and archive path traversal (CWE 22): 241 cases from 5001 in `testcode_experimental/`, with `expectedresults-experimental-0.1.csv`, `data/benchmark-crawler-experimental.xml` and `data/openapi-experimental.yaml`. The main results do not list these cases. The application serves them too; their index pages are `/benchmark/ssrf-Index.html`, `/benchmark/ssti-Index.html`, `/benchmark/nosqli-Index.html` `/benchmark/loginjection-Index.html` `/benchmark/csvi-Index.html` and `/benchmark/zipslip-Index.html`. BenchmarkUtils needs a patch to score them: [docs/benchmarkutils](docs/benchmarkutils/README.md).
+A separate suite covers server-side request forgery (CWE 918), server-side template injection (CWE 1336), NoSQL injection (CWE 943), log injection (CWE 117), CSV formula injection (CWE 1236) and archive path traversal (CWE 22): 241 cases from 5001 in `testcode_experimental/`, with `expectedresults-experimental-0.1.csv`, `data/benchmark-crawler-experimental.xml` and `data/openapi-experimental.yaml`. The main results do not list these cases. The application serves them too; their index pages are `/benchmark/ssrf-Index.html`, `/benchmark/ssti-Index.html`, `/benchmark/nosqli-Index.html`, `/benchmark/loginjection-Index.html`, `/benchmark/csvi-Index.html` and `/benchmark/zipslip-Index.html`. BenchmarkUtils needs a patch to score them: [docs/benchmarkutils](docs/benchmarkutils/README.md).
 
 The SSRF cases' permitted destination is a backend on loopback that is not part of the application. Its port is 5000 unless `BENCHMARK_SERVICE_PORT` says otherwise; without one, a harmless request to these cases answers `Request failed`.
 
 ## FastAPI suite
 
-The same kinds of flaw in a second framework: 297 cases from 10001 in `testcode_fastapi/`, in thirteen categories the BenchmarkUtils scorer already knows, with `expectedresults-fastapi-0.1.csv`, `data/benchmark-crawler-fastapi.xml` and `data/openapi-fastapi.yaml`. Score it on its own; the main results do not list these cases. It has its own application, `app_fastapi.py`; the Flask application does not serve it. With `requirements.txt` installed, run it from the repository root (or in a container with `./runContainer.sh --fastapi`):
+The same kinds of flaw in a second framework: 356 cases from 10001 in `testcode_fastapi/`, in thirteen categories the BenchmarkUtils scorer already knows, with `expectedresults-fastapi-0.1.csv`, `data/benchmark-crawler-fastapi.xml` and `data/openapi-fastapi.yaml`. Score it on its own; the main results do not list these cases. It has its own application, `app_fastapi.py`; the Flask application does not serve it. With `requirements.txt` installed, run it from the repository root (or in a container with `./runContainer.sh --fastapi`):
 
 ```shell
 python app_fastapi.py
