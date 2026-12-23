@@ -20,7 +20,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -r requirements-dev.txt
       - run: python -m generator.generate --check
+      # The runner is thrown away afterwards, so the handlers may run on it.
       - run: pytest -q
+        env:
+          BENCHMARK_RUN_VULNERABLE: '1'
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20

@@ -177,8 +177,13 @@ specific; a broad entry hides a success.
 
        pip install -r requirements-dev.txt
        python -m generator.generate
-       pytest
+       verify/test.sh       # all tests; needs Docker
        verify/run.sh        # needs Docker
+
+   Plain `pytest` skips the tests that would execute a vulnerable handler on
+   your machine. `verify/test.sh` runs them all in a container without network
+   access. Set `BENCHMARK_RUN_VULNERABLE=1` only on a machine you throw away
+   afterwards, as CI does.
 
    `verify/run.sh` probes twice: through the frameworks' test clients, and then
    with the apps served on loopback inside the container (`probe.py --http`). A
