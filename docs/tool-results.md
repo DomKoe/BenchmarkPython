@@ -207,7 +207,9 @@ scores above: `verify/dast.py` counts them, not BenchmarkUtils.
   cases whose value arrives in a header or a cookie that no page field sets, or
   in a JSON body built by a script, and it does not run scripts.
 - Without network access, checks that need a server of the scanner's own cannot
-  succeed. This affects `xxe` in particular.
+  succeed. Whether that explains the `xxe` result was not examined.
+- Wapiti logged at least one request per category as skipped because of network
+  issues, and its requests drew some HTTP 500 answers. Neither was followed up.
 - `deserialization`, `hash`, `trustbound`, `weakrand` and `xpathi` have no
   module among those run.
 - One run, default settings. The experimental and FastAPI suites were not

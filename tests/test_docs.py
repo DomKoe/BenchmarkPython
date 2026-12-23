@@ -46,3 +46,12 @@ def test_the_readme_table_counts_the_cases(results):
     row = next(line for line in (ROOT / 'README.md').read_text(encoding='utf-8').splitlines()
                if line.endswith(f'| `{results}` |'))
     assert f'| {cell} |' in row
+
+
+def test_the_readme_repeats_the_verification_results():
+    report = (ROOT / 'docs' / 'verification-results.md').read_text(encoding='utf-8')
+    main, experimental, fastapi = re.findall(r'\| Confirmed \| ([\d,]+) \|', report)
+    unverifiable = re.search(r'\| Not verifiable \| ([\d,]+) \|', report).group(1)
+    assert (f'main suite {main} confirmed and {unverifiable} not verifiable, experimental '
+            f'{experimental} confirmed, FastAPI {fastapi} confirmed') in \
+        (ROOT / 'README.md').read_text(encoding='utf-8')

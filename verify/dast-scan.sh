@@ -9,6 +9,11 @@ cd /tmp/work
 python app.py > /tmp/app.log 2>&1 &
 sleep 4
 base=http://127.0.0.1:5000/benchmark
+# A dead application would read as a scan without findings: stop the run instead.
+answers() {
+	python -c 'import sys, urllib.request; urllib.request.urlopen(sys.argv[1], timeout=30)' \
+		"$base/$1-Index.html"
+}
 for category in "$@"; do
 	# a link holds no blank, so the list can be split on whitespace
 	starts=$(grep -o "href='[^']*BenchmarkTest[^']*'" "templates/web/$category-Index.html" |
@@ -17,5 +22,6 @@ for category in "$@"; do
 		-m sql,xss,exec,file,redirect,xxe,ldap,cookieflags --flush-session \
 		--max-scan-time 900 --no-bugreport -f json -o "/out/$category.json" \
 		> "/out/$category.log" 2>&1 || echo "$category: the scanner stopped, see $category.log"
+	answers "$category"
 	echo "scanned $category"
 done

@@ -27,10 +27,16 @@ KINDS = {
 CASE = re.compile(r'BenchmarkTest\d{5}')
 
 
+def report_files(reports):
+    """The reports. The directory was writable by the scanned application, so a
+    link in it is not followed."""
+    return sorted(path for path in Path(reports).glob('*.json') if not path.is_symlink())
+
+
 def findings(reports):
     """{(category, case)} of every finding in the reports."""
     found = set()
-    for path in sorted(Path(reports).glob('*.json')):
+    for path in report_files(reports):
         for kind, entries in json.loads(path.read_text())['vulnerabilities'].items():
             for entry in entries:
                 name = CASE.search(entry.get('path') or '')
@@ -70,13 +76,15 @@ def main(reports, expected):
     with open(expected, newline='') as handle:
         cases = [(row[0], row[1], row[2] == 'true') for row in csv.reader(handle)
                  if row and not row[0].startswith('#')]
-    scanned = {path.stem for path in Path(reports).glob('*.json')}
+    scanned = {path.stem for path in report_files(reports)}
     missing = sorted({category for _, category, _ in cases} - scanned)
     if missing:
         print(f"no report for: {', '.join(missing)}", file=sys.stderr)
         return 1
     text = render(table(cases, findings(reports)))
-    (Path(reports) / 'summary.md').write_text(text)
+    summary = Path(reports) / 'summary.md'
+    summary.unlink(missing_ok=True)
+    summary.write_text(text)
     print(text)
     return 0
 
