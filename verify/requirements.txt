@@ -1,5 +1,4 @@
-# The ASGI server verify/probe.py --http serves the FastAPI app with. The apps do
-# not need it; h11 is pinned in requirements.txt. click is the version
-# requirements-tools.txt pins, so that both can be installed together.
+# The ASGI server verify/probe.py --http serves the FastAPI app with, at the same
+# versions as in requirements.txt, which has h11 too.
 click==8.2.1
 uvicorn==0.58.0

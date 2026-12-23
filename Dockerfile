@@ -5,11 +5,13 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 # Each path is named, because the legacy builder ignores Dockerfile.dockerignore.
-COPY app.py ./
+COPY app.py app_fastapi.py ./
+COPY scripts/relay.py ./
 COPY helpers helpers/
 COPY templates templates/
 COPY testcode testcode/
 COPY testcode_experimental testcode_experimental/
+COPY testcode_fastapi testcode_fastapi/
 COPY testfiles testfiles/
 # The code stays owned by root; only the files the test cases use are writable.
 RUN chown -R 10001:10001 testfiles
