@@ -20,7 +20,7 @@ The question is whether a value from the client is stored in the session, where 
 ## Exceptions and limits
 
 - A case whose handler already writes a client value into the session is never built with a safe sink of this category.
-- Labels assume `app.secret_key` is secret, so that a client cannot forge a session.
+- Labels assume a client cannot forge a session. `app.py` makes a new `app.secret_key` at every start.
 
 ## The case around the sink
 

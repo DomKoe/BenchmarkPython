@@ -3,7 +3,7 @@
 Bandit was run over the three suites and scored with BenchmarkUtils, and one
 dynamic scanner over the main suite ([below](#dynamic-scan)). The numbers
 below hold for the version named here, with default settings; another
-configuration will give other numbers. Semgrep results are not included here,
+configuration will give other numbers. Semgrep results are not included here (issue 66),
 pending a licence decision.
 
 To reproduce, with Docker:
@@ -283,6 +283,7 @@ and each label is correct:
   a JSON body are labelled vulnerable although another site may not be able to
   make a victim send the value. This is recorded as open in the plan and nothing
   was relabelled.
-- **Session contents.** `app.secret_key` is a constant in `app.py`. Safe cases
+- **Session contents.** `app.secret_key` was a constant in `app.py` at this review. Safe cases
   that rely on a value the server put in the session, such as 01244, assume the
-  session cookie is not forged with that key.
+  session cookie is not forged with that key. It is now made anew at every start
+  (issue 65).
