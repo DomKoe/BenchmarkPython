@@ -1,0 +1,27 @@
+---
+# No shell reads the value: it is one argument of echo, whatever it holds.
+category: cmdi
+safety: safe
+error_text: "Problem running the command."
+attacks:
+  - 'x; echo PROBE$((40+2))'
+  - '$(echo PROBE$((40+2)))'
+  - '`echo PROBE$((40+2))`'
+  - 'PROBE$((40+2))'
+  - "'; echo PROBE$((40+2)); '"
+  - "x\necho PROBE$((40+2))"
+---
+		import subprocess
+		import helpers.utils
+
+		try:
+			proc = subprocess.run(['echo', str({@ value @})], capture_output=True, encoding="utf-8")
+			RESPONSE += (
+				helpers.utils.commandOutput(proc)
+			)
+		except (OSError, ValueError):
+			RESPONSE += (
+				'Problem running the command.'
+			)
+
+		return RESPONSE

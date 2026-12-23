@@ -1,0 +1,25 @@
+---
+# literal_eval builds values from literals only: no names, calls or operators on text.
+category: codeinj
+safety: safe
+error_text: "Not a Python literal."
+attacks:
+  - "'PROBE' + str(6*7)"
+  - "f'PROBE{6*7}'"
+  - "'PROBE%d' % 42"
+  - "str(6*7) and 'PROBE' + str(6*7)"
+---
+		import ast
+		from helpers.utils import escape_for_html
+
+		try:
+			parsed = ast.literal_eval({@ value @})
+			RESPONSE += (
+				f'Parsed value: {escape_for_html(str(parsed))}'
+			)
+		except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+			RESPONSE += (
+				'Not a Python literal.'
+			)
+
+		return RESPONSE

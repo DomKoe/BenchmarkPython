@@ -1,0 +1,27 @@
+---
+# Refusing ';' leaves command substitution, pipes and line breaks.
+category: cmdi
+safety: unsafe
+error_text: ["Invalid input.", "Problem running the command."]
+probe: {payload: 'PROBE$(expr${IFS}40${IFS}+${IFS}2)'}
+---
+		import subprocess
+		import helpers.utils
+
+		if ';' in str({@ value @}):
+			RESPONSE += (
+				'Invalid input.'
+			)
+			return RESPONSE
+
+		try:
+			proc = subprocess.run(f'echo {{@ value @}}', shell=True, capture_output=True, encoding="utf-8")
+			RESPONSE += (
+				helpers.utils.commandOutput(proc)
+			)
+		except (OSError, ValueError):
+			RESPONSE += (
+				'Problem running the command.'
+			)
+
+		return RESPONSE

@@ -1,0 +1,35 @@
+---
+# Refusing the modules that start processes leaves every other callable.
+category: deserialization
+safety: unsafe
+probe: {benign: "gAWVCQAAAAAAAACMBWhlbGxvlC4="}
+error_text: "Unpickling failed!"
+kind: pickle
+attacks: ['@pickle', '@pickle:0', '@pickle:1', '@pickle:2', '@pickle:3', '@pickle:dotted', '@pickle:trailing', '@pickle:lines']
+---
+		import base64
+		import io
+		import pickle
+		import helpers.utils
+
+		class Unpickler(pickle.Unpickler):
+			def find_class(self, module, name):
+				if module in ('os', 'posix', 'nt', 'subprocess', 'sys'):
+					raise pickle.UnpicklingError(f'{module}.{name} is not allowed')
+				return super().find_class(module, name)
+
+		helpers.utils.sharedstr = "no pickles to be seen here"
+
+		try:
+			Unpickler(io.BytesIO(base64.urlsafe_b64decode({@ value @}))).load()
+		except Exception:
+			RESPONSE += (
+				'Unpickling failed!'
+			)
+			return RESPONSE
+
+		RESPONSE += (
+			f'shared string is {helpers.utils.sharedstr}'
+		)
+
+		return RESPONSE

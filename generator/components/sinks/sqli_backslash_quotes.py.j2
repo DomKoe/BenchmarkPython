@@ -1,0 +1,28 @@
+---
+# SQLite has no backslash escapes, so the quote after one still ends the literal.
+category: sqli
+safety: unsafe
+error_text: "Error processing the query."
+probe: {payload: "'OR(1=1)--"}
+exploitability: {neutralised_by: [html-escape]}
+---
+		import sqlite3
+		import helpers.db_sqlite
+
+		text = str({@ value @}).replace('\'', '\\\'')
+
+		try:
+			sql = f'SELECT username from USERS where password = \'{text}\''
+			con = helpers.db_sqlite.get_connection()
+			cur = con.cursor()
+			cur.execute(sql)
+			RESPONSE += (
+				helpers.db_sqlite.results(cur, sql)
+			)
+			con.close()
+		except (sqlite3.Error, ValueError):
+			RESPONSE += (
+				'Error processing the query.'
+			)
+
+		return RESPONSE

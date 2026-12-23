@@ -5,7 +5,7 @@ without network access.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 1,544 |
+| Confirmed | 1,580 |
 | Contradicted | 0 |
 | Not verifiable | 8 |
 
@@ -52,7 +52,7 @@ the real crawler). Not exercised: 16.
 
 ## Safe cases confirmed in another way
 
-Confirmed by observing what the sink receives: 91.
+Confirmed by observing what the sink receives: 96.
 
 Safe because the sink rejects every input
 (`safe_because_every_input_is_rejected`): 29, namely 00009, 00010, 00090,
@@ -124,7 +124,7 @@ the run.
 
 | Suite | Cases compared | Confirmed | Not verifiable |
 |---|---|---|---|
-| extended | 1,551 | 1,544 | 7 |
+| extended | 1,587 | 1,580 | 7 |
 | experimental | 94 | 94 | 0 |
 | fastapi | 297 | 297 | 0 |
 

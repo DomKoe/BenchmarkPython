@@ -8,6 +8,7 @@ The question is whether the client value can change the structure of an SQL stat
 
 - The value is formatted into a quoted string.
 - Quotes are doubled, but the value is used as a number with no quotes around it.
+- Quotes are escaped with a backslash, which SQLite does not treat as an escape.
 
 ## Safe sinks
 
@@ -15,6 +16,7 @@ The question is whether the client value can change the structure of an SQL stat
 - The value is converted with `int` first.
 - The value only selects a column name from a fixed table.
 - Quotes are doubled and the value stays inside a quoted literal.
+- An `IN (?, ...)` list is built with one placeholder per value, and the values are bound.
 
 ## Exceptions and limits
 

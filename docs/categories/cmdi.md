@@ -8,11 +8,13 @@ The question is whether the client value can become part of a shell command.
 
 - The value is put into the command line that a shell reads (`shell=True`, or `sh -c` with the value inside the script).
 - The value is quoted with `shlex.quote`, then placed inside double quotes. The double quotes make the added single quotes ordinary characters, so `$(...)` still runs.
+- A shell runs the value after a check that refuses `;` only.
 
 ## Safe sinks
 
 - The script is a constant (`echo "$1"`) and the value is passed as a separate argument, so the shell never parses it.
 - The value is quoted with `shlex.quote` and used as a word of its own.
+- `echo` is started with the value as one argument and no shell.
 
 ## Exceptions and limits
 

@@ -146,10 +146,14 @@ same handler (unescaped output, for example) is not scored.
 | `cmdi_quote_nested` | safety: unsafe, exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping: added `neutralised_by`. |
 | `cmdi_quote_word` | safety: safe, exploitability: {undone_by: [markup], needs: [newline]} | corrected | Safe for text, not for `Markup`: `shlex.quote` returns its own quotes escaped there, and a value with a line break runs a second command. Added `undone_by: [markup]` and `needs: [newline]`, with a payload used only when a flow undoes the sink. Confirmed in the container from a form field and from a folded header. |
 | `cmdi_shell_string` | safety: unsafe | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Also injectable after `esapi_escape`: the entities hold shell operators. |
+| `cmdi_argv_no_shell` | safety: safe | holds | No shell is started. With the shell put back, an attack works. |
+| `cmdi_semicolon_denylist` | safety: unsafe | holds | Command substitution gets past the check. A value with `;` is refused. |
 | `codeinj_eval` | safety: unsafe | holds, with limits | Attack confirmed in the suite and through the flows that keep it (pairs). After `esapi_escape` no brackets or quotes remain, yet a plain expression is still evaluated and `import` still runs, so less can be done but the input is executed. |
 | `codeinj_eval_literal_only` | safety: safe | holds, with limits | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). The literal is returned unescaped, which is XSS, outside this category. |
 | `codeinj_exec` | safety: unsafe | holds, with limits | Attack confirmed in the suite and through the flows that keep it (pairs). After `esapi_escape` no brackets or quotes remain, yet a plain expression is still evaluated and `import` still runs, so less can be done but the input is executed. |
 | `codeinj_exec_literal_only` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
+| `codeinj_ast_literal_eval` | safety: safe | holds | With `eval` in its place, an attack works. |
+| `codeinj_eval_no_builtins` | safety: unsafe | holds | An expression is still evaluated without builtins. |
 | `cookie_computed_flag` | safety: unsafe, decides: flow, needs_cross_site: true | holds, with limits | Reads a variable that only the flag sources set, not `bar`; a flow does not affect it, but the label rule still asks that the flow keeps the value. All cases use `none` (B6 below). |
 | `cookie_header_string` | safety: unsafe, decides: flow, needs_cross_site: true | holds, with limits | Reads a variable that only the flag sources set, not `bar`; a flow does not affect it, but the label rule still asks that the flow keeps the value. All cases use `none` (B6 below). |
 | `cookie_insecure` | safety: unsafe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
@@ -158,6 +162,8 @@ same handler (unescaped output, for example) is not scored.
 | `deser_yaml_load` | safety: unsafe, needs: [separator], exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping ('!' is gone): added `neutralised_by`. |
 | `deser_yaml_safe_load` | safety: safe | holds, with limits | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). The result is returned (raw_output: unescaped, which is XSS, outside this category). |
 | `deser_yaml_safe_load_raw_output` | safety: safe | holds, with limits | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). The result is returned (raw_output: unescaped, which is XSS, outside this category). |
+| `deser_pickle_no_globals` | safety: safe | holds | With `find_class` put back, an attack works. |
+| `deser_pickle_module_denylist` | safety: unsafe | holds | Callables outside the refused modules still run. `os.getenv` is refused. |
 | `fastapi_cookie_insecure` | safety: unsafe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
 | `fastapi_cookie_secure` | safety: safe, decides: sink | holds, with limits | Decided by the sink itself; the observed property is checked in every case. The page says "secure flag set to false" while the cookie is set with `Secure`. Released output; recorded only. |
 | `fastapi_redirect_allowlist` | safety: safe, needs: [separator] | holds | Attacked in every case; no attack got through. |
@@ -230,6 +236,8 @@ same handler (unescaped output, for example) is not scored.
 | `sqli_parameterised` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `sqli_quoted_literal` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `sqli_string_format` | safety: unsafe, exploitability: {neutralised_by: [html-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after escaping quotes: added `neutralised_by`. |
+| `sqli_in_placeholders` | safety: safe | holds | With the values written into the statement, an attack works. |
+| `sqli_backslash_quotes` | safety: unsafe, exploitability: {neutralised_by: [html-escape]} | holds | SQLite gives a backslash no meaning, so the quote still ends the literal. |
 | `ssrf_denylist` | safety: unsafe, needs: [colon] | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). `urlopen` needs a URL with a scheme: added `needs: [colon]`. |
 | `ssrf_exact_url` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `ssrf_host_concat` | safety: unsafe | holds | Attack confirmed in the suite and through the flows that keep it (pairs). A bare host name is enough, without a colon. |

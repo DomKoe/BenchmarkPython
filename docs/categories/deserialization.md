@@ -8,10 +8,12 @@ The question is whether decoding client data can run code.
 
 - `pickle.loads` of the base64-decoded value. A pickle can call any function.
 - `yaml.load` with `yaml.Loader`, which builds arbitrary Python objects from tags.
+- An `Unpickler` that refuses only the modules `os`, `posix`, `nt`, `subprocess` and `sys`.
 
 ## Safe sinks
 
 - `yaml.safe_load`, which builds plain data only. One variant returns the result unescaped; that is a cross-site scripting weakness, which this category does not score.
+- An `Unpickler` whose `find_class` refuses every global.
 
 ## Exceptions and limits
 
