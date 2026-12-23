@@ -1,0 +1,11 @@
+---
+# Escaping adds no quotes, so a space starts another attribute.
+category: xss
+safety: unsafe
+probe: {payload: 'x onmouseover=PROBE', expect: 'value=x onmouseover=PROBE'}
+---
+		import html
+
+		RESPONSE += f'<input name="search" value={html.escape(str({@ value @}))}>'
+
+		return RESPONSE

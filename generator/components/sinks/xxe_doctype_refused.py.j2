@@ -1,0 +1,30 @@
+---
+# Entities can only be defined in a DTD, and a document with one is refused.
+category: xxe
+safety: safe
+error_text: ["DTDs are not accepted", "There was an error reading your XML doc"]
+---
+		from lxml import etree
+
+		text = {@ value @}
+		if not isinstance(text, str) or '<!DOCTYPE' in text:
+			RESPONSE += (
+				'DTDs are not accepted.'
+			)
+			return RESPONSE
+
+		try:
+			parser = etree.XMLParser(resolve_entities=True)
+			root = etree.fromstring(text.encode('utf-8'), parser)
+
+			out = ''.join(root.itertext())
+
+			RESPONSE += (
+				f'Your XML doc results are: <br>{escape_for_html(out)}'
+			)
+		except Exception:
+			RESPONSE += (
+				'There was an error reading your XML doc.'
+			)
+
+		return RESPONSE

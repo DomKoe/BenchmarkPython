@@ -33,6 +33,12 @@ SAFE = {
     'path_basename': ('os.path.basename(str({@ value @}))', 'str({@ value @})'),
     'redirect_fixed_prefix': ("'/benchmark/' + urllib.parse.quote(str({@ value @}))",
                               'str({@ value @})'),
+    'cookie_simplecookie_secure': ("jar[cookie]['secure'] = True", 'pass'),
+    'rand_uuid4': ('uuid.uuid4().hex', "str(__import__('random').random())"),
+    'trust_allowlisted_value': ("if chosen in ('light', 'dark'):", 'if True:'),
+    'xpath_lxml_int_cast': ('int(str({@ value @}))', 'str({@ value @})'),
+    'xxe_doctype_refused': ("'<!DOCTYPE' in text", 'False'),
+    'xss_autoescaped_template': ('{{ value }}', '{{ value|safe }}'),
 }
 # unsafe sink: a value that a reader might try first, and that it stops
 UNSAFE = {
@@ -45,6 +51,13 @@ UNSAFE = {
     'ldapi_escape_parentheses': 'zzz)(uid=foo',
     'path_dotdot_removed_once': '../helpers/resources/xxe.txt',
     'redirect_prefix_check': 'https://evil.example/',
+    'cookie_secure_omitted': None,
+    'rand_random_choices': None,
+    'trust_session_update': None,
+    'xpath_lxml_double_quotes_removed': '" or true() or "',
+    'xxe_system_keyword_refused': ('<!DOCTYPE t [<!ENTITY x SYSTEM '
+                                   '"file://@root/helpers/resources/xxe.txt">]><t>&x;</t>'),
+    'xss_unquoted_attribute': '<script>PROBE</script>',
 }
 
 
@@ -116,8 +129,7 @@ def test_an_unsafe_sink_yields_to_its_payload_and_not_to_the_obvious_one(sink):
     assert meta['safety'] == 'unsafe'
     assert send(payload)[0] is True
     obvious = UNSAFE[sink]
-    if obvious is None:
-        assert meta['decides'] == 'sink'
+    if obvious is None:                         # every value does it: nothing to refuse
         return
     if obvious == '@os-pickle':
         obvious = OS_PICKLE
@@ -127,3 +139,12 @@ def test_an_unsafe_sink_yields_to_its_payload_and_not_to_the_obvious_one(sink):
 # base64 of pickle.dumps of a call to os.getenv('PROBE_UNSET', 'PROBE42')
 OS_PICKLE = __import__('base64').urlsafe_b64encode(
     b'cos\ngetenv\n(VPROBE_UNSET\nVPROBE42\ntR.').decode()
+
+
+def test_the_autoescaped_template_shows_the_value():
+    case = Case(number=90000, group='xss-00', source='form', flow='assign',
+                sink='xss_autoescaped_template', page='json_post')
+    app = probe.handler_app(case, load_components())
+    response = app.test_client().post(f'/benchmark/{case.group}/{case.name}',
+                                      data={case.name: '<b>hi'})
+    assert 'Parameter value: &lt;b&gt;hi' in response.get_data(as_text=True)

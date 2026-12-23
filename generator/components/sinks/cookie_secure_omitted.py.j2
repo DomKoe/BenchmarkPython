@@ -1,0 +1,27 @@
+---
+# set_cookie leaves the Secure attribute out unless it is asked for.
+{category: securecookie, safety: unsafe, decides: sink}
+---
+		from flask import make_response
+		import io
+		import helpers.utils
+
+		input = ''
+		if isinstance({@ value @}, str):
+			input = {@ value @}.encode('utf-8')
+		elif isinstance({@ value @}, io.IOBase):
+			input = {@ value @}.read({@ sink0 @})
+
+		cookie = 'SomeCookie'
+		value = input.decode('utf-8')
+
+		RESPONSE += (
+			f'Created cookie: \'{cookie}\' with value \'{helpers.utils.escape_for_html(value)}\' and no Secure flag.'
+		)
+
+		RESPONSE = make_response(RESPONSE)
+		RESPONSE.set_cookie(cookie, value,
+			path=request.path,
+			httponly=True)
+
+		return RESPONSE

@@ -7,10 +7,12 @@ The question is whether the client value reaches an HTML response as markup.
 ## Unsafe sinks
 
 - The value is put into the response body by concatenation, an f-string, `%`, or `str.format`.
+- `html.escape` is applied to a value in an unquoted attribute.
 
 ## Safe sinks
 
 - The value is put into a response header, not into the body.
+- The value is passed to a template that escapes it.
 
 ## Exceptions and limits
 

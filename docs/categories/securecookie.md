@@ -8,10 +8,12 @@ The question is whether a cookie is set without the `Secure` flag. Judge by the 
 
 - `secure=False`, written in the code. The sink alone decides.
 - The flag, or the whole `Set-Cookie` string, is computed from the request. Here the source and flow decide.
+- `set_cookie` is called without `secure`, which leaves the flag out.
 
 ## Safe sinks
 
 - `secure=True`, written in the code.
+- The header is built with `http.cookies` and has `Secure` set.
 
 ## Exceptions and limits
 

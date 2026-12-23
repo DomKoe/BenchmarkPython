@@ -1,0 +1,33 @@
+---
+# An external entity can be declared with PUBLIC too.
+category: xxe
+safety: unsafe
+error_text: ["SYSTEM entities are not accepted", "There was an error reading your XML doc"]
+probe: {payload: '<!DOCTYPE t [<!ENTITY x PUBLIC "id" "@root/helpers/resources/xxe.txt">]><t>&x;</t>'}
+exploitability: {neutralised_by: [html-escape]}
+needs: [case]
+---
+		from lxml import etree
+
+		text = {@ value @}
+		if not isinstance(text, str) or 'SYSTEM' in text:
+			RESPONSE += (
+				'SYSTEM entities are not accepted.'
+			)
+			return RESPONSE
+
+		try:
+			parser = etree.XMLParser(resolve_entities=True)
+			root = etree.fromstring(text.encode('utf-8'), parser)
+
+			out = ''.join(root.itertext())
+
+			RESPONSE += (
+				f'Your XML doc results are: <br>{escape_for_html(out)}'
+			)
+		except Exception:
+			RESPONSE += (
+				'There was an error reading your XML doc.'
+			)
+
+		return RESPONSE

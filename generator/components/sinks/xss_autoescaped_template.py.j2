@@ -1,0 +1,11 @@
+---
+# The value is data of the template, which Flask escapes; it is not part of it.
+category: xss
+safety: safe
+---
+		import flask
+
+		template = '<p>Parameter value: {{ value }}</p>'
+		RESPONSE += flask.render_template_string(template, value={@ value @})
+
+		return RESPONSE

@@ -158,6 +158,8 @@ same handler (unescaped output, for example) is not scored.
 | `cookie_header_string` | safety: unsafe, decides: flow, needs_cross_site: true | holds, with limits | Reads a variable that only the flag sources set, not `bar`; a flow does not affect it, but the label rule still asks that the flow keeps the value. All cases use `none` (B6 below). |
 | `cookie_insecure` | safety: unsafe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
 | `cookie_secure` | safety: safe, decides: sink | holds, with limits | Decided by the sink itself; the observed property is checked in every case. The page says "secure flag set to false" while the cookie is set with `Secure`. Released output; recorded only. |
+| `cookie_simplecookie_secure` | safety: safe, decides: sink | holds | The header is checked for the attribute in every case. |
+| `cookie_secure_omitted` | safety: unsafe, decides: sink | holds | No `Secure` attribute is sent. |
 | `deser_pickle_loads` | safety: unsafe | holds, with limits | Reviewed through its sources other than `header_name`; that pairing (case 00657) is not reviewed: excluded. |
 | `deser_yaml_load` | safety: unsafe, needs: [separator], exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping ('!' is gone): added `neutralised_by`. |
 | `deser_yaml_safe_load` | safety: safe | holds, with limits | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). The result is returned (raw_output: unescaped, which is XSS, outside this category). |
@@ -231,6 +233,8 @@ same handler (unescaped output, for example) is not scored.
 | `rand_systemrandom_randbytes` | safety: safe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
 | `rand_systemrandom_randint` | safety: safe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
 | `rand_systemrandom_random` | safety: safe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
+| `rand_uuid4` | safety: safe, decides: sink | holds | No function of `random` is called. |
+| `rand_random_choices` | safety: unsafe, decides: sink | holds | The verifier watches `random.choices`. |
 | `redirect_allowlist` | safety: safe, needs: [separator] | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `redirect_direct` | safety: unsafe, needs: [separator] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. |
 | `redirect_leading_slash` | safety: unsafe, needs: [separator] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. |
@@ -270,6 +274,8 @@ same handler (unescaped output, for example) is not scored.
 | `trust_session_key` | safety: unsafe | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Flask only. |
 | `trust_session_value` | safety: unsafe | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Flask only. |
 | `trust_theme_lookup` | safety: safe | holds, with limits | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). Except with a source whose handler itself writes the client value to the session: the generator now refuses that. Flask only. |
+| `trust_allowlisted_value` | safety: safe | holds | With the check removed, an attack reaches the session. |
+| `trust_session_update` | safety: unsafe | holds | The value reaches the session. |
 | `xpath_elementpath_apos_replace` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `xpath_elementpath_apostrophe_check` | safety: safe, exploitability: {safety: unsafe, needs: [structure]} | holds | Safe by pattern, unsafe for a list or boolean: the earlier override holds; flows that lose structure now say so. |
 | `xpath_elementpath_fstring` | safety: unsafe, exploitability: {neutralised_by: [html-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after escaping quotes: added `neutralised_by`. |
@@ -281,17 +287,23 @@ same handler (unescaped output, for example) is not scored.
 | `xpath_lxml_join` | safety: unsafe, exploitability: {neutralised_by: [html-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after escaping quotes: added `neutralised_by`. |
 | `xpath_lxml_stringio` | safety: unsafe, exploitability: {neutralised_by: [html-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after escaping quotes: added `neutralised_by`. |
 | `xpath_lxml_variables` | safety: safe, exploitability: {safety: unsafe, needs: [structure]} | holds | Safe by pattern, unsafe for a list or boolean: the earlier override holds; flows that lose structure now say so. |
+| `xpath_lxml_int_cast` | safety: safe | holds | With the text used as it is, an attack works. |
+| `xpath_lxml_double_quotes_removed` | safety: unsafe, exploitability: {neutralised_by: [html-escape]} | holds | A single quote still ends the literal. |
 | `xss_concat` | safety: unsafe, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
 | `xss_dict_format` | safety: unsafe, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
 | `xss_fstring` | safety: unsafe, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
 | `xss_header_value` | safety: safe, neutralised_by: [html-escape] | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `xss_percent_format` | safety: unsafe, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
 | `xss_str_format` | safety: unsafe, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
+| `xss_autoescaped_template` | safety: safe | holds | With the `safe` filter added, an attack works. |
+| `xss_unquoted_attribute` | safety: unsafe | holds | A space starts an event handler. A script element is escaped. |
 | `xxe_default_parser` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `xxe_elementtree` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `xxe_external_entities_on` | safety: unsafe, needs: [case], exploitability: {neutralised_by: [html-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). No DTD without '<' or upper-case keywords: added `neutralised_by` and `needs: [case]`. |
 | `xxe_lxml_no_entities` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `xxe_lxml_resolve_entities` | safety: unsafe, needs: [case], exploitability: {neutralised_by: [html-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). No DTD without '<' or upper-case keywords: added `neutralised_by` and `needs: [case]`. |
+| `xxe_doctype_refused` | safety: safe | holds | With the check removed, an external entity is read. |
+| `xxe_system_keyword_refused` | safety: unsafe, needs: [case], exploitability: {neutralised_by: [html-escape]} | holds | A PUBLIC entity gets past the check. A SYSTEM one is refused. |
 
 ## Handlers and helpers
 

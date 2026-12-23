@@ -55,7 +55,8 @@ STDLIB_CALLS = re.compile(r'\burllib\.request\b|\bconn\.request\(')
 # Header name into pickle.loads: deliberately not analysed, so never attacked.
 LEFT_OUT = 657
 VARIANTS = 6            # different values every safe case should receive
-WEAK_RANDOM = ('random', 'getrandbits', 'normalvariate', 'randbytes', 'randint')
+WEAK_RANDOM = ('random', 'getrandbits', 'normalvariate', 'randbytes', 'randint', 'choice',
+               'choices')
 
 
 LISTENERS = None        # the loopback servers of the experimental suite
@@ -437,7 +438,8 @@ def observe(app, case, source, value, probe, check, request=None, errors=None):
     try:
         if check == 'weak_random':
             for f, original in originals.items():
-                setattr(random, f, lambda *a, _o=original: called.append(1) or _o(*a))
+                setattr(random, f,
+                        lambda *a, _o=original, **k: called.append(1) or _o(*a, **k))
         with _collecting(errors):
             response = client.open(f'/benchmark/{case.group}/{case.name}', **request)
         if errors is not None and getattr(response, 'error', None):

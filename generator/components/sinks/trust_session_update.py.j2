@@ -1,0 +1,12 @@
+---
+{category: trustbound, safety: unsafe}
+---
+		import flask
+
+		flask.session.update(profile={'nickname': {@ value @}})
+
+		RESPONSE += (
+			'Profile saved in session.'
+		)
+
+		return RESPONSE

@@ -9,11 +9,13 @@ The question is whether a value from the client is stored in the session, where 
 - The value is stored as a session value, under a fixed key or in a list.
 - The value is used as a session key.
 - The value is HTML-escaped and then stored. Escaping does not make it trustworthy.
+- `session.update` stores the value inside a dictionary.
 
 ## Safe sinks
 
 - The value is kept in `flask.g`, which lasts only for the request.
 - The value only selects from a fixed table; the stored value is from the table.
+- The value is stored only if it is one of two fixed words.
 
 ## Exceptions and limits
 
