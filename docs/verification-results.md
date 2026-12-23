@@ -5,7 +5,7 @@ without network access.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 1,539 |
+| Confirmed | 1,544 |
 | Contradicted | 0 |
 | Not verifiable | 8 |
 
@@ -124,7 +124,7 @@ the run.
 
 | Suite | Cases compared | Confirmed | Not verifiable |
 |---|---|---|---|
-| extended | 1,546 | 1,539 | 7 |
+| extended | 1,551 | 1,544 | 7 |
 | experimental | 94 | 94 | 0 |
 | fastapi | 297 | 297 | 0 |
 

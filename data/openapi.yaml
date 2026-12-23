@@ -33593,3 +33593,115 @@ paths:
             text/html: {}
     x-uiTemplate: UI_HTML_get_01.code
 
+  /sqli-00/BenchmarkTest01548:
+    get:
+      operationId: doget_1548
+      parameters:
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: BenchmarkTest01548
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_01.code
+
+  /sqli-00/BenchmarkTest01549:
+    post:
+      operationId: dopost_1549
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                answer:
+                  type: string
+                BenchmarkTest01549:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterNames.code
+
+  /xxe-00/BenchmarkTest01550:
+    post:
+      operationId: doheader_1550
+      parameters:
+      - in: header
+        name: BenchmarkTest01550
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /redirect-00/BenchmarkTest01551:
+    get:
+      operationId: doget_1551
+      parameters:
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: BenchmarkTest01551
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_01.code
+
+  /redirect-00/BenchmarkTest01552:
+    post:
+      operationId: dopost_1552
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                answer:
+                  type: string
+                BenchmarkTest01552:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterNames.code
+

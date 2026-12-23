@@ -1,0 +1,10 @@
+---
+{taint: drops}
+---
+		string{@ flow0 @} = ''
+		data12 = ''
+		copy = string{@ flow0 @}
+		string{@ flow0 @} = ''
+		string{@ flow0 @} += param
+		copy += '{@ constant @}'
+		bar = copy

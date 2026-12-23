@@ -6244,4 +6244,25 @@
         <getparam name="username" value=""/>
         <getparam name="BenchmarkTest01547" value="home"/>
     </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01548" tcName="BenchmarkTest01548" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest01548" value="1"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest01549" tcName="BenchmarkTest01549" tcType="SERVLET">
+        <formparam name="answer" value=""/>
+        <formparam name="BenchmarkTest01549" value="1"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/xxe-00/BenchmarkTest01550" tcName="BenchmarkTest01550" tcType="SERVLET">
+        <header name="BenchmarkTest01550" value="&lt;t&gt;hello&lt;/t&gt;"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01551" tcName="BenchmarkTest01551" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest01551" value="/benchmark/"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/redirect-00/BenchmarkTest01552" tcName="BenchmarkTest01552" tcType="SERVLET">
+        <formparam name="answer" value=""/>
+        <formparam name="BenchmarkTest01552" value="/benchmark/"/>
+    </benchmarkTest>
 </benchmarkSuite>

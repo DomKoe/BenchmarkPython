@@ -126,7 +126,7 @@ def check_component(component, library):
             raise ValueError(f'{where}: missing key {key!r}')
 
 
-PARAMS = ('flow0', 'sink0', 'image', 'cookie')     # what the templates read
+PARAMS = ('flow0', 'sink0', 'image', 'cookie', 'constant')     # what the templates read
 TEMPLATES = Path(__file__).resolve().parent / 'templates'
 
 
