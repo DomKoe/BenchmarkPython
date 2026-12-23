@@ -1,0 +1,10 @@
+---
+{controllable: true, send: form, cannot_carry: [structure]}
+---
+		RESPONSE = ""
+
+		param = ""
+		for name, value in request.form.items(multi=True):
+			if name == "{@ test @}":
+				param = value
+				break

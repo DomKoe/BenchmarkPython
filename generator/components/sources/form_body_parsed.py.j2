@@ -1,0 +1,9 @@
+---
+{controllable: true, send: form, cannot_carry: [structure]}
+---
+		RESPONSE = ""
+
+		import urllib.parse
+
+		fields = urllib.parse.parse_qs(request.get_data(as_text=True))
+		param = fields.get("{@ test @}", [""])[0]

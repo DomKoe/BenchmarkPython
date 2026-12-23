@@ -1,0 +1,8 @@
+---
+{controllable: true, send: form, cannot_carry: [structure]}
+---
+		RESPONSE = ""
+
+		param = request.values.get("{@ test @}")
+		if not param:
+			param = ""

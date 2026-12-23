@@ -1,0 +1,10 @@
+---
+{controllable: true, send: header, cannot_carry: [structure], cross_site: false}
+---
+		RESPONSE = ""
+
+		param = ""
+		for name, value in request.headers:
+			if name.lower() == "{@ test|lower @}":
+				param = value
+				break
