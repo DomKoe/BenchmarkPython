@@ -1764,3 +1764,15 @@ BenchmarkTest01762,trustbound,false,501
 BenchmarkTest01763,ldapi,false,90
 BenchmarkTest01764,redirect,false,601
 BenchmarkTest01765,cmdi,false,78
+BenchmarkTest01766,securecookie,true,614
+BenchmarkTest01767,securecookie,true,614
+BenchmarkTest01768,securecookie,true,614
+BenchmarkTest01769,securecookie,true,614
+BenchmarkTest01770,securecookie,true,614
+BenchmarkTest01771,securecookie,true,614
+BenchmarkTest01772,securecookie,false,614
+BenchmarkTest01773,securecookie,false,614
+BenchmarkTest01774,securecookie,false,614
+BenchmarkTest01775,securecookie,false,614
+BenchmarkTest01776,securecookie,false,614
+BenchmarkTest01777,securecookie,false,614

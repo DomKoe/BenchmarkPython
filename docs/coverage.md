@@ -8,7 +8,7 @@ it is more than one. A combination that is not listed has no case.
 
 ## extended
 
-1765 cases, 1763 distinct combinations of source, flow and sink; 47 sources, 48 flows, 130 sinks.
+1777 cases, 1775 distinct combinations of source, flow and sink; 47 sources, 48 flows, 130 sinks.
 
 | Sink | Source | Flows |
 |---|---|---|
@@ -545,33 +545,41 @@ it is more than one. A combination that is not listed has no case.
 | `cookie_insecure` | `args` | `assign`, `config_read_safe`, `config_read_tainted`, `esapi_escape` |
 | `cookie_insecure` | `args_getlist` | `base64_round_trip` |
 | `cookie_insecure` | `cookie` | `always_true_condition`, `direct`, `esapi_escape`, `html_escape` |
+| `cookie_insecure` | `form` | `async_await` |
 | `cookie_insecure` | `form_getlist` | `async_await`, `direct` |
 | `cookie_insecure` | `header` | `class_field`, `split_first_word` |
 | `cookie_insecure` | `header_getlist` | `if_constant_safe`, `thing_factory` |
 | `cookie_insecure` | `header_name` | `copy_before_append`, `match_safe`, `ternary_constant_tainted` |
 | `cookie_insecure` | `path_segment` | `list_pop_safe`, `not_in_condition`, `split_first_word`, `superstring_slice` |
-| `cookie_insecure` | `query_string` | `function_relay`, `html_escape`, `list_pop_safe` |
+| `cookie_insecure` | `query_string` | `decorator_relay`, `function_relay`, `html_escape`, `list_pop_safe` |
+| `cookie_insecure` | `referer` | `function_relay` |
 | `cookie_insecure` | `wrapper_form` | `module_relay`, `ternary_constant_safe` |
 | `cookie_insecure` | `wrapper_query` | `html_escape`, `ternary_constant_safe` |
 | `cookie_secure` | `args` | `direct`, `module_relay`, `split_first_word` |
 | `cookie_secure` | `args_getlist` | `append_suffix`, `html_escape`, `match_tainted`, `not_in_condition`, `split_first_word`, `ternary_constant_tainted` |
 | `cookie_secure` | `cookie` | `async_await` |
 | `cookie_secure` | `form` | `class_field` |
-| `cookie_secure` | `form_key_name` | `if_constant_safe`, `not_in_condition`, `ternary_constant_safe` |
+| `cookie_secure` | `form_key_name` | `decorator_relay`, `if_constant_safe`, `not_in_condition`, `ternary_constant_safe` |
 | `cookie_secure` | `header` | `function_relay` |
 | `cookie_secure` | `header_getlist` | `list_pop_tainted`, `not_in_condition` |
 | `cookie_secure` | `header_name` | `markupsafe_escape` |
 | `cookie_secure` | `path_segment` | `copy_before_append`, `dict_read_tainted` |
-| `cookie_secure` | `wrapper_form` | `ternary_constant_tainted` |
+| `cookie_secure` | `wrapper_form` | `module_relay`, `ternary_constant_tainted` |
 | `cookie_secure` | `wrapper_query` | `dict_read_tainted` |
+| `cookie_secure` | `wsgi_environ_param` | `async_await` |
 | `cookie_secure_omitted` | `args` | `if_constant_safe` |
 | `cookie_secure_omitted` | `cookie` | `ternary_constant_tainted` |
-| `cookie_secure_omitted` | `upload_param` | `module_relay` |
+| `cookie_secure_omitted` | `header_items_loop` | `generator_relay` |
+| `cookie_secure_omitted` | `path_segment` | `closure_relay` |
+| `cookie_secure_omitted` | `upload_param` | `class_field`, `module_relay` |
 | `cookie_secure_omitted` | `wsgi_environ_param` | `thing_factory` |
+| `cookie_simplecookie_secure` | `args_getlist` | `generator_relay` |
 | `cookie_simplecookie_secure` | `form_getlist` | `assign` |
+| `cookie_simplecookie_secure` | `json_body_param` | `module_relay` |
 | `cookie_simplecookie_secure` | `path_segment` | `dict_read_tainted` |
 | `cookie_simplecookie_secure` | `query_string` | `base64_round_trip` |
 | `cookie_simplecookie_secure` | `raw_stream` | `direct` |
+| `cookie_simplecookie_secure` | `referer_getlist` | `class_field` |
 | `sqli_backslash_quotes` | `args` | `closure_relay` |
 | `sqli_backslash_quotes` | `args_getlist` | `assign` |
 | `sqli_backslash_quotes` | `form` | `hex_round_trip` |
