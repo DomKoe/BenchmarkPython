@@ -1,6 +1,6 @@
 # The image verify/crawl.sh runs: the public BenchmarkUtils crawler, built from
 # a pinned commit, next to the applications. The network is used here only.
-FROM maven:3.9-eclipse-temurin-17 AS utils
+FROM maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584 AS utils
 ARG COMMIT=347a6689dcdd784397ca862a25b6b10fe1c37947
 RUN mkdir /src \
 	&& curl -fsSL "https://github.com/OWASP-Benchmark/BenchmarkUtils/archive/$COMMIT.tar.gz" \
@@ -11,7 +11,7 @@ RUN mvn -B -q -DskipTests -Dspotless.apply.skip=true -Dspotless.check.skip=true 
 	&& cp plugin/target/dependency/*.jar /crawler/ \
 	&& cp plugin/target/benchmarkutils.jar /crawler/
 
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
 COPY --from=utils /opt/java/openjdk /opt/java
 COPY --from=utils /crawler /opt/crawler
 COPY requirements.txt /tmp/requirements.txt

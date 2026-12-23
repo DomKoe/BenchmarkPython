@@ -62,7 +62,7 @@ A case is vulnerable when the sink is unsafe, the client controls the value, the
 
 ## Setup
 
-Requires Python 3.12 or newer. `requirements.txt` holds what the application needs; `requirements-tools.txt` adds the analysis tools.
+Requires Python 3.12 or newer. `requirements.txt` holds what the application needs. `requirements-tools.txt` holds the analysis tools: install it in a virtual environment of its own, because it needs an older `h11`.
 
 To check that the committed files match the generator, and to run the tests:
 
@@ -122,7 +122,7 @@ The same kinds of flaw in a second framework: 297 cases from 10001 in `testcode_
 python app_fastapi.py
 ```
 
-It serves `https://localhost:8443/benchmark/fastapi-sqli-Index.html` (and the other categories) on loopback only, with a certificate made for that run, so a browser warns about it. The Flask application uses the same port: run one at a time. `h11` is held at 0.14.0 because the `mitmproxy` in `requirements-tools.txt` allows no newer one; that version has a request smuggling flaw behind a proxy ([CVE-2025-43859](https://github.com/advisories/GHSA-vqfr-h8mv-ghfj)). `verify/run.sh` also uses it, under the pinned uvicorn, to serve the app on loopback inside a container without network access.
+It serves `https://localhost:8443/benchmark/fastapi-sqli-Index.html` (and the other categories) on loopback only, with a certificate made for that run, so a browser warns about it. The Flask application uses the same port: run one at a time. `verify/run.sh` also serves it with the pinned uvicorn, on loopback inside a container without network access.
 
 `verify/run.sh` checks the labels in process through Starlette's test client, and again against the app served by uvicorn on loopback inside its container.
 
