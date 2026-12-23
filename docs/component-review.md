@@ -136,6 +136,17 @@ same handler (unescaped output, for example) is not scored.
 | `ternary_constant_safe` | taint: drops | holds | The sink gets a constant. No safe-labelled pair with any flow was exploited through it (pairs); the boundary flows are also tested with many values. |
 | `ternary_constant_tainted` | taint: preserves | holds | Returns the same object for lists, objects and booleans (test). |
 | `thing_factory` | taint: preserves, cannot_carry: [structure] | corrected | Configured to build `Thing2`, which adds the value to a string and so raises on a list or object: added `cannot_carry: [structure]` (test). |
+| `closure_discard` | taint: drops | holds | The closure captures the value and returns the other one. |
+| `closure_relay` | taint: preserves | holds | A closure returns the captured value. |
+| `comprehension_discard` | taint: drops | holds | A comprehension filters for the other entry. |
+| `comprehension_relay` | taint: preserves | holds | A comprehension filters for the entry that holds the value. |
+| `context_manager_relay` | taint: preserves | holds | A context manager that yields what it was given. |
+| `decorator_relay` | taint: preserves | holds | A decorator that only forwards its arguments. |
+| `generator_discard` | taint: drops | holds | The generator stops before the value is produced. |
+| `generator_relay` | taint: preserves | holds | The second value of a generator is read. |
+| `hex_round_trip` | taint: preserves, cannot_carry: [structure] | holds | Hex encoding and back; an object has no `encode`. |
+| `queue_discard` | taint: drops | holds | Only the first value is taken from the queue. |
+| `queue_relay` | taint: preserves | holds | The second value taken from a queue. |
 
 ## Sinks
 

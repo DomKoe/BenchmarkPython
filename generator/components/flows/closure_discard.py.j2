@@ -1,0 +1,9 @@
+---
+{taint: drops}
+---
+		def capture(value, other):
+			def read():
+				return other
+			return read
+		
+		bar = capture(param, 'safe')()

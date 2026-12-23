@@ -462,3 +462,66 @@ text: act like this is conf data', params: {flow0: '65823'}, header: added}
 - {number: 1673, group: xss-00, source: form, flow: direct, sink: xss_unquoted_attribute, page: checkbox_form, default: SafeText, params: {}, header: added}
 - {number: 1674, group: xss-00, source: form_key_name, flow: match_safe, sink: xss_unquoted_attribute, page: ajax_parameter_name, default: SafeText, params: {}, header: added}
 - {number: 1675, group: xss-00, source: header, flow: config_read_safe, sink: xss_unquoted_attribute, page: ajax_header, default: SafeText, params: {flow0: '46586'}, header: added}
+- {number: 1676, group: ldapi-00, source: form, flow: generator_relay, sink: ldapi_escape_parentheses, page: select_form, default: 'Ms Bar', params: {}, header: added}
+- {number: 1677, group: xss-00, source: args, flow: generator_relay, sink: xss_concat, page: login_form_get, default: SafeText, params: {}, header: added}
+- {number: 1678, group: sqli-00, source: args_getlist, flow: generator_relay, sink: sqli_string_format, page: login_form_get, default: bar, params: {}, header: added}
+- {number: 1679, group: xxe-00, source: form_getlist, flow: generator_relay, sink: xxe_system_keyword_refused, page: product_form, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
+- {number: 1680, group: trustbound-00, source: wrapper_form, flow: generator_relay, sink: trust_session_update, page: checkbox_form, default: 'my-user-id', params: {}, header: added}
+- {number: 1681, group: cmdi-00, source: form_getlist, flow: generator_relay, sink: cmdi_quote_word, page: ajax_parameter, default: ECHOOO, params: {}, header: added}
+- {number: 1682, group: deserialization-00, source: wrapper_form, flow: generator_discard, sink: deser_pickle_module_denylist, page: select_form, default: 'text: safe data', params: {}, header: added}
+- {number: 1683, group: codeinj-00, source: args_getlist, flow: generator_discard, sink: codeinj_eval, page: login_form_get, default: '''RESPONSE += \''ECHOOO\''''', params: {}, header: added}
+- {number: 1684, group: redirect-00, source: form, flow: generator_discard, sink: redirect_prefix_check, page: select_form, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1685, group: pathtraver-00, source: args, flow: generator_discard, sink: path_os_path_exists, page: login_form_get, default: FileName, params: {}, header: added}
+- {number: 1686, group: xpathi-00, source: args_getlist, flow: generator_discard, sink: xpath_elementpath_fstring, page: login_form_get, default: '2222', params: {}, header: added}
+- {number: 1687, group: deserialization-00, source: form, flow: closure_relay, sink: deser_yaml_load, page: select_form, default: 'text: safe data', params: {}, header: added}
+- {number: 1688, group: cmdi-00, source: form_getlist, flow: closure_relay, sink: cmdi_arg_list, page: ajax_parameter, default: ECHOOO, params: {}, header: added}
+- {number: 1689, group: sqli-00, source: args, flow: closure_relay, sink: sqli_backslash_quotes, page: login_form_get, default: bar, params: {}, header: added}
+- {number: 1690, group: ldapi-00, source: wrapper_form, flow: closure_relay, sink: ldapi_uid_filter, page: ajax_parameter, default: 'Ms Bar', params: {}, header: added}
+- {number: 1691, group: xxe-00, source: wrapper_form, flow: closure_relay, sink: xxe_lxml_no_entities, page: checkbox_form, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
+- {number: 1692, group: codeinj-00, source: form, flow: closure_relay, sink: codeinj_ast_literal_eval, page: product_form, default: '''RESPONSE += \''ECHOOO\''''', params: {}, header: added}
+- {number: 1693, group: xpathi-00, source: form_getlist, flow: closure_discard, sink: xpath_lxml_double_quotes_removed, page: checkbox_form, default: '2222', params: {}, header: added}
+- {number: 1694, group: xss-00, source: args, flow: closure_discard, sink: xss_fstring, page: login_form_get, default: SafeText, params: {}, header: added}
+- {number: 1695, group: pathtraver-00, source: args_getlist, flow: closure_discard, sink: path_pathlib_read, page: login_form_get, default: FileName, params: {sink0: '1000'}, header: added}
+- {number: 1696, group: redirect-00, source: args_getlist, flow: closure_discard, sink: redirect_direct, page: login_form_get, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1697, group: trustbound-00, source: args, flow: queue_relay, sink: trust_session_value, page: login_form_get, default: 'my-user-id', params: {}, header: added}
+- {number: 1698, group: deserialization-00, source: form, flow: queue_relay, sink: deser_pickle_loads, page: select_form, default: 'text: safe data', params: {}, header: added}
+- {number: 1699, group: codeinj-00, source: wrapper_form, flow: queue_relay, sink: codeinj_exec, page: email_password_form, default: '''ECHOOO''', params: {}, header: added}
+- {number: 1700, group: pathtraver-00, source: form_getlist, flow: queue_relay, sink: path_with_open_write, page: product_form, default: FileName, params: {}, header: added}
+- {number: 1701, group: redirect-00, source: wrapper_form, flow: queue_relay, sink: redirect_target_map, page: checkbox_form, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1702, group: xxe-00, source: args, flow: queue_relay, sink: xxe_elementtree, page: login_form_get, default: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+	<test xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="test.xsd">Hello from Venus</test>', params: {}, header: added}
+- {number: 1703, group: trustbound-00, source: args_getlist, flow: queue_discard, sink: trust_session_html, page: login_form_get, default: 'my-user-id', params: {}, header: added}
+- {number: 1704, group: xpathi-00, source: form, flow: queue_discard, sink: xpath_lxml_compiled, page: product_form, default: '2222', params: {}, header: added}
+- {number: 1705, group: xss-00, source: form_getlist, flow: queue_discard, sink: xss_str_format, page: product_form, default: SafeText, params: {}, header: added}
+- {number: 1706, group: ldapi-00, source: form, flow: queue_discard, sink: ldapi_dn_escape_filter, page: select_form, default: 'Ms Bar', params: {}, header: added}
+- {number: 1707, group: sqli-00, source: args_getlist, flow: comprehension_relay, sink: sqli_numeric_quotes, page: login_form_get, default: bar, params: {}, header: added}
+- {number: 1708, group: cmdi-00, source: wrapper_form, flow: comprehension_relay, sink: cmdi_quote_nested, page: email_password_form, default: ECHOOO, params: {}, header: added}
+- {number: 1709, group: xss-00, source: args, flow: comprehension_relay, sink: xss_percent_format, page: login_form_get, default: SafeText, params: {}, header: added}
+- {number: 1710, group: pathtraver-00, source: form_getlist, flow: comprehension_relay, sink: path_codecs_open, page: product_form, default: FileName, params: {}, header: added}
+- {number: 1711, group: ldapi-00, source: args, flow: comprehension_relay, sink: ldapi_hex_every_byte, page: login_form_get, default: 'Ms Bar', params: {}, header: added}
+- {number: 1712, group: xpathi-00, source: form_getlist, flow: comprehension_relay, sink: xpath_elementpath_apostrophe_check, page: checkbox_form, default: '2222', params: {}, header: added}
+- {number: 1713, group: codeinj-00, source: form, flow: comprehension_discard, sink: codeinj_eval_no_builtins, page: product_form, default: '''RESPONSE += \''ECHOOO\''''', params: {}, header: added}
+- {number: 1714, group: deserialization-00, source: wrapper_form, flow: comprehension_discard, sink: deser_pickle_module_denylist, page: select_form, default: 'text: safe data', params: {}, header: added}
+- {number: 1715, group: redirect-00, source: args_getlist, flow: comprehension_discard, sink: redirect_leading_slash, page: login_form_get, default: 'http://localhost:5000/', params: {}, header: added}
+- {number: 1716, group: trustbound-00, source: form_getlist, flow: comprehension_discard, sink: trust_session_key, page: email_password_form, default: 'my-user-id', params: {sink0: '1000'}, header: added}
+- {number: 1717, group: xxe-00, source: args, flow: decorator_relay, sink: xxe_external_entities_on, page: login_form_get, default: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+	<test xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="test.xsd">Hello from Venus</test>', params: {}, header: added}
+- {number: 1718, group: cmdi-00, source: wrapper_form, flow: decorator_relay, sink: cmdi_semicolon_denylist, page: email_password_form, default: ECHOOO, params: {}, header: added}
+- {number: 1719, group: sqli-00, source: args_getlist, flow: decorator_relay, sink: sqli_string_format, page: login_form_get, default: bar, params: {}, header: added}
+- {number: 1720, group: codeinj-00, source: form, flow: decorator_relay, sink: codeinj_eval, page: product_form, default: '''RESPONSE += \''ECHOOO\''''', params: {}, header: added}
+- {number: 1721, group: redirect-00, source: form_getlist, flow: decorator_relay, sink: redirect_allowlist, page: ajax_parameter, default: /benchmark/, params: {}, header: added}
+- {number: 1722, group: trustbound-00, source: args_getlist, flow: decorator_relay, sink: trust_allowlisted_value, page: login_form_get, default: 'my-user-id', params: {}, header: added}
+- {number: 1723, group: deserialization-00, source: form, flow: context_manager_relay, sink: deser_pickle_loads, page: select_form, default: 'text: safe data', params: {}, header: added}
+- {number: 1724, group: xpathi-00, source: wrapper_form, flow: context_manager_relay, sink: xpath_lxml_stringio, page: ajax_parameter, default: '2222', params: {}, header: added}
+- {number: 1725, group: cmdi-00, source: args, flow: context_manager_relay, sink: cmdi_shell_string, page: login_form_get, default: ECHOOO, params: {}, header: added}
+- {number: 1726, group: ldapi-00, source: wrapper_form, flow: context_manager_relay, sink: ldapi_compound_filter_alt, page: ajax_parameter, default: 'Ms Bar', params: {}, header: added}
+- {number: 1727, group: xss-00, source: form, flow: context_manager_relay, sink: xss_autoescaped_template, page: checkbox_form, default: SafeText, params: {}, header: added}
+- {number: 1728, group: sqli-00, source: args, flow: context_manager_relay, sink: sqli_column_map, page: login_form_get, default: bar, params: {}, header: added}
+- {number: 1729, group: xxe-00, source: form_getlist, flow: hex_round_trip, sink: xxe_lxml_resolve_entities, page: product_form, default: '<?xml version="1.0" encoding="UTF-8"?><test>Hello from Venus</test>', params: {}, header: added}
+- {number: 1730, group: pathtraver-00, source: args_getlist, flow: hex_round_trip, sink: path_dotdot_removed_once, page: login_form_get, default: FileName, params: {sink0: '1000'}, header: added}
+- {number: 1731, group: trustbound-00, source: args, flow: hex_round_trip, sink: trust_session_history, page: login_form_get, default: 'my-user-id', params: {}, header: added}
+- {number: 1732, group: sqli-00, source: form, flow: hex_round_trip, sink: sqli_backslash_quotes, page: select_form, default: bar, params: {}, header: added}
+- {number: 1733, group: deserialization-00, source: wrapper_form, flow: hex_round_trip, sink: deser_yaml_safe_load, page: select_form, default: 'text: safe data', params: {}, header: added}
+- {number: 1734, group: xss-00, source: args_getlist, flow: hex_round_trip, sink: xss_header_value, page: login_form_get, default: SafeText, params: {}, header: added}

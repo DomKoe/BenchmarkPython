@@ -1,0 +1,10 @@
+---
+{taint: preserves}
+---
+		def produced():
+			yield 'safe'
+			yield param
+		
+		values = produced()
+		next(values)
+		bar = next(values)

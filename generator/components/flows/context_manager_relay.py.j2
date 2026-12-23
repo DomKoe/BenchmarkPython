@@ -1,0 +1,11 @@
+---
+{taint: preserves}
+---
+		import contextlib
+		
+		@contextlib.contextmanager
+		def held(value):
+			yield value
+		
+		with held(param) as kept:
+			bar = kept
