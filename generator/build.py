@@ -24,6 +24,7 @@ def layout(release):
     return {'testcode': f'testcode_{suite}' if suite else 'testcode',
             'crawler': f"data/benchmark-crawler-{suite or 'http'}.xml",
             'openapi': f'data/openapi-{suite}.yaml' if suite else 'data/openapi.yaml',
+            'metadata': f"data/case-metadata{f'-{suite}' if suite else ''}.csv",
             'results': f'expectedresults-{infix}{version}.csv'}
 
 
@@ -89,6 +90,7 @@ def build(manifest, library=None):
     template, index_prefix = ((f'module-{framework}.py.j2', f'{framework}-') if framework
                             else ('module.py.j2', ''))
     files, crawler, openapi, results, index = {}, [], [], [], {}
+    metadata = ['case,source,flow,sink\n']
     for case in sorted(cases, key=lambda c: c.number):
         check_pairing(case, library)
         sink = library.get('sinks', case.sink).meta
@@ -120,6 +122,7 @@ def build(manifest, library=None):
         openapi.append(openapi_entry)
         results.append(f"{case.name},{category},{str(label(case, library, rule)).lower()},"
                        f"{categories[category]['cwe']}\n")
+        metadata.append(f'{case.name},{case.source},{case.flow},{case.sink}\n')
         query = library.get('sources', case.source).meta.get('index_query', True)
         link = f'{case.group}/{case.name}' + (f'.html?{case.name}=SafeText' if query else '')
         index.setdefault(category, []).append(f"<li><a href='{link}'>{case.name}</a></li>\n")
@@ -132,6 +135,7 @@ def build(manifest, library=None):
         _template('crawler.xml.j2'), {**release, 'entries': ''.join(crawler)})
     files[paths['openapi']] = render_text(
         _template('openapi.yaml.j2'), {**release, 'entries': ''.join(openapi)})
+    files[paths['metadata']] = ''.join(metadata)
     files[results_name(release)] = (
         '# test name, category, real vulnerability, cwe, Benchmark version: '
         f"{release['version']}, {release['date']}\n" + ''.join(results))
