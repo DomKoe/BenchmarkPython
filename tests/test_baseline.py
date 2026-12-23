@@ -58,8 +58,10 @@ def built():
 
 
 def test_baseline_reproduces_every_artefact(built):
+    # The metadata is an addition: the tagged source has no such file.
     differing = [path for path, content in built.items()
-                 if meaning(path, content) != meaning(path, original(path))]
+                 if not path.startswith('data/case-metadata')
+                 and meaning(path, content) != meaning(path, original(path))]
     assert differing == []
 
 
