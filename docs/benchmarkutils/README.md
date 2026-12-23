@@ -1,7 +1,7 @@
 # Scoring the experimental suite
 
 The experimental suite has three categories that BenchmarkUtils, the scorer,
-does not define: `ssrf` (CWE 918), `ssti` (CWE 1336), `nosqli` (CWE 943) and `loginjection` (CWE 117).
+does not define: `ssrf` (CWE 918), `ssti` (CWE 1336), `nosqli` (CWE 943) `loginjection` (CWE 117) and `csvi` (CWE 1236).
 An unknown category id stops the score calculation, so these cases are kept in
 their own expected results file, `expectedresults-experimental-0.1.csv`.
 

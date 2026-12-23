@@ -1,0 +1,14 @@
+---
+# The CSV module quotes separators and leaves formulas as they are.
+category: csvi
+safety: unsafe
+---
+		import csv
+		import io
+		import flask
+
+		entry = str({@ value @})
+		output = io.StringIO()
+		csv.writer(output).writerow(['name', entry])
+
+		return flask.Response(output.getvalue(), mimetype='text/csv')

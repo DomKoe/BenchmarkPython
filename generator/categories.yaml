@@ -270,6 +270,21 @@ loginjection:
     - "x\nPROBE-entry\n"
   shapes: [["x\nPROBE-entry"], {a: "x\nPROBE-entry"}, null, true, 5]
 
+csvi:
+  probe: {payload: '=PROBE+1', benign: User01, check: csv, expect: PROBE}
+  cwe: 1236
+  title: OWASP Benchmark CSV Formula Injection Test Case Index
+  attacks:
+    - '=PROBE+1'
+    - '+PROBE+1'
+    - '-PROBE+1'
+    - '@PROBE(1)'
+    - "\t=PROBE+1"
+    - '=HYPERLINK("PROBE")'
+    - '=PROBE,1'
+    - "=PROBE\n1"
+  shapes: [['=PROBE+1'], {a: '=PROBE+1'}, null, true, 5]
+
 nosqli:
   probe: {payload: '{"$ne":null}', benign: User01, check: body, expect: User02}
   cwe: 943

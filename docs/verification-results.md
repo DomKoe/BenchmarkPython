@@ -62,13 +62,13 @@ Safe because the sink rejects every input
 
 ## Experimental suite 0.1
 
-`ssrf`, `ssti`, `nosqli` and `loginjection`, verified in the same run and gated
-on its own list. A verifiable safe case is sent further attacks besides the
-probe, and any that works contradicts it.
+`ssrf`, `ssti`, `nosqli`, `loginjection` and `csvi`, verified in the same run
+and gated on its own list. A verifiable safe case is sent further attacks
+besides the probe, and any that works contradicts it.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 161 |
+| Confirmed | 201 |
 | Contradicted | 0 |
 | Not verifiable | 0 |
 
@@ -127,7 +127,7 @@ the run.
 | Suite | Cases compared | Confirmed | Not verifiable |
 |---|---|---|---|
 | extended | 1,776 | 1,769 | 7 |
-| experimental | 161 | 161 | 0 |
+| experimental | 201 | 201 | 0 |
 | fastapi | 356 | 356 | 0 |
 
 Not probed: 00657.

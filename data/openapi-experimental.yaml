@@ -3428,3 +3428,849 @@ paths:
             text/html: {}
     x-uiTemplate: UI_HTML_get_01.code
 
+  /csvi-00/BenchmarkTest05162:
+    post:
+      operationId: dopost_5162
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                productID:
+                  type: string
+                secure:
+                  type: string
+                foo:
+                  type: string
+                BenchmarkTest05162:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_02.code
+
+  /csvi-00/BenchmarkTest05163:
+    get:
+      operationId: doget_5163
+      parameters:
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: BenchmarkTest05163
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_01.code
+
+  /csvi-00/BenchmarkTest05164:
+    post:
+      operationId: dopost_5164
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05164:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterMap.code
+
+  /csvi-00/BenchmarkTest05165:
+    get:
+      operationId: doget_5165
+      parameters:
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: BenchmarkTest05165
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_01.code
+
+  /csvi-00/BenchmarkTest05166:
+    post:
+      operationId: doheader_5166
+      parameters:
+      - in: header
+        name: BenchmarkTest05166
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /csvi-00/BenchmarkTest05167:
+    post:
+      operationId: dojson_5167
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05167:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /csvi-00/BenchmarkTest05168:
+    post:
+      operationId: dopost_5168
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05168:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterMap.code
+
+  /csvi-00/BenchmarkTest05169:
+    get:
+      operationId: doget_5169
+      parameters:
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: BenchmarkTest05169
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_01.code
+
+  /csvi-00/BenchmarkTest05170:
+    post:
+      operationId: dopost_5170
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05170:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterMap.code
+
+  /csvi-00/BenchmarkTest05171:
+    post:
+      operationId: dopost_5171
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05171:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterMap.code
+
+  /csvi-00/BenchmarkTest05172:
+    post:
+      operationId: docookie_5172
+      parameters:
+      - in: cookie
+        name: BenchmarkTest05172
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getCookies.code
+
+  /csvi-00/BenchmarkTest05173:
+    post:
+      operationId: dojson_5173
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05173:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /csvi-00/BenchmarkTest05174:
+    post:
+      operationId: dopost_5174
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                productID:
+                  type: string
+                secure:
+                  type: string
+                foo:
+                  type: string
+                BenchmarkTest05174:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_02.code
+
+  /csvi-00/BenchmarkTest05175:
+    get:
+      operationId: doget_5175
+      parameters:
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: BenchmarkTest05175
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_01.code
+
+  /csvi-00/BenchmarkTest05176:
+    post:
+      operationId: dopost_5176
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05176:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterMap.code
+
+  /csvi-00/BenchmarkTest05177:
+    post:
+      operationId: dopost_5177
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05177:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterMap.code
+
+  /csvi-00/BenchmarkTest05178:
+    post:
+      operationId: doheader_5178
+      parameters:
+      - in: header
+        name: BenchmarkTest05178
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /csvi-00/BenchmarkTest05179:
+    post:
+      operationId: docookie_5179
+      parameters:
+      - in: cookie
+        name: BenchmarkTest05179
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getCookies.code
+
+  /csvi-00/BenchmarkTest05180:
+    get:
+      operationId: doget_5180
+      parameters:
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: BenchmarkTest05180
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_01.code
+
+  /csvi-00/BenchmarkTest05181:
+    get:
+      operationId: doget_5181
+      parameters:
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: BenchmarkTest05181
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_01.code
+
+  /csvi-00/BenchmarkTest05182:
+    post:
+      operationId: dopost_5182
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                productID:
+                  type: string
+                secure:
+                  type: string
+                foo:
+                  type: string
+                BenchmarkTest05182:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_02.code
+
+  /csvi-00/BenchmarkTest05183:
+    post:
+      operationId: dopost_5183
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05183:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterMap.code
+
+  /csvi-00/BenchmarkTest05184:
+    post:
+      operationId: dojson_5184
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05184:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /csvi-00/BenchmarkTest05185:
+    post:
+      operationId: docookie_5185
+      parameters:
+      - in: cookie
+        name: BenchmarkTest05185
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getCookies.code
+
+  /csvi-00/BenchmarkTest05186:
+    post:
+      operationId: dojson_5186
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05186:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /csvi-00/BenchmarkTest05187:
+    post:
+      operationId: dojson_5187
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05187:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /csvi-00/BenchmarkTest05188:
+    post:
+      operationId: doheader_5188
+      parameters:
+      - in: header
+        name: BenchmarkTest05188
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /csvi-00/BenchmarkTest05189:
+    post:
+      operationId: dopost_5189
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                productID:
+                  type: string
+                secure:
+                  type: string
+                foo:
+                  type: string
+                BenchmarkTest05189:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_02.code
+
+  /csvi-00/BenchmarkTest05190:
+    post:
+      operationId: dojson_5190
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05190:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /csvi-00/BenchmarkTest05191:
+    post:
+      operationId: dojson_5191
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05191:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /csvi-00/BenchmarkTest05192:
+    post:
+      operationId: docookie_5192
+      parameters:
+      - in: cookie
+        name: BenchmarkTest05192
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getCookies.code
+
+  /csvi-00/BenchmarkTest05193:
+    post:
+      operationId: dopost_5193
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05193:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterMap.code
+
+  /csvi-00/BenchmarkTest05194:
+    post:
+      operationId: dojson_5194
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05194:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /csvi-00/BenchmarkTest05195:
+    post:
+      operationId: dojson_5195
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05195:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /csvi-00/BenchmarkTest05196:
+    get:
+      operationId: doget_5196
+      parameters:
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: BenchmarkTest05196
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_01.code
+
+  /csvi-00/BenchmarkTest05197:
+    get:
+      operationId: doget_5197
+      parameters:
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: BenchmarkTest05197
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_01.code
+
+  /csvi-00/BenchmarkTest05198:
+    post:
+      operationId: dojson_5198
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05198:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /csvi-00/BenchmarkTest05199:
+    post:
+      operationId: doheader_5199
+      parameters:
+      - in: header
+        name: BenchmarkTest05199
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /csvi-00/BenchmarkTest05200:
+    post:
+      operationId: dojson_5200
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest05200:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /csvi-00/BenchmarkTest05201:
+    post:
+      operationId: dopost_5201
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                productID:
+                  type: string
+                secure:
+                  type: string
+                foo:
+                  type: string
+                BenchmarkTest05201:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_02.code
+

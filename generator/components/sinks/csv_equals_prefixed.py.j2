@@ -1,0 +1,17 @@
+---
+# "+", "-" and "@" start a formula too.
+category: csvi
+safety: unsafe
+probe: {payload: '+PROBE+1'}
+---
+		import csv
+		import io
+		import flask
+
+		entry = str({@ value @})
+		if entry.startswith('='):
+			entry = "'" + entry
+		output = io.StringIO()
+		csv.writer(output).writerow(['name', entry])
+
+		return flask.Response(output.getvalue(), mimetype='text/csv')

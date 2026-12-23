@@ -335,6 +335,14 @@ same handler (unescaped output, for example) is not scored.
 | `log_breaks_replaced` | safety: safe | holds | With the replacement removed, an attack works. |
 | `log_unicode_escape` | safety: safe | holds | With the encoding removed, an attack works. |
 | `log_json_encoded` | safety: safe | holds | With the encoding removed, an attack works. |
+| `csv_writer_plain` | safety: unsafe | holds | The writer quotes separators; a formula stays. |
+| `csv_quote_all` | safety: unsafe | holds | Quoting does not stop a formula. |
+| `csv_equals_prefixed` | safety: unsafe | holds | `+` gets through. `=` is marked as text. |
+| `csv_equals_stripped` | safety: unsafe | holds | `+` gets through. Leading `=` is removed. |
+| `csv_apostrophe_prefix` | safety: safe | holds | With the prefix removed, an attack works. |
+| `csv_always_prefixed` | safety: safe | holds | With the prefix removed, an attack works. |
+| `csv_labelled_cell` | safety: safe | holds | With the fixed text removed, an attack works. |
+| `csv_alphanumeric_only` | safety: safe | holds | With the check removed, an attack works. |
 
 ## Handlers and helpers
 

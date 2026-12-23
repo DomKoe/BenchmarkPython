@@ -1120,10 +1120,49 @@ it is more than one. A combination that is not listed has no case.
 
 ## experimental
 
-161 cases, 161 distinct combinations of source, flow and sink; 9 sources, 40 flows, 41 sinks.
+201 cases, 201 distinct combinations of source, flow and sink; 9 sources, 43 flows, 49 sinks.
 
 | Sink | Source | Flows |
 |---|---|---|
+| `csv_alphanumeric_only` | `form_getlist` | `match_tainted` |
+| `csv_alphanumeric_only` | `header` | `async_await` |
+| `csv_alphanumeric_only` | `json_body` | `none` |
+| `csv_alphanumeric_only` | `json_body_param` | `assign` |
+| `csv_always_prefixed` | `cookie` | `hex_round_trip` |
+| `csv_always_prefixed` | `json_body` | `none` |
+| `csv_always_prefixed` | `json_body_param` | `assign` |
+| `csv_always_prefixed` | `wrapper_form` | `config_read_tainted` |
+| `csv_apostrophe_prefix` | `form_getlist` | `comprehension_relay` |
+| `csv_apostrophe_prefix` | `header` | `thing_factory` |
+| `csv_apostrophe_prefix` | `json_body` | `none` |
+| `csv_apostrophe_prefix` | `json_body_param` | `assign` |
+| `csv_equals_prefixed` | `args_getlist` | `class_field` |
+| `csv_equals_prefixed` | `cookie` | `if_constant_safe` |
+| `csv_equals_prefixed` | `form` | `not_in_condition` |
+| `csv_equals_prefixed` | `form_getlist` | `direct` |
+| `csv_equals_prefixed` | `header` | `config_read_safe` |
+| `csv_equals_prefixed` | `wrapper_form` | `ternary_constant_tainted` |
+| `csv_equals_stripped` | `args` | `always_true_condition` |
+| `csv_equals_stripped` | `args_getlist` | `list_pop_tainted` |
+| `csv_equals_stripped` | `cookie` | `queue_discard` |
+| `csv_equals_stripped` | `form` | `module_relay` |
+| `csv_equals_stripped` | `form_getlist` | `dict_read_tainted` |
+| `csv_equals_stripped` | `json_body_param` | `comprehension_discard` |
+| `csv_labelled_cell` | `args` | `context_manager_relay` |
+| `csv_labelled_cell` | `args_getlist` | `decorator_relay` |
+| `csv_labelled_cell` | `json_body` | `none` |
+| `csv_labelled_cell` | `json_body_param` | `assign` |
+| `csv_quote_all` | `args` | `generator_relay` |
+| `csv_quote_all` | `cookie` | `closure_discard` |
+| `csv_quote_all` | `form` | `function_relay`, `superstring_slice` |
+| `csv_quote_all` | `json_body_param` | `dict_overwritten_safe` |
+| `csv_quote_all` | `wrapper_form` | `slice_concatenation` |
+| `csv_writer_plain` | `args` | `assign` |
+| `csv_writer_plain` | `args_getlist` | `closure_relay` |
+| `csv_writer_plain` | `form_getlist` | `queue_relay` |
+| `csv_writer_plain` | `header` | `generator_discard` |
+| `csv_writer_plain` | `json_body_param` | `list_pop_safe` |
+| `csv_writer_plain` | `wrapper_form` | `base64_round_trip` |
 | `log_breaks_replaced` | `args_getlist` | `queue_relay` |
 | `log_breaks_replaced` | `cookie` | `closure_relay` |
 | `log_breaks_replaced` | `form` | `generator_relay` |

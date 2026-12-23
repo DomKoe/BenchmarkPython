@@ -1,0 +1,17 @@
+---
+# Only letters and digits reach the cell.
+category: csvi
+safety: safe
+error_text: Rejected
+---
+		import csv
+		import io
+		import flask
+
+		entry = str({@ value @})
+		if not entry.isalnum():
+			return 'Rejected.'
+		output = io.StringIO()
+		csv.writer(output).writerow(['name', entry])
+
+		return flask.Response(output.getvalue(), mimetype='text/csv')
