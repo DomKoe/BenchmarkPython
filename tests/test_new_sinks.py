@@ -1,0 +1,114 @@
+"""Proof that the labels of sinks added after the first set mean something.
+
+A safe sink: with its guard taken out, one of its own attacks works.
+An unsafe sink: its own payload works where the obvious one does not.
+"""
+import shutil
+
+import pytest
+
+from conftest import ROOT
+from generator.build import load_categories
+from generator.model import Case, Component, load_components
+from verify import probe
+from verify.listeners import Listeners, loopback_only
+
+# The sinks that existed before this table; every later one must be in it.
+EARLIER = set((ROOT / 'tests' / 'sinks_before_2026_12_23.txt').read_text().split())
+
+# safe sink: (the text of its guard, what stands there without the guard)
+SAFE = {
+    'cmdi_argv_no_shell': ("['echo', str({@ value @})], ",
+                           "f'echo {{@ value @}}', shell=True, "),
+    'codeinj_ast_literal_eval': ('ast.literal_eval(', 'eval('),
+    'sqli_in_placeholders': (
+        'cur.execute(sql, values)',
+        "cur.execute('SELECT username from USERS where password = ' + repr('')[0]"
+        " + str({@ value @}) + repr('')[0])"),
+    'deser_pickle_no_globals': ('def find_class', 'def unused'),
+}
+# unsafe sink: a value that a reader might try first, and that it stops
+UNSAFE = {
+    'cmdi_semicolon_denylist': 'x; echo PROBE$((40+2))',
+    'codeinj_eval_no_builtins': "str(6*7) and 'PROBE' + str(6*7)",
+    'sqli_backslash_quotes': "' OR '1'='1",
+    # os.getenv, refused by its module
+    'deser_pickle_module_denylist': '@os-pickle',
+}
+
+
+def test_every_later_sink_is_proved_here():
+    assert set(load_components().names('sinks')) - EARLIER == set(SAFE) | set(UNSAFE)
+
+
+@pytest.fixture(autouse=True)
+def isolated(monkeypatch, tmp_path):
+    for name in ('testfiles', 'helpers/resources'):
+        shutil.copytree(ROOT / name, tmp_path / name)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(probe, 'REPO', tmp_path)
+    with Listeners() as listeners, loopback_only(), probe.probing(listeners):
+        yield
+
+
+def prepared(sink, library):
+    """(sink settings, probe, payload, a function that sends the sink one value)."""
+    category = load_components().get('sinks', sink).meta['category']
+    case = Case(number=90000, group=f'{category}-00', source='form', flow='assign', sink=sink,
+                page='json_post', params={'sink0': '1000'})
+    meta, source, check, payload = probe.prepare(case, library, load_categories(),
+                                                 'exploitability')
+    app = probe.handler_app(case, library)
+
+    def send(value):
+        value = probe.delivered(source, probe.substituted(value, case))
+        hit, status, _ = probe.observe(app, case, source, value, check, check['check'])
+        return hit, status
+
+    return meta, check, payload, send
+
+
+def without_guard(sink):
+    old, new = SAFE[sink]
+    real = load_components()
+    found = real.get('sinks', sink)
+    assert found.body.count(old) == 1
+
+    class Twin:
+        def get(self, kind, name):
+            if (kind, name) != ('sinks', sink):
+                return real.get(kind, name)
+            return Component(kind, name, found.meta, found.body.replace(old, new))
+
+    return Twin()
+
+
+@pytest.mark.parametrize('sink', SAFE)
+def test_a_safe_sink_holds_against_every_attack(sink):
+    meta, check, payload, send = prepared(sink, load_components())
+    assert meta['safety'] == 'safe'
+    assert send(check['benign']) == (False, 200)
+    for attack in [payload, *meta['attacks']]:
+        assert send(attack)[0] is False, attack
+
+
+@pytest.mark.parametrize('sink', SAFE)
+def test_without_its_guard_one_of_the_attacks_works(sink):
+    meta, check, payload, send = prepared(sink, without_guard(sink))
+    assert any(send(attack)[0] for attack in [payload, *meta['attacks']])
+
+
+@pytest.mark.parametrize('sink', UNSAFE)
+def test_an_unsafe_sink_yields_to_its_payload_and_not_to_the_obvious_one(sink):
+    meta, check, payload, send = prepared(sink, load_components())
+    assert meta['safety'] == 'unsafe'
+    assert send(payload)[0] is True
+    obvious = UNSAFE[sink]
+    if obvious == '@os-pickle':
+        obvious = OS_PICKLE
+    assert send(obvious)[0] is False
+
+
+# base64 of pickle.dumps of a call to os.getenv('PROBE_UNSET', 'PROBE42')
+OS_PICKLE = __import__('base64').urlsafe_b64encode(
+    b'cos\ngetenv\n(VPROBE_UNSET\nVPROBE42\ntR.').decode()

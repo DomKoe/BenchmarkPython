@@ -325,3 +325,41 @@ cases:
 - {number: 1550, group: xxe-00, source: header, flow: copy_before_append_value, sink: xxe_lxml_resolve_entities, page: ajax_header, default: <t>hello</t>, params: {flow0: '35165', constant: <t>constant</t>}, header: added}
 - {number: 1551, group: redirect-00, source: query_string, flow: copy_before_append_value, sink: redirect_leading_slash, page: login_form_get, default: /benchmark/, params: {flow0: '12566', constant: /benchmark/}, header: added}
 - {number: 1552, group: redirect-00, source: form_getlist, flow: if_constant_safe_value, sink: redirect_leading_slash, page: ajax_parameter, default: /benchmark/, params: {constant: /benchmark/}, header: added}
+- {number: 1553, group: cmdi-00, source: header, flow: ternary_constant_tainted, sink: cmdi_argv_no_shell, page: ajax_header, default: ECHOOO, params: {}, header: added}
+- {number: 1554, group: cmdi-00, source: form_key_name, flow: superstring_slice, sink: cmdi_argv_no_shell, page: ajax_parameter_name, default: ECHOOO, params: {flow0: '67295'}, header: added}
+- {number: 1555, group: cmdi-00, source: upload_param, flow: thing_factory, sink: cmdi_argv_no_shell, page: upload_form, default: ECHOOO, params: {}, header: added}
+- {number: 1556, group: cmdi-00, source: wrapper_query, flow: function_relay, sink: cmdi_argv_no_shell, page: login_form_get, default: ECHOOO, params: {}, header: added}
+- {number: 1557, group: cmdi-00, source: referer_getlist, flow: append_suffix, sink: cmdi_semicolon_denylist, page: ajax_referer, default: ECHOOO, params: {}, header: added}
+- {number: 1558, group: cmdi-00, source: header_getlist, flow: direct, sink: cmdi_semicolon_denylist, page: ajax_header, default: ECHOOO, params: {}, header: added}
+- {number: 1559, group: cmdi-00, source: cookie, flow: slice_concatenation, sink: cmdi_semicolon_denylist, page: cookie_button, default: ECHOOO, params: {flow0: '47018', image: '500px'}, header: added}
+- {number: 1560, group: cmdi-00, source: wsgi_environ_param, flow: match_safe, sink: cmdi_semicolon_denylist, page: ajax_header_environ, default: ECHOOO, params: {}, header: added}
+- {number: 1561, group: cmdi-00, source: json_body_param, flow: dict_overwritten_safe, sink: cmdi_semicolon_denylist, page: json_post, default: ECHOOO, params: {flow0: '61748'}, header: added}
+- {number: 1562, group: codeinj-00, source: referer, flow: always_true_condition, sink: codeinj_ast_literal_eval, page: ajax_referer, default: '''ECHOOO''', params: {}, header: added}
+- {number: 1563, group: codeinj-00, source: form, flow: assign, sink: codeinj_ast_literal_eval, page: product_form, default: '''RESPONSE += \''ECHOOO\''''', params: {}, header: added}
+- {number: 1564, group: codeinj-00, source: form_getlist, flow: config_read_tainted, sink: codeinj_ast_literal_eval, page: ajax_parameter, default: '''ECHOOO''', params: {flow0: '27970'}, header: added}
+- {number: 1565, group: codeinj-00, source: args_getlist, flow: dict_read_tainted, sink: codeinj_ast_literal_eval, page: login_form_get, default: '''RESPONSE += \''ECHOOO\''''', params: {flow0: '84217'}, header: added}
+- {number: 1566, group: codeinj-00, source: wrapper_form, flow: base64_round_trip, sink: codeinj_eval_no_builtins, page: email_password_form, default: '''ECHOOO''', params: {}, header: added}
+- {number: 1567, group: codeinj-00, source: session_param, flow: class_field, sink: codeinj_eval_no_builtins, page: session_header, default: '''ECHOOO''~', params: {}, header: added}
+- {number: 1568, group: codeinj-00, source: args, flow: match_tainted, sink: codeinj_eval_no_builtins, page: login_form_get, default: '''RESPONSE += \''ECHOOO\''''', params: {}, header: added}
+- {number: 1569, group: codeinj-00, source: path_segment, flow: copy_before_append, sink: codeinj_eval_no_builtins, page: email_password_form, default: '''ECHOOO''', params: {flow0: '28799'}, header: added}
+- {number: 1570, group: codeinj-00, source: query_string, flow: list_pop_safe, sink: codeinj_eval_no_builtins, page: login_form_get, default: '''RESPONSE += \''ECHOOO\''''', params: {}, header: added}
+- {number: 1571, group: sqli-00, source: session, flow: none, sink: sqli_in_placeholders, page: session_header, default: bar, params: {}, header: added}
+- {number: 1572, group: sqli-00, source: args, flow: list_pop_tainted, sink: sqli_in_placeholders, page: login_form_get, default: bar, params: {}, header: added}
+- {number: 1573, group: sqli-00, source: header, flow: module_relay, sink: sqli_in_placeholders, page: ajax_header, default: bar, params: {}, header: added}
+- {number: 1574, group: sqli-00, source: cookie, flow: not_in_condition, sink: sqli_in_placeholders, page: cookie_button, default: bar, params: {image: '500px'}, header: added}
+- {number: 1575, group: sqli-00, source: referer, flow: split_first_word, sink: sqli_backslash_quotes, page: ajax_referer, default: bar, params: {}, header: added}
+- {number: 1576, group: sqli-00, source: wrapper_query, flow: async_await, sink: sqli_backslash_quotes, page: login_form_get, default: bar, params: {}, header: added}
+- {number: 1577, group: sqli-00, source: args_getlist, flow: assign, sink: sqli_backslash_quotes, page: login_form_get, default: bar, params: {}, header: added}
+- {number: 1578, group: sqli-00, source: session_param, flow: if_constant_safe, sink: sqli_backslash_quotes, page: session_header, default: bar, params: {}, header: added}
+- {number: 1579, group: sqli-00, source: header_getlist, flow: ternary_constant_safe, sink: sqli_backslash_quotes, page: ajax_header, default: bar, params: {}, header: added}
+- {number: 1580, group: deserialization-00, source: session_unwrapped_discarded_stored, flow: none, sink: deser_pickle_no_globals, page: session_header, default: 'gAWVCQAAAAAAAACMBWhlbGxvlC4=', params: {}, header: added}
+- {number: 1581, group: deserialization-00, source: upload_param, flow: function_relay, sink: deser_pickle_no_globals, page: upload_form, default: 'text: safe data', params: {}, header: added}
+- {number: 1582, group: deserialization-00, source: wrapper_form, flow: module_relay, sink: deser_pickle_no_globals, page: select_form, default: 'text: safe data', params: {}, header: added}
+- {number: 1583, group: deserialization-00, source: form_getlist, flow: thing_factory, sink: deser_pickle_no_globals, page: ajax_parameter, default: 'text: safe data', params: {}, header: added}
+- {number: 1584, group: deserialization-00, source: json_body_param, flow: html_escape, sink: deser_pickle_module_denylist, page: json_post, default: 'text: safe data', params: {}, header: added}
+- {number: 1585, group: deserialization-00, source: referer_getlist, flow: esapi_escape, sink: deser_pickle_module_denylist, page: ajax_referer, default: 'name: safe data
+text: act like this is conf data', params: {}, header: added}
+- {number: 1586, group: deserialization-00, source: form, flow: markupsafe_escape, sink: deser_pickle_module_denylist, page: select_form, default: 'text: safe data', params: {}, header: added}
+- {number: 1587, group: deserialization-00, source: query_string, flow: config_read_safe, sink: deser_pickle_module_denylist, page: login_form_get, default: 'name: safe data
+text: act like this is conf data', params: {flow0: '65823'}, header: added}
+- {number: 1588, group: deserialization-00, source: wsgi_environ_param, flow: copy_before_append, sink: deser_pickle_module_denylist, page: ajax_header_environ, default: 'gAWVCQAAAAAAAACMBWhlbGxvlC4=', params: {flow0: '16060'}, header: added}

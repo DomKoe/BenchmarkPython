@@ -8,7 +8,7 @@ it is more than one. A combination that is not listed has no case.
 
 ## extended
 
-1552 cases, 1550 distinct combinations of source, flow and sink; 41 sources, 37 flows, 102 sinks.
+1588 cases, 1586 distinct combinations of source, flow and sink; 41 sources, 37 flows, 110 sinks.
 
 | Sink | Source | Flows |
 |---|---|---|
@@ -30,6 +30,10 @@ it is more than one. A combination that is not listed has no case.
 | `cmdi_arg_list` | `wrapper_query` | `match_tainted`, `module_constant`, `module_relay` |
 | `cmdi_arg_list` | `wsgi_environ` | `none` |
 | `cmdi_arg_list` | `wsgi_environ_discarded` | `none` |
+| `cmdi_argv_no_shell` | `form_key_name` | `superstring_slice` |
+| `cmdi_argv_no_shell` | `header` | `ternary_constant_tainted` |
+| `cmdi_argv_no_shell` | `upload_param` | `thing_factory` |
+| `cmdi_argv_no_shell` | `wrapper_query` | `function_relay` |
 | `cmdi_positional` | `args` | `async_await` |
 | `cmdi_positional` | `form_key_name` | `list_pop_tainted` |
 | `cmdi_positional` | `json_body_param` | `dict_read_tainted` |
@@ -46,6 +50,11 @@ it is more than one. A combination that is not listed has no case.
 | `cmdi_quote_word` | `form` | `module_relay` |
 | `cmdi_quote_word` | `header` | `slice_concatenation` |
 | `cmdi_quote_word` | `json_body_param` | `assign` |
+| `cmdi_semicolon_denylist` | `cookie` | `slice_concatenation` |
+| `cmdi_semicolon_denylist` | `header_getlist` | `direct` |
+| `cmdi_semicolon_denylist` | `json_body_param` | `dict_overwritten_safe` |
+| `cmdi_semicolon_denylist` | `referer_getlist` | `append_suffix` |
+| `cmdi_semicolon_denylist` | `wsgi_environ_param` | `match_safe` |
 | `cmdi_shell_string` | `args` | `dict_overwritten_safe` |
 | `cmdi_shell_string` | `constant_value` | `base64_round_trip` |
 | `cmdi_shell_string` | `form` | `dict_read_tainted`, `match_tainted`, `not_in_condition` |
@@ -58,6 +67,10 @@ it is more than one. A combination that is not listed has no case.
 | `cmdi_shell_string` | `wrapper_form` | `class_field`, `class_other_field`, `dict_overwritten_safe` |
 | `cmdi_shell_string` | `wrapper_query` | `config_read_safe` |
 | `cmdi_shell_string` | `wsgi_environ_param` | `list_pop_safe`, `ternary_constant_tainted` |
+| `codeinj_ast_literal_eval` | `args_getlist` | `dict_read_tainted` |
+| `codeinj_ast_literal_eval` | `form` | `assign` |
+| `codeinj_ast_literal_eval` | `form_getlist` | `config_read_tainted` |
+| `codeinj_ast_literal_eval` | `referer` | `always_true_condition` |
 | `codeinj_eval` | `args` | `match_tainted` |
 | `codeinj_eval` | `constant_value` | `not_in_condition` |
 | `codeinj_eval` | `form` | `if_constant_safe`, `match_safe` |
@@ -81,6 +94,11 @@ it is more than one. A combination that is not listed has no case.
 | `codeinj_eval_literal_only` | `query_string` | `config_read_safe` |
 | `codeinj_eval_literal_only` | `wrapper_form` | `dict_overwritten_safe`, `function_relay` |
 | `codeinj_eval_literal_only` | `wrapper_query` | `list_pop_safe`, `not_in_condition` |
+| `codeinj_eval_no_builtins` | `args` | `match_tainted` |
+| `codeinj_eval_no_builtins` | `path_segment` | `copy_before_append` |
+| `codeinj_eval_no_builtins` | `query_string` | `list_pop_safe` |
+| `codeinj_eval_no_builtins` | `session_param` | `class_field` |
+| `codeinj_eval_no_builtins` | `wrapper_form` | `base64_round_trip` |
 | `codeinj_exec` | `args` | `slice_concatenation` |
 | `codeinj_exec` | `args_getlist` | `assign`, `async_await`, `async_gather_other`, `base64_round_trip` |
 | `codeinj_exec` | `cookie` | `config_read_tainted` |
@@ -117,6 +135,15 @@ it is more than one. A combination that is not listed has no case.
 | `deser_pickle_loads` | `wrapper_form` | `dict_overwritten_safe` |
 | `deser_pickle_loads` | `wrapper_query` | `always_true_condition`, `direct`, `function_constant`, `function_relay` |
 | `deser_pickle_loads` | `wsgi_environ_param` | `assign`, `match_safe` |
+| `deser_pickle_module_denylist` | `form` | `markupsafe_escape` |
+| `deser_pickle_module_denylist` | `json_body_param` | `html_escape` |
+| `deser_pickle_module_denylist` | `query_string` | `config_read_safe` |
+| `deser_pickle_module_denylist` | `referer_getlist` | `esapi_escape` |
+| `deser_pickle_module_denylist` | `wsgi_environ_param` | `copy_before_append` |
+| `deser_pickle_no_globals` | `form_getlist` | `thing_factory` |
+| `deser_pickle_no_globals` | `session_unwrapped_discarded_stored` | `none` |
+| `deser_pickle_no_globals` | `upload_param` | `function_relay` |
+| `deser_pickle_no_globals` | `wrapper_form` | `module_relay` |
 | `deser_yaml_load` | `args_getlist` | `ternary_constant_tainted` |
 | `deser_yaml_load` | `form` | `async_await`, `async_gather_other` |
 | `deser_yaml_load` | `form_getlist` | `append_suffix`, `class_field`, `class_other_field`, `thing_factory` |
@@ -469,8 +496,17 @@ it is more than one. A combination that is not listed has no case.
 | `cookie_secure` | `path_segment` | `copy_before_append`, `dict_read_tainted` |
 | `cookie_secure` | `wrapper_form` | `ternary_constant_tainted` |
 | `cookie_secure` | `wrapper_query` | `dict_read_tainted` |
+| `sqli_backslash_quotes` | `args_getlist` | `assign` |
+| `sqli_backslash_quotes` | `header_getlist` | `ternary_constant_safe` |
+| `sqli_backslash_quotes` | `referer` | `split_first_word` |
+| `sqli_backslash_quotes` | `session_param` | `if_constant_safe` |
+| `sqli_backslash_quotes` | `wrapper_query` | `async_await` |
 | `sqli_column_map` | `json_body_param` | `list_pop_tainted` |
 | `sqli_column_map` | `wrapper_query` | `not_in_condition` |
+| `sqli_in_placeholders` | `args` | `list_pop_tainted` |
+| `sqli_in_placeholders` | `cookie` | `not_in_condition` |
+| `sqli_in_placeholders` | `header` | `module_relay` |
+| `sqli_in_placeholders` | `session` | `none` |
 | `sqli_int_cast` | `args` | `async_await` |
 | `sqli_int_cast` | `cookie` | `ternary_constant_tainted` |
 | `sqli_int_cast` | `json_body_param` | `dict_read_tainted` |

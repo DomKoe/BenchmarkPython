@@ -1,0 +1,20 @@
+---
+# Without builtins an expression still runs, and can reach any class through an object.
+category: codeinj
+safety: unsafe
+error_text: "Error evaluating expression"
+probe: {payload: "'PROBE%d'%(6*7)#"}
+---
+		from helpers.utils import escape_for_html
+
+		try:
+			result = eval({@ value @}, {'__builtins__': {}})
+			RESPONSE += (
+				f'Result: {escape_for_html(str(result))}'
+			)
+		except Exception:
+			RESPONSE += (
+				'Error evaluating expression'
+			)
+
+		return RESPONSE

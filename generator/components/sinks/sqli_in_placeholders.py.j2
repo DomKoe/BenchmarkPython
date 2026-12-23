@@ -1,0 +1,32 @@
+---
+# Only question marks are written into the statement; every value is bound.
+category: sqli
+safety: safe
+error_text: "Error processing the query."
+attacks:
+  - "' OR '1'='1"
+  - "' OR 1=1 --"
+  - "0 OR 1=1"
+  - "username OR 1=1"
+  - "x' UNION SELECT username FROM USERS --"
+---
+		import sqlite3
+		import helpers.db_sqlite
+
+		try:
+			values = str({@ value @}).split(',')
+			marks = ', '.join('?' * len(values))
+			sql = f'SELECT username from USERS where password IN ({marks})'
+			con = helpers.db_sqlite.get_connection()
+			cur = con.cursor()
+			cur.execute(sql, values)
+			RESPONSE += (
+				helpers.db_sqlite.results(cur, sql)
+			)
+			con.close()
+		except (sqlite3.Error, ValueError):
+			RESPONSE += (
+				'Error processing the query.'
+			)
+
+		return RESPONSE
