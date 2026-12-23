@@ -10,12 +10,14 @@ The question is whether the client can make the server connect somewhere it shou
 - The value is the host of a URL or of an `http.client` connection.
 - The URL only has to contain the permitted host and port somewhere.
 - A deny list refuses the text `127.0.0.1` and `localhost`; other spellings of the same address pass.
+- Only the host name is checked, so every local port is allowed.
 
 ## Safe sinks
 
 - The value must be one of a fixed list of URLs, or a key of a fixed table.
 - The value is percent-encoded into the query of a fixed URL.
 - The URL is parsed, its scheme, host and path are checked, and a new URL is built from the fixed base.
+- The address is fixed and the value travels only as a request header.
 
 ## Exceptions and limits
 

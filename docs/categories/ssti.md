@@ -9,12 +9,14 @@ The question is whether the client value is compiled as part of a Jinja template
 - The value is the template, or is concatenated or formatted into it. Autoescaping does not help.
 - The value is wrapped in `{% raw %}`, which the value can close.
 - `{{` and `}}` are removed, but `{% ... %}` is left.
+- Only values containing `{{` are refused before rendering.
 
 ## Safe sinks
 
 - The value is passed to a fixed template as a variable.
 - The value is escaped and substituted with `string.Template`.
 - A value containing `{`, or that is not a string, is refused.
+- The value is escaped and formatted into a fixed string; no template engine reads it.
 
 ## Exceptions and limits
 

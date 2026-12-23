@@ -1051,7 +1051,7 @@ it is more than one. A combination that is not listed has no case.
 
 ## experimental
 
-94 cases, 94 distinct combinations of source, flow and sink; 9 sources, 18 flows, 27 sinks.
+121 cases, 121 distinct combinations of source, flow and sink; 9 sources, 29 flows, 33 sinks.
 
 | Sink | Source | Flows |
 |---|---|---|
@@ -1062,6 +1062,10 @@ it is more than one. A combination that is not listed has no case.
 | `nosqli_find_value` | `header` | `assign` |
 | `nosqli_find_value` | `json_body` | `none` |
 | `nosqli_find_value` | `json_body_param` | `assign`, `direct`, `function_constant` |
+| `nosqli_in_string_list` | `header` | `async_await` |
+| `nosqli_in_string_list` | `json_body` | `none` |
+| `nosqli_in_string_list` | `json_body_param` | `assign` |
+| `nosqli_in_string_list` | `wrapper_form` | `list_pop_tainted` |
 | `nosqli_json_filter` | `form` | `module_constant` |
 | `nosqli_json_filter` | `json_body_param` | `async_await` |
 | `nosqli_json_filter` | `wrapper_form` | `module_relay` |
@@ -1075,6 +1079,11 @@ it is more than one. A combination that is not listed has no case.
 | `nosqli_regex_escaped` | `cookie` | `class_field` |
 | `nosqli_regex_escaped` | `form` | `assign` |
 | `nosqli_regex_escaped` | `json_body_param` | `function_relay` |
+| `nosqli_regex_prefix` | `args` | `match_safe` |
+| `nosqli_regex_prefix` | `args_getlist` | `dict_overwritten_safe` |
+| `nosqli_regex_prefix` | `cookie` | `ternary_constant_tainted` |
+| `nosqli_regex_prefix` | `form` | `thing_factory` |
+| `nosqli_regex_prefix` | `form_getlist` | `markupsafe_escape` |
 | `nosqli_str_value` | `args` | `class_field` |
 | `nosqli_str_value` | `form` | `function_relay` |
 | `nosqli_str_value` | `json_body_param` | `assign` |
@@ -1093,9 +1102,17 @@ it is more than one. A combination that is not listed has no case.
 | `ssrf_exact_url` | `form_getlist` | `base64_round_trip` |
 | `ssrf_exact_url` | `header` | `dict_read_tainted` |
 | `ssrf_exact_url` | `json_body_param` | `direct` |
+| `ssrf_header_value` | `form` | `class_field` |
+| `ssrf_header_value` | `form_getlist` | `config_read_tainted` |
+| `ssrf_header_value` | `header` | `function_relay` |
+| `ssrf_header_value` | `json_body_param` | `assign` |
 | `ssrf_host_concat` | `args_getlist` | `match_safe` |
 | `ssrf_host_concat` | `form_getlist` | `module_relay` |
 | `ssrf_host_concat` | `header` | `class_field` |
+| `ssrf_host_only_check` | `args` | `slice_concatenation` |
+| `ssrf_host_only_check` | `args_getlist` | `config_read_safe`, `direct` |
+| `ssrf_host_only_check` | `cookie` | `always_true_condition` |
+| `ssrf_host_only_check` | `wrapper_form` | `list_pop_safe` |
 | `ssrf_http_client` | `form` | `function_constant` |
 | `ssrf_http_client` | `json_body_param` | `dict_read_tainted` |
 | `ssrf_http_client` | `wrapper_form` | `async_await` |
@@ -1129,9 +1146,18 @@ it is more than one. A combination that is not listed has no case.
 | `ssti_environment_value` | `args_getlist` | `direct` |
 | `ssti_environment_value` | `json_body_param` | `function_relay` |
 | `ssti_environment_value` | `wrapper_form` | `assign` |
+| `ssti_expression_marker_check` | `args` | `copy_before_append` |
+| `ssti_expression_marker_check` | `args_getlist` | `if_constant_safe` |
+| `ssti_expression_marker_check` | `form` | `html_escape` |
+| `ssti_expression_marker_check` | `form_getlist` | `module_relay` |
+| `ssti_expression_marker_check` | `wrapper_form` | `match_tainted` |
 | `ssti_flask_concat` | `args_getlist` | `async_gather_other` |
 | `ssti_flask_concat` | `form_getlist` | `dict_read_tainted` |
 | `ssti_flask_concat` | `header` | `async_await` |
+| `ssti_format_escaped` | `cookie` | `dict_read_tainted` |
+| `ssti_format_escaped` | `header` | `superstring_slice` |
+| `ssti_format_escaped` | `json_body` | `none` |
+| `ssti_format_escaped` | `json_body_param` | `assign` |
 | `ssti_jinja_fstring` | `form` | `copy_before_append` |
 | `ssti_jinja_fstring` | `json_body_param` | `slice_concatenation` |
 | `ssti_jinja_fstring` | `wrapper_form` | `base64_round_trip` |

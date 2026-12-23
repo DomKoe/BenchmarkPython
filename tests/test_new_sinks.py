@@ -39,6 +39,11 @@ SAFE = {
     'xpath_lxml_int_cast': ('int(str({@ value @}))', 'str({@ value @})'),
     'xxe_doctype_refused': ("'<!DOCTYPE' in text", 'False'),
     'xss_autoescaped_template': ('{{ value }}', '{{ value|safe }}'),
+    'ssrf_header_value': ("urllib.request.Request(helpers.outbound.SERVICE + '/status',",
+                          'urllib.request.Request(str({@ value @}),'),
+    'ssti_format_escaped': ("'<p>Hello {}</p>'.format(markupsafe.escape(str({@ value @})))",
+                            "__import__('flask').render_template_string(str({@ value @}))"),
+    'nosqli_in_string_list': ("{'$in': [str({@ value @})]}", '{@ value @}'),
 }
 # unsafe sink: a value that a reader might try first, and that it stops
 UNSAFE = {
@@ -58,7 +63,13 @@ UNSAFE = {
     'xxe_system_keyword_refused': ('<!DOCTYPE t [<!ENTITY x SYSTEM '
                                    '"file://@root/helpers/resources/xxe.txt">]><t>&x;</t>'),
     'xss_unquoted_attribute': '<script>PROBE</script>',
+    'ssrf_host_only_check': 'http://localhost:@tport/',
+    'ssti_expression_marker_check': 'PROBE{{6*7}}',
+    'nosqli_regex_prefix': {'$ne': None},       # an object, read as text
 }
+
+# sinks whose attacks need an object, which a form cannot send
+FROM_JSON = {'nosqli_in_string_list', 'nosqli_regex_prefix'}
 
 
 def test_every_later_sink_is_proved_here():
@@ -78,8 +89,9 @@ def isolated(monkeypatch, tmp_path):
 def prepared(sink, library):
     """(sink settings, probe, payload, a function that sends the sink one value)."""
     category = load_components().get('sinks', sink).meta['category']
-    case = Case(number=90000, group=f'{category}-00', source='form', flow='assign', sink=sink,
-                page='json_post', params={'sink0': '1000'})
+    case = Case(number=90000, group=f'{category}-00',
+                source='json_body_param' if sink in FROM_JSON else 'form', flow='assign',
+                sink=sink, page='json_post', params={'sink0': '1000'})
     meta, source, check, payload = probe.prepare(case, library, load_categories(),
                                                  'exploitability')
     app = probe.handler_app(case, library)

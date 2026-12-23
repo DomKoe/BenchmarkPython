@@ -349,4 +349,108 @@
     <benchmarkTest URL="https://localhost:8443/benchmark/nosqli-00/BenchmarkTest05094" tcName="BenchmarkTest05094" tcType="SPRINGWS">
         <formparam name="BenchmarkTest05094" value="User01"/>
     </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssrf-00/BenchmarkTest05095" tcName="BenchmarkTest05095" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05095" value="status"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssrf-00/BenchmarkTest05096" tcName="BenchmarkTest05096" tcType="SERVLET">
+        <formparam name="BenchmarkTest05096" value="http://127.0.0.1:5000/status"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssrf-00/BenchmarkTest05097" tcName="BenchmarkTest05097" tcType="SERVLET">
+        <formparam name="productID" value=""/>
+        <formparam name="secure" value=""/>
+        <formparam name="foo" value="foo"/>
+        <formparam name="BenchmarkTest05097" value="http://127.0.0.1:5000/status"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssrf-00/BenchmarkTest05098" tcName="BenchmarkTest05098" tcType="SERVLET">
+        <header name="BenchmarkTest05098" value="http://127.0.0.1:5000/status"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssrf-00/BenchmarkTest05099" tcName="BenchmarkTest05099" tcType="SERVLET">
+        <cookie name="BenchmarkTest05099" value="http://127.0.0.1:5000/status"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssrf-00/BenchmarkTest05100" tcName="BenchmarkTest05100" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05100" value="http://127.0.0.1:5000/status"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssrf-00/BenchmarkTest05101" tcName="BenchmarkTest05101" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05101" value="http://127.0.0.1:5000/status"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssrf-00/BenchmarkTest05102" tcName="BenchmarkTest05102" tcType="SERVLET">
+        <formparam name="BenchmarkTest05102" value="http://127.0.0.1:5000/status"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssrf-00/BenchmarkTest05103" tcName="BenchmarkTest05103" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05103" value="http://127.0.0.1:5000/status"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssti-00/BenchmarkTest05104" tcName="BenchmarkTest05104" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05104" value="SafeText"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssti-00/BenchmarkTest05105" tcName="BenchmarkTest05105" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05105" value="SafeText"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssti-00/BenchmarkTest05106" tcName="BenchmarkTest05106" tcType="SERVLET">
+        <header name="BenchmarkTest05106" value="SafeText"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssti-00/BenchmarkTest05107" tcName="BenchmarkTest05107" tcType="SERVLET">
+        <cookie name="BenchmarkTest05107" value="SafeText"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssti-00/BenchmarkTest05108" tcName="BenchmarkTest05108" tcType="SERVLET">
+        <formparam name="BenchmarkTest05108" value="SafeText"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssti-00/BenchmarkTest05109" tcName="BenchmarkTest05109" tcType="SERVLET">
+        <formparam name="BenchmarkTest05109" value="SafeText"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssti-00/BenchmarkTest05110" tcName="BenchmarkTest05110" tcType="SERVLET">
+        <formparam name="productID" value=""/>
+        <formparam name="secure" value=""/>
+        <formparam name="foo" value="foo"/>
+        <formparam name="BenchmarkTest05110" value="SafeText"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssti-00/BenchmarkTest05111" tcName="BenchmarkTest05111" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05111" value="SafeText"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/ssti-00/BenchmarkTest05112" tcName="BenchmarkTest05112" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05112" value="SafeText"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/nosqli-00/BenchmarkTest05113" tcName="BenchmarkTest05113" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05113" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/nosqli-00/BenchmarkTest05114" tcName="BenchmarkTest05114" tcType="SPRINGWS">
+        <formparam name="BenchmarkTest05114" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/nosqli-00/BenchmarkTest05115" tcName="BenchmarkTest05115" tcType="SERVLET">
+        <formparam name="BenchmarkTest05115" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/nosqli-00/BenchmarkTest05116" tcName="BenchmarkTest05116" tcType="SERVLET">
+        <header name="BenchmarkTest05116" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/nosqli-00/BenchmarkTest05117" tcName="BenchmarkTest05117" tcType="SERVLET">
+        <cookie name="BenchmarkTest05117" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/nosqli-00/BenchmarkTest05118" tcName="BenchmarkTest05118" tcType="SERVLET">
+        <formparam name="BenchmarkTest05118" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/nosqli-00/BenchmarkTest05119" tcName="BenchmarkTest05119" tcType="SERVLET">
+        <formparam name="productID" value=""/>
+        <formparam name="secure" value=""/>
+        <formparam name="foo" value="foo"/>
+        <formparam name="BenchmarkTest05119" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/nosqli-00/BenchmarkTest05120" tcName="BenchmarkTest05120" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05120" value="User01"/>
+    </benchmarkTest>
+    <benchmarkTest URL="https://localhost:8443/benchmark/nosqli-00/BenchmarkTest05121" tcName="BenchmarkTest05121" tcType="SERVLET">
+        <getparam name="password" value=""/>
+        <getparam name="username" value=""/>
+        <getparam name="BenchmarkTest05121" value="User01"/>
+    </benchmarkTest>
 </benchmarkSuite>

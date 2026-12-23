@@ -11,6 +11,7 @@ The question is whether the client value can change a MongoDB query. The databas
 - The value is concatenated into JSON text that is then parsed.
 - The value is itself parsed as JSON.
 - The value is used as a regular expression.
+- The value is used as a regular expression after `^`.
 
 ## Safe sinks
 
@@ -18,6 +19,7 @@ The question is whether the client value can change a MongoDB query. The databas
 - The value is converted with `str`.
 - A value that is not a string is refused.
 - The value is escaped with `re.escape` and anchored.
+- The value is turned into a string inside an `$in` list.
 
 ## Exceptions and limits
 

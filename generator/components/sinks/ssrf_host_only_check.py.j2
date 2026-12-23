@@ -1,0 +1,31 @@
+---
+# The host is checked and the port is not, so other local services answer.
+category: ssrf
+safety: unsafe
+error_text: ["Request failed", "Rejected"]
+probe: {payload: 'http://@target/'}
+needs: [colon]
+---
+		import urllib.parse
+		import urllib.request
+		import helpers.utils
+
+		address = str({@ value @})
+		try:
+			host = urllib.parse.urlsplit(address).hostname
+		except ValueError:
+			host = None
+		if host != '127.0.0.1':
+			RESPONSE += 'Rejected.'
+			return RESPONSE
+
+		try:
+			with urllib.request.urlopen(address, timeout=3) as answer:
+				content = answer.read(200).decode('utf-8', 'replace')
+		except Exception:
+			RESPONSE += 'Request failed.'
+			return RESPONSE
+
+		RESPONSE += helpers.utils.escape_for_html(content)
+
+		return RESPONSE

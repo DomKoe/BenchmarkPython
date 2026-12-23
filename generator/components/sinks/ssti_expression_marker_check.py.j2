@@ -1,0 +1,21 @@
+---
+# Statements in "{%" run too.
+category: ssti
+safety: unsafe
+error_text: ["Rejected", "Template failed"]
+probe: {payload: 'PROBE{%print(6*7)%}'}
+exploitability: {neutralised_by: [entity-escape]}
+needs: [case]
+---
+		import flask
+
+		if '{{' in str({@ value @}):
+			RESPONSE += 'Rejected.'
+			return RESPONSE
+
+		try:
+			RESPONSE += flask.render_template_string('<p>Hello ' + str({@ value @}) + '</p>')
+		except Exception:
+			RESPONSE += 'Template failed.'
+
+		return RESPONSE
