@@ -94,6 +94,12 @@ same handler (unescaped output, for example) is not scored.
 | `wsgi_environ` | controllable: true, cannot_carry: [structure], cross_site: false | corrected | The environment key is a request header. `wsgi_environ` lacked `cross_site: false` and has it now. Delivers its text unchanged to every unsafe sink tried (pairs). |
 | `wsgi_environ_discarded` | controllable: false, cannot_carry: [structure], cross_site: false | corrected | The value is read and dropped; `bar` is a constant. Added `cross_site: false`. |
 | `wsgi_environ_param` | controllable: true, cannot_carry: [structure], cross_site: false | holds, with limits | The environment key is a request header. `wsgi_environ` lacked `cross_site: false` and has it now. Delivers its text unchanged to every unsafe sink tried (pairs). |
+| `values_get` | controllable: true, cannot_carry: [structure] | holds | `request.values` holds the query and the form; the case posts a form. |
+| `form_items_loop` | controllable: true, cannot_carry: [structure] | holds | A loop over the form fields finds the field. |
+| `form_body_parsed` | controllable: true, cannot_carry: [structure] | holds | The raw body is read and parsed by hand. |
+| `args_dict` | controllable: true, cannot_carry: [structure] | holds | The query as a dictionary. |
+| `url_query_parsed` | controllable: true, cannot_carry: [structure] | holds | The query is taken from the URL and parsed. |
+| `header_items_loop` | controllable: true, cannot_carry: [structure], cross_site: false | holds | A loop over the headers, matching the name without case. |
 
 ## Flows
 
