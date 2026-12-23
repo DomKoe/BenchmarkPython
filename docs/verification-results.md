@@ -37,8 +37,7 @@ the real crawler). Not exercised: 19.
 - The case reads a file upload, which the BenchmarkUtils crawler cannot send;
   see [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28): 01235,
   01245, 01255, 01265, 01275, 01281, 01289, 01297, 01307, 01309, 01311, 01313,
-  01315, 01317, 01319, 01321, 01630, 01645.
-- not listed in verify/expected.yaml: 01769.
+  01315, 01317, 01319, 01321, 01630, 01645, 01769.
 
 ## Not verifiable
 
