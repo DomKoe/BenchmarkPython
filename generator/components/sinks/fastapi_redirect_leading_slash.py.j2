@@ -2,6 +2,7 @@
 framework: fastapi
 category: redirect
 safety: unsafe
+needs_cross_site: true
 probe: {benign: /benchmark/, payload: //evil.example/, expect: //evil.example/}
 error_text: Invalid URL
 needs: [separator]

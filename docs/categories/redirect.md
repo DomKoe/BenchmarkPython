@@ -19,7 +19,7 @@ The question is whether the client can choose the host a redirect leads to.
 ## Exceptions and limits
 
 - An attack needs `/`.
-- Whether a redirect fed by a header, a cookie, the `Referer` or a JSON body can be exploited against a victim is an open question. Such labels do not take it into account.
+- Another site must be able to make a victim send the value: a redirect fed by a header, a cookie, a session or a JSON body is safe. One fed by the `Referer` can be vulnerable.
 
 ## The case around the sink
 

@@ -1,6 +1,6 @@
 # Tool results by source, flow and sink
 
-Written by `verify/score.py` from a run over 2374 cases of the three suites together. Do not edit; see [tool-results.md](tool-results.md) for the run and for how a case is scored.
+Written by `verify/score.py` from a run over 2378 cases of the three suites together. Do not edit; see [tool-results.md](tool-results.md) for the run and for how a case is scored.
 
 TPR is the share of vulnerable cases reported, FPR the share of safe cases reported. A source or flow is used in several categories, so its rates mix them; the rates by sink are the cleanest comparison. Small counts say little.
 
@@ -10,15 +10,15 @@ TPR is the share of vulnerable cases reported, FPR the share of safe cases repor
 |---|---|---|
 | `args` | 15.9% (11/69) | 9.6% (9/94) |
 | `args_dict` | 0.0% (0/1) | 0.0% (0/4) |
-| `args_getlist` | 26.8% (15/56) | 3.1% (3/98) |
+| `args_getlist` | 26.3% (15/57) | 3.1% (3/98) |
 | `constant_value` | 36.4% (4/11) | 6.3% (4/63) |
-| `cookie` | 20.5% (9/44) | 5.8% (5/86) |
+| `cookie` | 22.0% (9/41) | 5.6% (5/89) |
 | `fastapi_body_any` | 40.0% (2/5) | 25.0% (10/40) |
 | `fastapi_body_field` | 33.3% (4/12) | 22.2% (4/18) |
 | `fastapi_cookie` | 45.5% (5/11) | 16.7% (3/18) |
 | `fastapi_form` | 25.0% (4/16) | 30.0% (6/20) |
 | `fastapi_form_list` | 16.7% (2/12) | 27.3% (3/11) |
-| `fastapi_header` | 40.0% (6/15) | 21.4% (3/14) |
+| `fastapi_header` | 46.2% (6/13) | 18.8% (3/16) |
 | `fastapi_int_query` | n/a | 28.6% (2/7) |
 | `fastapi_path` | 33.3% (5/15) | 21.4% (3/14) |
 | `fastapi_pattern_form` | n/a | 16.7% (1/6) |
@@ -27,35 +27,35 @@ TPR is the share of vulnerable cases reported, FPR the share of safe cases repor
 | `fastapi_query_params` | 8.3% (1/12) | 27.3% (3/11) |
 | `fastapi_request_json` | 0.0% (0/11) | 30.0% (3/10) |
 | `fastapi_upload` | 9.1% (1/11) | 36.4% (4/11) |
-| `form` | 26.9% (18/67) | 6.1% (6/99) |
+| `form` | 26.5% (18/68) | 6.1% (6/99) |
 | `form_body_parsed` | 0.0% (0/1) | 50.0% (2/4) |
 | `form_getlist` | 19.5% (15/77) | 6.2% (6/97) |
 | `form_items_loop` | 50.0% (1/2) | 33.3% (1/3) |
 | `form_key_name` | 21.9% (7/32) | 3.1% (2/64) |
-| `header` | 18.0% (9/50) | 11.1% (7/63) |
+| `header` | 18.8% (9/48) | 10.8% (7/65) |
 | `header_flag` | n/a | 0.0% (0/1) |
 | `header_flag_discarded` | n/a | 0.0% (0/1) |
 | `header_flag_helper` | n/a | 0.0% (0/1) |
 | `header_flag_helper_discarded` | n/a | 0.0% (0/1) |
 | `header_flag_string` | n/a | 0.0% (0/1) |
 | `header_flag_string_discarded` | n/a | 0.0% (0/1) |
-| `header_getlist` | 31.0% (13/42) | 1.8% (1/57) |
+| `header_getlist` | 31.7% (13/41) | 1.7% (1/58) |
 | `header_items_loop` | 0.0% (0/2) | 25.0% (1/4) |
-| `header_name` | 25.9% (7/27) | 0.0% (0/25) |
-| `json_body` | 16.7% (2/12) | 0.0% (0/11) |
+| `header_name` | 28.0% (7/25) | 0.0% (0/27) |
+| `json_body` | 18.2% (2/11) | 0.0% (0/12) |
 | `json_body_discarded` | n/a | 28.6% (2/7) |
 | `json_body_param` | 19.2% (5/26) | 15.0% (9/60) |
 | `path_segment` | 50.0% (10/20) | 4.0% (4/99) |
 | `query_string` | 17.1% (7/41) | 5.5% (4/73) |
 | `raw_stream` | 100.0% (1/1) | 0.0% (0/2) |
-| `referer` | 16.7% (1/6) | 0.0% (0/8) |
-| `referer_getlist` | 25.0% (2/8) | 0.0% (0/3) |
-| `session` | 40.0% (2/5) | 100.0% (1/1) |
+| `referer` | 33.3% (1/3) | 0.0% (0/11) |
+| `referer_getlist` | 50.0% (2/4) | 0.0% (0/7) |
+| `session` | 50.0% (2/4) | 50.0% (1/2) |
 | `session_discarded_other_key` | n/a | 40.0% (2/5) |
 | `session_flag` | n/a | 0.0% (0/1) |
 | `session_flag_discarded_read` | n/a | 0.0% (0/1) |
 | `session_param` | 33.3% (3/9) | 33.3% (3/9) |
-| `session_unwrapped` | 33.3% (2/6) | n/a |
+| `session_unwrapped` | 40.0% (2/5) | 0.0% (0/1) |
 | `session_unwrapped_discarded_stored` | n/a | 42.9% (3/7) |
 | `upload` | 28.6% (2/7) | 0.0% (0/2) |
 | `upload_discarded` | n/a | 25.0% (2/8) |
@@ -63,10 +63,10 @@ TPR is the share of vulnerable cases reported, FPR the share of safe cases repor
 | `upload_flag_discarded` | n/a | 0.0% (0/1) |
 | `upload_param` | 18.2% (2/11) | 33.3% (4/12) |
 | `url_query_parsed` | 100.0% (1/1) | 25.0% (1/4) |
-| `values_get` | 0.0% (0/2) | 25.0% (1/4) |
+| `values_get` | 0.0% (0/3) | 25.0% (1/4) |
 | `wrapper_form` | 18.5% (12/65) | 12.8% (11/86) |
-| `wrapper_query` | 26.8% (11/41) | 12.1% (8/66) |
-| `wsgi_environ` | 37.5% (3/8) | n/a |
+| `wrapper_query` | 26.2% (11/42) | 12.1% (8/66) |
+| `wsgi_environ` | 42.9% (3/7) | 0.0% (0/1) |
 | `wsgi_environ_discarded` | n/a | 28.6% (2/7) |
 | `wsgi_environ_param` | 30.0% (3/10) | 38.5% (5/13) |
 
@@ -74,31 +74,31 @@ TPR is the share of vulnerable cases reported, FPR the share of safe cases repor
 
 | Flow | TPR | FPR |
 |---|---|---|
-| `always_true_condition` | 20.0% (6/30) | 7.7% (2/26) |
+| `always_true_condition` | 21.4% (6/28) | 7.1% (2/28) |
 | `append_suffix` | 41.7% (5/12) | 0.0% (0/15) |
 | `assign` | 30.6% (19/62) | 10.8% (12/111) |
 | `async_await` | 23.5% (8/34) | 25.9% (7/27) |
 | `async_gather_other` | n/a | 29.4% (5/17) |
-| `base64_round_trip` | 11.3% (6/53) | 14.5% (8/55) |
-| `class_field` | 18.9% (7/37) | 16.7% (5/30) |
+| `base64_round_trip` | 12.5% (6/48) | 13.3% (8/60) |
+| `class_field` | 18.4% (7/38) | 16.7% (5/30) |
 | `class_other_field` | n/a | 18.8% (3/16) |
 | `closure_discard` | n/a | 9.1% (1/11) |
-| `closure_relay` | 57.1% (8/14) | 0.0% (0/8) |
+| `closure_relay` | 53.3% (8/15) | 0.0% (0/8) |
 | `comprehension_discard` | n/a | 20.0% (1/5) |
 | `comprehension_relay` | 40.0% (2/5) | 0.0% (0/4) |
 | `config_read_safe` | 55.6% (5/9) | 9.9% (7/71) |
-| `config_read_tainted` | 12.8% (5/39) | 3.7% (1/27) |
+| `config_read_tainted` | 13.5% (5/37) | 3.4% (1/29) |
 | `context_manager_relay` | 40.0% (2/5) | 25.0% (1/4) |
 | `copy_before_append` | 0.0% (0/11) | 17.1% (7/41) |
 | `copy_before_append_value` | n/a | 33.3% (1/3) |
 | `decorator_relay` | 28.6% (2/7) | 0.0% (0/4) |
 | `dict_overwritten_safe` | 33.3% (2/6) | 7.9% (5/63) |
-| `dict_read_tainted` | 24.1% (14/58) | 11.8% (6/51) |
-| `direct` | 22.0% (11/50) | 14.5% (8/55) |
+| `dict_read_tainted` | 25.0% (14/56) | 11.3% (6/53) |
+| `direct` | 22.4% (11/49) | 14.3% (8/56) |
 | `esapi_escape` | 50.0% (8/16) | 0.0% (0/20) |
 | `function_constant` | n/a | 29.4% (5/17) |
 | `function_constant_value` | n/a | 100.0% (1/1) |
-| `function_relay` | 30.2% (13/43) | 21.4% (9/42) |
+| `function_relay` | 30.2% (13/43) | 20.9% (9/43) |
 | `generator_discard` | n/a | 14.3% (1/7) |
 | `generator_relay` | 12.5% (1/8) | 33.3% (1/3) |
 | `hex_round_trip` | 25.0% (1/4) | 0.0% (0/5) |
@@ -106,21 +106,21 @@ TPR is the share of vulnerable cases reported, FPR the share of safe cases repor
 | `if_constant_safe` | 9.1% (1/11) | 7.9% (7/89) |
 | `if_constant_safe_value` | n/a | 0.0% (0/1) |
 | `list_pop_safe` | 45.5% (5/11) | 4.7% (3/64) |
-| `list_pop_tainted` | 30.6% (11/36) | 10.5% (4/38) |
+| `list_pop_tainted` | 31.4% (11/35) | 10.3% (4/39) |
 | `markupsafe_escape` | 50.0% (7/14) | 0.0% (0/17) |
 | `match_safe` | 37.5% (3/8) | 6.4% (5/78) |
 | `match_tainted` | 18.9% (7/37) | 2.8% (1/36) |
 | `module_constant` | n/a | 25.0% (4/16) |
-| `module_relay` | 15.6% (5/32) | 25.0% (8/32) |
-| `none` | 28.2% (11/39) | 21.1% (12/57) |
+| `module_relay` | 15.2% (5/33) | 25.0% (8/32) |
+| `none` | 31.4% (11/35) | 19.7% (12/61) |
 | `not_in_condition` | 15.8% (6/38) | 7.9% (3/38) |
 | `queue_discard` | n/a | 0.0% (0/7) |
 | `queue_relay` | 36.4% (4/11) | 0.0% (0/8) |
-| `slice_concatenation` | 21.4% (12/56) | 15.7% (8/51) |
+| `slice_concatenation` | 21.8% (12/55) | 15.4% (8/52) |
 | `split_first_word` | 31.6% (6/19) | 0.0% (0/20) |
 | `superstring_slice` | 28.6% (4/14) | 4.5% (1/22) |
 | `ternary_constant_safe` | 20.0% (1/5) | 6.5% (3/46) |
-| `ternary_constant_tainted` | 10.0% (3/30) | 7.9% (3/38) |
+| `ternary_constant_tainted` | 10.7% (3/28) | 7.5% (3/40) |
 | `thing_factory` | 3.0% (1/33) | 4.9% (2/41) |
 
 ## Bandit, by sink
@@ -240,12 +240,12 @@ TPR is the share of vulnerable cases reported, FPR the share of safe cases repor
 | `rand_systemrandom_random` | n/a | 0.0% (0/23) |
 | `rand_uuid4` | n/a | 0.0% (0/6) |
 | `redirect_allowlist` | n/a | 0.0% (0/17) |
-| `redirect_direct` | 0.0% (0/15) | 0.0% (0/12) |
+| `redirect_direct` | 0.0% (0/8) | 0.0% (0/20) |
 | `redirect_fixed_prefix` | n/a | 0.0% (0/5) |
-| `redirect_leading_slash` | 0.0% (0/5) | 0.0% (0/5) |
-| `redirect_prefix_check` | 0.0% (0/4) | 0.0% (0/3) |
+| `redirect_leading_slash` | 0.0% (0/6) | 0.0% (0/5) |
+| `redirect_prefix_check` | 0.0% (0/5) | 0.0% (0/3) |
 | `redirect_target_map` | n/a | 0.0% (0/5) |
-| `redirect_without_trailing_return` | 0.0% (0/7) | 0.0% (0/7) |
+| `redirect_without_trailing_return` | 0.0% (0/4) | 0.0% (0/11) |
 | `sqli_backslash_quotes` | 100.0% (8/8) | 100.0% (3/3) |
 | `sqli_column_map` | n/a | 100.0% (10/10) |
 | `sqli_in_placeholders` | n/a | 100.0% (5/5) |
@@ -298,12 +298,12 @@ TPR is the share of vulnerable cases reported, FPR the share of safe cases repor
 | `xpath_lxml_stringio` | 0.0% (0/11) | 0.0% (0/6) |
 | `xpath_lxml_variables` | n/a | 0.0% (0/34) |
 | `xss_autoescaped_template` | n/a | 0.0% (0/5) |
-| `xss_concat` | 0.0% (0/9) | 0.0% (0/18) |
-| `xss_dict_format` | 0.0% (0/11) | 0.0% (0/8) |
-| `xss_fstring` | 0.0% (0/15) | 0.0% (0/10) |
+| `xss_concat` | 0.0% (0/8) | 0.0% (0/19) |
+| `xss_dict_format` | 0.0% (0/10) | 0.0% (0/9) |
+| `xss_fstring` | 0.0% (0/12) | 0.0% (0/13) |
 | `xss_header_value` | n/a | 0.0% (0/18) |
-| `xss_percent_format` | 0.0% (0/12) | 0.0% (0/14) |
-| `xss_str_format` | 0.0% (0/11) | 0.0% (0/12) |
+| `xss_percent_format` | 0.0% (0/10) | 0.0% (0/16) |
+| `xss_str_format` | 0.0% (0/9) | 0.0% (0/14) |
 | `xss_unquoted_attribute` | 0.0% (0/4) | 0.0% (0/4) |
 | `xxe_default_parser` | n/a | 0.0% (0/19) |
 | `xxe_doctype_refused` | n/a | 0.0% (0/4) |

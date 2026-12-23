@@ -37,12 +37,12 @@ for suite in main experimental fastapi; do
 	cp -r "$root/$code" "$work/$suite/src/$code"
 	find "$work/$suite/src" -name __pycache__ -prune -exec rm -rf {} +
 done
-cp "$root/expectedresults-0.4.csv" "$work/main/"
+cp "$root/expectedresults-0.5.csv" "$work/main/"
 cp "$root/data/case-metadata.csv" "$work/main/metadata.csv"
 cp "$root/data/case-metadata-experimental.csv" "$work/experimental/metadata.csv"
 cp "$root/data/case-metadata-fastapi.csv" "$work/fastapi/metadata.csv"
 cp "$root/expectedresults-experimental-0.1.csv" "$work/experimental/"
-cp "$root/expectedresults-fastapi-0.1.csv" "$work/fastapi/"
+cp "$root/expectedresults-fastapi-0.2.csv" "$work/fastapi/"
 
 run() {
 	docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \

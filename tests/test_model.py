@@ -1,6 +1,6 @@
 import pytest
 
-from generator.model import Component, Library, Case, label
+from generator.model import Component, Library, Case, label, load_components
 from generator.render import render_text
 
 
@@ -47,6 +47,8 @@ def exploitable(source=None, flow=None, sink=None):
     ({'source': {'cross_site': False}, 'sink': {'needs_cross_site': True}}, False),
     ({'source': {'cross_site': False}}, True),
     ({'sink': {'needs_cross_site': True}}, True),
+    ({'source': {'encodes_markup': True}, 'sink': {'needs_cross_site': True, 'category': 'xss'}}, False),
+    ({'source': {'encodes_markup': True}, 'sink': {'needs_cross_site': True, 'category': 'redirect'}}, True),
     ({'source': {'exploitability': {'controllable': False}}}, False),
     ({'flow': {'exploitability': {'taint': 'drops'}}}, False),
     ({'sink': {'exploitability': {'safety': 'safe'}}}, False),
@@ -77,3 +79,11 @@ def test_missing_parameter_fails_generation():
 def test_unknown_component_is_reported_by_name():
     with pytest.raises(KeyError, match='nope'):
         library().get('sinks', 'nope')
+
+
+def test_every_xss_and_redirect_sink_asks_who_can_send_the_value():
+    library = load_components()
+    for name in library.names('sinks'):
+        sink = library.get('sinks', name).meta
+        if sink['category'] in ('xss', 'redirect'):
+            assert sink.get('needs_cross_site'), name

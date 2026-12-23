@@ -1,4 +1,4 @@
-# test name, category, real vulnerability, cwe, Benchmark version: 0.1, 2026-12-22
+# test name, category, real vulnerability, cwe, Benchmark version: 0.2, 2026-12-23
 BenchmarkTest10001,sqli,true,89
 BenchmarkTest10002,sqli,true,89
 BenchmarkTest10003,sqli,true,89
@@ -87,7 +87,7 @@ BenchmarkTest10085,xss,true,79
 BenchmarkTest10086,xss,true,79
 BenchmarkTest10087,xss,true,79
 BenchmarkTest10088,xss,true,79
-BenchmarkTest10089,xss,true,79
+BenchmarkTest10089,xss,false,79
 BenchmarkTest10090,xss,false,79
 BenchmarkTest10091,xss,false,79
 BenchmarkTest10092,xss,true,79
@@ -101,7 +101,7 @@ BenchmarkTest10099,xss,true,79
 BenchmarkTest10100,xss,true,79
 BenchmarkTest10101,xss,true,79
 BenchmarkTest10102,xss,true,79
-BenchmarkTest10103,xss,true,79
+BenchmarkTest10103,xss,false,79
 BenchmarkTest10104,xss,false,79
 BenchmarkTest10105,xss,false,79
 BenchmarkTest10106,xss,true,79

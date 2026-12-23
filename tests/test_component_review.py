@@ -36,7 +36,7 @@ def test_every_component_has_a_verdict(kind):
 # The header keys the table leaves out: the section or another column says them.
 UNSHOWN = ('send', 'framework', 'category')
 SHOWN = ('safety', 'decides', 'controllable', 'taint', 'transform', 'handler', 'helper',
-         'cannot_carry', 'cross_site', 'needs', 'needs_cross_site', 'neutralised_by',
+         'cannot_carry', 'cross_site', 'encodes_markup', 'needs', 'needs_cross_site', 'neutralised_by',
          'undone_by', 'rejects_all', 'only_categories', 'exploitability')
 
 

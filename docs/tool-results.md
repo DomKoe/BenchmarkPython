@@ -29,7 +29,7 @@ demand, not in CI.
 |---|---|
 | Bandit | 1.9.4 (`bandit[sarif]`), all built-in checks, no configuration file |
 | Scorer | BenchmarkUtils commit `347a6689dcdd784397ca862a25b6b10fe1c37947` with [categories.patch](benchmarkutils/categories.patch) |
-| Expected results | `expectedresults-0.4.csv`, `expectedresults-experimental-0.1.csv`, `expectedresults-fastapi-0.1.csv` |
+| Expected results | `expectedresults-0.5.csv`, `expectedresults-experimental-0.1.csv`, `expectedresults-fastapi-0.2.csv` |
 
 - The containers run without network access. The tool and the scorer are
   fetched when the images are built.
@@ -68,13 +68,13 @@ reaches it, for example Bandit's `B404` (`import subprocess`) and `B301`
 
 | Tool | Suite | Cases | TP | FN | FP | TN | TPR | FPR | Mean of categories: TPR / FPR / difference |
 |---|---|---|---|---|---|---|---|---|---|
-| Bandit | main | 1777 | 178 | 494 | 109 | 996 | 26.5% | 9.9% | 24.9% / 16.7% / +8.1 |
+| Bandit | main | 1781 | 178 | 479 | 109 | 1015 | 27.1% | 9.7% | 24.9% / 16.7% / +8.1 |
 | Bandit | experimental | 241 | 0 | 89 | 0 | 152 | 0.0% | 0.0% | 0.0% / 0.0% / +0.0 |
-| Bandit | fastapi | 356 | 37 | 111 | 52 | 156 | 25.0% | 25.0% | 26.2% / 16.8% / +9.4 |
+| Bandit | fastapi | 356 | 37 | 109 | 52 | 158 | 25.3% | 24.8% | 26.2% / 16.8% / +9.4 |
 
 ## Per category
 
-### Bandit 1.9.4, main suite (1777 cases)
+### Bandit 1.9.4, main suite (1781 cases)
 
 | Category | CWE | TP | FN | FP | TN | TPR | FPR | TPR − FPR | Rules that score |
 |---|---|---|---|---|---|---|---|---|---|
@@ -84,15 +84,15 @@ reaches it, for example Bandit's `B404` (`import subprocess`) and `B301`
 | hash | 328 | 0 | 75 | 0 | 84 | 0.0% | 0.0% | +0.0 | none reported |
 | ldapi | 90 | 0 | 39 | 0 | 45 | 0.0% | 0.0% | +0.0 | none reported |
 | pathtraver | 22 | 0 | 76 | 0 | 123 | 0.0% | 0.0% | +0.0 | none reported |
-| redirect | 601 | 0 | 31 | 0 | 54 | 0.0% | 0.0% | +0.0 | none reported |
+| redirect | 601 | 0 | 23 | 0 | 66 | 0.0% | 0.0% | +0.0 | none reported |
 | securecookie | 614 | 0 | 40 | 0 | 41 | 0.0% | 0.0% | +0.0 | none reported |
 | sqli | 89 | 34 | 0 | 49 | 0 | 100.0% | 100.0% | +0.0 | `B608` |
 | trustbound | 501 | 0 | 40 | 0 | 47 | 0.0% | 0.0% | +0.0 | none reported |
 | weakrand | 330 | 81 | 22 | 0 | 231 | 78.6% | 0.0% | +78.6 | `B311` |
 | xpathi | 643 | 0 | 60 | 0 | 151 | 0.0% | 0.0% | +0.0 | none reported |
-| xss | 79 | 0 | 36 | 0 | 71 | 0.0% | 0.0% | +0.0 | none reported |
+| xss | 79 | 0 | 29 | 0 | 78 | 0.0% | 0.0% | +0.0 | none reported |
 | xxe | 611 | 0 | 31 | 0 | 55 | 0.0% | 0.0% | +0.0 | none reported |
-| **all cases** | | 178 | 494 | 109 | 996 | 26.5% | 9.9% | +16.6 | |
+| **all cases** | | 178 | 479 | 109 | 1015 | 27.1% | 9.7% | +17.4 | |
 | **mean of categories** | | | | | | 24.9% | 16.7% | +8.1 | |
 
 Findings the scorer ignores for Bandit, main suite:
@@ -145,9 +145,9 @@ Findings the scorer ignores for Bandit, experimental suite:
 | sqli | 89 | 13 | 0 | 32 | 0 | 100.0% | 100.0% | +0.0 | `B608` |
 | weakrand | 330 | 9 | 1 | 0 | 15 | 90.0% | 0.0% | +90.0 | `B311` |
 | xpathi | 643 | 0 | 10 | 0 | 11 | 0.0% | 0.0% | +0.0 | none reported |
-| xss | 79 | 0 | 26 | 0 | 18 | 0.0% | 0.0% | +0.0 | none reported |
+| xss | 79 | 0 | 24 | 0 | 20 | 0.0% | 0.0% | +0.0 | none reported |
 | xxe | 611 | 0 | 10 | 0 | 18 | 0.0% | 0.0% | +0.0 | none reported |
-| **all cases** | | 37 | 111 | 52 | 156 | 25.0% | 25.0% | +0.0 | |
+| **all cases** | | 37 | 109 | 52 | 158 | 25.3% | 24.8% | +0.6 | |
 | **mean of categories** | | | | | | 26.2% | 16.8% | +9.4 | |
 
 Findings the scorer ignores for Bandit, fastapi suite:
@@ -191,15 +191,19 @@ scores above: `verify/dast.py` counts them, not BenchmarkUtils.
 | hash (no module) | 0 | 75 | 0 | 84 | 0.0% | 0.0% |
 | ldapi | 1 | 38 | 3 | 42 | 2.6% | 6.7% |
 | pathtraver | 43 | 33 | 0 | 123 | 56.6% | 0.0% |
-| redirect | 8 | 23 | 0 | 54 | 25.8% | 0.0% |
+| redirect | 9 | 14 | 0 | 66 | 39.1% | 0.0% |
 | securecookie | 1 | 39 | 0 | 41 | 2.5% | 0.0% |
 | sqli | 13 | 21 | 0 | 49 | 38.2% | 0.0% |
 | trustbound (no module) | 0 | 40 | 0 | 47 | 0.0% | 0.0% |
 | weakrand (no module) | 0 | 103 | 0 | 231 | 0.0% | 0.0% |
 | xpathi (no module) | 0 | 60 | 0 | 151 | 0.0% | 0.0% |
-| xss | 24 | 12 | 0 | 71 | 66.7% | 0.0% |
+| xss | 24 | 5 | 0 | 78 | 82.8% | 0.0% |
 | xxe | 0 | 31 | 0 | 55 | 0.0% | 0.0% |
-| **all cases** | 110 | 562 | 3 | 1102 | 16.4% | 0.3% |
+| **all cases** | 111 | 546 | 3 | 1121 | 16.9% | 0.3% |
+
+The scan was run once, before suite 0.5. Its reports were scored again with the
+current expected results, after scanning `redirect`, the category with new
+cases, once more. The code of the earlier cases did not change.
 
 **Limits of this run**
 
@@ -217,7 +221,7 @@ scores above: `verify/dast.py` counts them, not BenchmarkUtils.
 
 ## Hand review of disagreements
 
-855 disagreements between Bandit and a label were found. 20 were reviewed by
+838 disagreements between Bandit and a label were found. 20 were reviewed by
 reading the case. They were chosen by `verify/score.py`: half reported safe cases
 and half unreported vulnerable ones, spread over suites and categories in an
 order fixed by a hash, so the choice is the same on every run. Case 657 is left
@@ -227,9 +231,8 @@ of them; for the safe ones this means that the attacks it sends do not succeed.
 
 | Verdict | Cases |
 |---|---|
-| label correct | 15 |
+| label correct | 16 |
 | label correct; CWE differs | 4 |
-| known open question | 1 |
 | label wrong | 0 |
 
 No label was changed.
@@ -253,7 +256,7 @@ No label was changed.
 | 10052 | fastapi | cmdi | safe / reported | label correct | The value is quoted with `shlex.quote`. `B603` reports every `subprocess` call without `shell=True`. |
 | 10213 | fastapi | deserialization | vulnerable / not reported | label correct; CWE differs | `yaml.Loader` on a form value. `B506` reports CWE 20, not 502. |
 | 10211 | fastapi | deserialization | safe / reported | label correct | `bar` is the constant `'SomeOKString'`. `B301` reports every `pickle.loads`. |
-| 01277 | main | redirect | vulnerable / not reported | known open question | Redirect to a value from a JSON body. The request is accepted only as `application/json`, which another site cannot send without a CORS preflight. See the cross-site question below. No finding. |
+| 01751 | main | redirect | vulnerable / not reported | label correct | A query value that starts with `/` is redirected to, and `//other-host` does. No finding. |
 | 01340 | main | cmdi | safe / reported | label correct | `7 * 18 + 106` is over 200, so the constant is always taken. `B602` reports `shell=True`. |
 | 10147 | fastapi | xpathi | vulnerable / not reported | label correct | The helper module returns the client value, which is put into an XPath string. No finding. |
 | 01393 | main | sqli | safe / reported | label correct | `read` returns the other field, `'cedar'`. `B608` reports SQL built with an f-string. |
@@ -280,9 +283,9 @@ and each label is correct:
 ### Questions the review raised
 
 - **Cross-site delivery.** Reflected XSS and redirects fed by headers, cookies or
-  a JSON body are labelled vulnerable although another site may not be able to
-  make a victim send the value. This is recorded as open in the plan and nothing
-  was relabelled.
+  a JSON body were labelled vulnerable at this review. Decided since (issue 64):
+  from main suite 0.5 and FastAPI suite 0.2 they are safe
+  ([label-changes.md](label-changes.md)).
 - **Session contents.** `app.secret_key` was a constant in `app.py` at this review. Safe cases
   that rely on a value the server put in the session, such as 01244, assume the
   session cookie is not forged with that key. It is now made anew at every start

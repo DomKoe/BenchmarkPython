@@ -1,4 +1,4 @@
-# test name, category, real vulnerability, cwe, Benchmark version: 0.4, 2026-12-22
+# test name, category, real vulnerability, cwe, Benchmark version: 0.5, 2026-12-23
 BenchmarkTest00001,pathtraver,true,22
 BenchmarkTest00002,pathtraver,true,22
 BenchmarkTest00003,pathtraver,true,22
@@ -65,8 +65,8 @@ BenchmarkTest00063,hash,false,328
 BenchmarkTest00064,securecookie,true,614
 BenchmarkTest00065,securecookie,true,614
 BenchmarkTest00066,securecookie,true,614
-BenchmarkTest00067,redirect,true,601
-BenchmarkTest00068,redirect,true,601
+BenchmarkTest00067,redirect,false,601
+BenchmarkTest00068,redirect,false,601
 BenchmarkTest00069,redirect,false,601
 BenchmarkTest00070,trustbound,false,501
 BenchmarkTest00071,trustbound,false,501
@@ -448,10 +448,10 @@ BenchmarkTest00446,pathtraver,false,22
 BenchmarkTest00447,pathtraver,false,22
 BenchmarkTest00448,pathtraver,false,22
 BenchmarkTest00449,pathtraver,true,22
-BenchmarkTest00450,xss,true,79
-BenchmarkTest00451,xss,true,79
+BenchmarkTest00450,xss,false,79
+BenchmarkTest00451,xss,false,79
 BenchmarkTest00452,xss,false,79
-BenchmarkTest00453,xss,true,79
+BenchmarkTest00453,xss,false,79
 BenchmarkTest00454,sqli,true,89
 BenchmarkTest00455,sqli,true,89
 BenchmarkTest00456,xpathi,true,643
@@ -493,8 +493,8 @@ BenchmarkTest00491,hash,false,328
 BenchmarkTest00492,hash,false,328
 BenchmarkTest00493,xss,false,79
 BenchmarkTest00494,securecookie,true,614
-BenchmarkTest00495,redirect,true,601
-BenchmarkTest00496,redirect,true,601
+BenchmarkTest00495,redirect,false,601
+BenchmarkTest00496,redirect,false,601
 BenchmarkTest00497,trustbound,true,501
 BenchmarkTest00498,trustbound,false,501
 BenchmarkTest00499,trustbound,true,501
@@ -513,7 +513,7 @@ BenchmarkTest00511,cmdi,true,78
 BenchmarkTest00512,cmdi,false,78
 BenchmarkTest00513,deserialization,false,502
 BenchmarkTest00514,deserialization,false,502
-BenchmarkTest00515,xss,true,79
+BenchmarkTest00515,xss,false,79
 BenchmarkTest00516,pathtraver,true,22
 BenchmarkTest00517,pathtraver,true,22
 BenchmarkTest00518,pathtraver,false,22
@@ -529,9 +529,9 @@ BenchmarkTest00527,pathtraver,false,22
 BenchmarkTest00528,pathtraver,false,22
 BenchmarkTest00529,pathtraver,true,22
 BenchmarkTest00530,pathtraver,false,22
-BenchmarkTest00531,xss,true,79
-BenchmarkTest00532,xss,true,79
-BenchmarkTest00533,xss,true,79
+BenchmarkTest00531,xss,false,79
+BenchmarkTest00532,xss,false,79
+BenchmarkTest00533,xss,false,79
 BenchmarkTest00534,xpathi,true,643
 BenchmarkTest00535,xpathi,true,643
 BenchmarkTest00536,xpathi,true,643
@@ -594,7 +594,7 @@ BenchmarkTest00592,securecookie,true,614
 BenchmarkTest00593,securecookie,true,614
 BenchmarkTest00594,securecookie,false,614
 BenchmarkTest00595,securecookie,false,614
-BenchmarkTest00596,redirect,true,601
+BenchmarkTest00596,redirect,false,601
 BenchmarkTest00597,redirect,false,601
 BenchmarkTest00598,redirect,false,601
 BenchmarkTest00599,codeinj,true,94
@@ -652,8 +652,8 @@ BenchmarkTest00650,securecookie,true,614
 BenchmarkTest00651,securecookie,true,614
 BenchmarkTest00652,securecookie,true,614
 BenchmarkTest00653,securecookie,false,614
-BenchmarkTest00654,redirect,true,601
-BenchmarkTest00655,redirect,true,601
+BenchmarkTest00654,redirect,false,601
+BenchmarkTest00655,redirect,false,601
 BenchmarkTest00656,trustbound,true,501
 BenchmarkTest00657,deserialization,true,502
 BenchmarkTest00658,deserialization,false,502
@@ -1176,7 +1176,7 @@ BenchmarkTest01174,deserialization,false,502
 BenchmarkTest01175,xpathi,false,643
 BenchmarkTest01176,weakrand,true,330
 BenchmarkTest01177,securecookie,true,614
-BenchmarkTest01178,redirect,true,601
+BenchmarkTest01178,redirect,false,601
 BenchmarkTest01179,pathtraver,true,22
 BenchmarkTest01180,pathtraver,false,22
 BenchmarkTest01181,pathtraver,true,22
@@ -1269,15 +1269,15 @@ BenchmarkTest01267,ldapi,true,90
 BenchmarkTest01268,ldapi,false,90
 BenchmarkTest01269,ldapi,true,90
 BenchmarkTest01270,ldapi,false,90
-BenchmarkTest01271,redirect,true,601
+BenchmarkTest01271,redirect,false,601
 BenchmarkTest01272,redirect,false,601
-BenchmarkTest01273,redirect,true,601
+BenchmarkTest01273,redirect,false,601
 BenchmarkTest01274,redirect,false,601
 BenchmarkTest01275,redirect,true,601
 BenchmarkTest01276,redirect,false,601
-BenchmarkTest01277,redirect,true,601
+BenchmarkTest01277,redirect,false,601
 BenchmarkTest01278,redirect,false,601
-BenchmarkTest01279,redirect,true,601
+BenchmarkTest01279,redirect,false,601
 BenchmarkTest01280,redirect,false,601
 BenchmarkTest01281,trustbound,true,501
 BenchmarkTest01282,trustbound,false,501
@@ -1776,3 +1776,7 @@ BenchmarkTest01774,securecookie,false,614
 BenchmarkTest01775,securecookie,false,614
 BenchmarkTest01776,securecookie,false,614
 BenchmarkTest01777,securecookie,false,614
+BenchmarkTest01778,redirect,true,601
+BenchmarkTest01779,redirect,true,601
+BenchmarkTest01780,redirect,true,601
+BenchmarkTest01781,redirect,true,601

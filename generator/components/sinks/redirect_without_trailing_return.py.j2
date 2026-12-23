@@ -1,5 +1,5 @@
 ---
-{category: redirect, safety: unsafe, needs: [separator]}
+{category: redirect, safety: unsafe, needs_cross_site: true, needs: [separator]}
 ---
 		import flask
 		return flask.redirect({@ value @})
