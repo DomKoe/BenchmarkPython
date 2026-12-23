@@ -1,6 +1,7 @@
 # Results of a static analysis tool
 
-Bandit was run over the three suites and scored with BenchmarkUtils. The numbers
+Bandit was run over the three suites and scored with BenchmarkUtils, and one
+dynamic scanner over the main suite ([below](#dynamic-scan)). The numbers
 below hold for the version named here, with default settings; another
 configuration will give other numbers. Semgrep results are not included here,
 pending a licence decision.
@@ -164,6 +165,53 @@ Findings the scorer ignores for Bandit, fastapi suite:
 | `B406` | 20 | xxe 7 |
 | `B408` | 20 | xxe 7 |
 | `B506` | 20 | deserialization 7 |
+
+## Dynamic scan
+
+Wapiti 3.3.8, a dynamic scanner, was run against the main suite. It sends
+requests to the running application and reads the answers; it sees no source.
+To reproduce, with Docker (about an hour):
+
+```sh
+verify/dast.sh
+```
+
+The application and the scanner run in one container without network access.
+Modules: `sql`, `xss`, `exec`, `file`, `redirect`, `xxe`, `ldap` and
+`cookieflags`, one category at a time, with every case page as a start address.
+A case counts as reported if a finding on its own address is of a kind that
+matches its category. These numbers are not comparable with the BenchmarkUtils
+scores above: `verify/dast.py` counts them, not BenchmarkUtils.
+
+| Category | TP | FN | FP | TN | TPR | FPR |
+|---|---|---|---|---|---|---|
+| cmdi | 20 | 20 | 0 | 40 | 50.0% | 0.0% |
+| codeinj | 0 | 34 | 0 | 56 | 0.0% | 0.0% |
+| deserialization (no module) | 0 | 33 | 0 | 58 | 0.0% | 0.0% |
+| hash (no module) | 0 | 75 | 0 | 84 | 0.0% | 0.0% |
+| ldapi | 1 | 38 | 3 | 42 | 2.6% | 6.7% |
+| pathtraver | 43 | 33 | 0 | 123 | 56.6% | 0.0% |
+| redirect | 8 | 23 | 0 | 54 | 25.8% | 0.0% |
+| securecookie | 1 | 39 | 0 | 41 | 2.5% | 0.0% |
+| sqli | 13 | 21 | 0 | 49 | 38.2% | 0.0% |
+| trustbound (no module) | 0 | 40 | 0 | 47 | 0.0% | 0.0% |
+| weakrand (no module) | 0 | 103 | 0 | 231 | 0.0% | 0.0% |
+| xpathi (no module) | 0 | 60 | 0 | 151 | 0.0% | 0.0% |
+| xss | 24 | 12 | 0 | 71 | 66.7% | 0.0% |
+| xxe | 0 | 31 | 0 | 55 | 0.0% | 0.0% |
+| **all cases** | 110 | 562 | 3 | 1102 | 16.4% | 0.3% |
+
+**Limits of this run**
+
+- Wapiti fills in the parameters of pages and forms. It did not attack the
+  cases whose value arrives in a header or a cookie that no page field sets, or
+  in a JSON body built by a script, and it does not run scripts.
+- Without network access, checks that need a server of the scanner's own cannot
+  succeed. This affects `xxe` in particular.
+- `deserialization`, `hash`, `trustbound`, `weakrand` and `xpathi` have no
+  module among those run.
+- One run, default settings. The experimental and FastAPI suites were not
+  scanned.
 
 ## Hand review of disagreements
 
