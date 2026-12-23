@@ -45,6 +45,7 @@ def test_names_of_the_new_suite_cannot_meet_the_main_ones():
     assert names == {'testcode': 'testcode_experimental',
                      'crawler': 'data/benchmark-crawler-experimental.xml',
                      'openapi': 'data/openapi-experimental.yaml',
+                     'metadata': 'data/case-metadata-experimental.csv',
                      'results': 'expectedresults-experimental-0.1.csv'}
     assert results_name(release) != results_name({'version': release['version']})
     files = build(manifest_path('experimental'))

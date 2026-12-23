@@ -44,7 +44,7 @@ What is safe, what is not and why:
 
 ## How a case is labelled
 
-A case takes a value from a *source* (form field, header, upload and so on), moves it through a *flow* and hands it to a *sink*. The label is derived from these components, never written by hand. It is about the case's own category only.
+Which components built each case is listed in `data/case-metadata*.csv`, one file per suite. A case takes a value from a *source* (form field, header, upload and so on), moves it through a *flow* and hands it to a *sink*. The label is derived from these components, never written by hand. It is about the case's own category only.
 
 A case is vulnerable when the sink is unsafe, the client controls the value, the flow keeps it, and no transformation on the way makes the sink harmless. From main suite 0.3, and in the other two suites, the attacker must also be able to deliver the attack: the characters or structure it needs must arrive, and where it only harms the sender, another site must be able to make a victim send it. In `hash`, `weakrand` and the cookies with a fixed flag, the sink alone decides. The baseline 0.1 follows the simpler rule without the delivery conditions. [docs/label-changes.md](docs/label-changes.md) lists the differences; [docs/component-review.md](docs/component-review.md) reviews each component.
 

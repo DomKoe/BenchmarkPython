@@ -60,6 +60,7 @@ def test_the_suite_has_its_own_files():
     assert layout(release) == {'testcode': 'testcode_fastapi',
                                'crawler': 'data/benchmark-crawler-fastapi.xml',
                                'openapi': 'data/openapi-fastapi.yaml',
+                               'metadata': 'data/case-metadata-fastapi.csv',
                                'results': 'expectedresults-fastapi-0.1.csv'}
     assert results_name(release) == 'expectedresults-fastapi-0.1.csv'
     mine = build(manifest_path('fastapi'))
