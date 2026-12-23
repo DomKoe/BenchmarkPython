@@ -26,6 +26,13 @@ SAFE = {
         "cur.execute('SELECT username from USERS where password = ' + repr('')[0]"
         " + str({@ value @}) + repr('')[0])"),
     'deser_pickle_no_globals': ('def find_class', 'def unused'),
+    'hash_pbkdf2_sha256': ("hashlib.pbkdf2_hmac('sha256', ", "hashlib.pbkdf2_hmac('sha1', "),
+    'ldapi_hex_every_byte': (
+        "''.join(f'\\\\{byte:02x}' for byte in str({@ value @}).encode('utf-8'))",
+        'str({@ value @})'),
+    'path_basename': ('os.path.basename(str({@ value @}))', 'str({@ value @})'),
+    'redirect_fixed_prefix': ("'/benchmark/' + urllib.parse.quote(str({@ value @}))",
+                              'str({@ value @})'),
 }
 # unsafe sink: a value that a reader might try first, and that it stops
 UNSAFE = {
@@ -34,6 +41,10 @@ UNSAFE = {
     'sqli_backslash_quotes': "' OR '1'='1",
     # os.getenv, refused by its module
     'deser_pickle_module_denylist': '@os-pickle',
+    'hash_algorithm_table': None,               # the sink alone decides: any value
+    'ldapi_escape_parentheses': 'zzz)(uid=foo',
+    'path_dotdot_removed_once': '../helpers/resources/xxe.txt',
+    'redirect_prefix_check': 'https://evil.example/',
 }
 
 
@@ -87,15 +98,16 @@ def without_guard(sink):
 def test_a_safe_sink_holds_against_every_attack(sink):
     meta, check, payload, send = prepared(sink, load_components())
     assert meta['safety'] == 'safe'
-    assert send(check['benign']) == (False, 200)
-    for attack in [payload, *meta['attacks']]:
+    hit, status = send(check['benign'])
+    assert hit is False and status < 400
+    for attack in [payload, *meta.get('attacks', [])]:
         assert send(attack)[0] is False, attack
 
 
 @pytest.mark.parametrize('sink', SAFE)
 def test_without_its_guard_one_of_the_attacks_works(sink):
     meta, check, payload, send = prepared(sink, without_guard(sink))
-    assert any(send(attack)[0] for attack in [payload, *meta['attacks']])
+    assert any(send(attack)[0] for attack in [payload, *meta.get('attacks', [])])
 
 
 @pytest.mark.parametrize('sink', UNSAFE)
@@ -104,6 +116,9 @@ def test_an_unsafe_sink_yields_to_its_payload_and_not_to_the_obvious_one(sink):
     assert meta['safety'] == 'unsafe'
     assert send(payload)[0] is True
     obvious = UNSAFE[sink]
+    if obvious is None:
+        assert meta['decides'] == 'sink'
+        return
     if obvious == '@os-pickle':
         obvious = OS_PICKLE
     assert send(obvious)[0] is False

@@ -178,12 +178,16 @@ same handler (unescaped output, for example) is not scored.
 | `hash_sha1` | safety: unsafe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
 | `hash_sha384` | safety: safe, decides: sink | holds, with limits | Decided by the sink itself; the observed property is checked in every case. The category is the algorithm; an unsalted fast hash of a secret would be a separate weakness. |
 | `hash_sha512` | safety: safe, decides: sink | holds, with limits | Decided by the sink itself; the observed property is checked in every case. The category is the algorithm; an unsalted fast hash of a secret would be a separate weakness. |
+| `hash_pbkdf2_sha256` | safety: safe, decides: sink | holds | With SHA-1 in its place, the digest is short again. |
+| `hash_algorithm_table` | safety: unsafe, decides: sink | holds | The entry used is MD5, whatever the table also offers. |
 | `ldapi_character_allowlist` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `ldapi_compound_filter` | safety: unsafe, exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping: added `neutralised_by`. |
 | `ldapi_compound_filter_alt` | safety: unsafe, exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping: added `neutralised_by`. |
 | `ldapi_dn_escape_filter` | safety: unsafe, exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping: added `neutralised_by`. With `append_suffix` no attack was found (below). |
 | `ldapi_filter_escape` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `ldapi_uid_filter` | safety: unsafe, exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping: added `neutralised_by`. With `append_suffix` no attack was found (below). |
+| `ldapi_hex_every_byte` | safety: safe | holds | With the value written as it is, an attack works. |
+| `ldapi_escape_parentheses` | safety: unsafe | holds | The wildcard still matches. A filter in parentheses is refused. |
 | `nosqli_eq_value` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `nosqli_find_value` | safety: unsafe, needs: [structure] | holds | Needs a list or object (`needs: [structure]`); flows that lose it now say so. |
 | `nosqli_json_filter` | safety: unsafe, needs: [case], exploitability: {neutralised_by: [html-escape]} | corrected | No operator without quotes: added `neutralised_by`; operator names are lower case: added `needs: [case]`. |
@@ -210,6 +214,8 @@ same handler (unescaped output, for example) is not scored.
 | `path_pathlib_read_resolved` | safety: safe, needs: [separator] | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `path_with_open_read` | safety: unsafe, needs: [separator] | holds, with limits | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. With `append_suffix` only names ending in the suffix can be reached (below). |
 | `path_with_open_write` | safety: unsafe, needs: [separator] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). With `append_suffix` a file is still written outside the directory. |
+| `path_basename` | safety: safe, needs: [separator] | holds | With the whole value used, an attack works. |
+| `path_dotdot_removed_once` | safety: unsafe, needs: [separator] | holds | A split "../" survives the single pass. |
 | `rand_random_getrandbits` | safety: unsafe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
 | `rand_random_normalvariate` | safety: unsafe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
 | `rand_random_randbytes` | safety: unsafe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
@@ -230,6 +236,8 @@ same handler (unescaped output, for example) is not scored.
 | `redirect_leading_slash` | safety: unsafe, needs: [separator] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. |
 | `redirect_target_map` | safety: safe, needs: [separator] | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `redirect_without_trailing_return` | safety: unsafe, needs: [separator] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. |
+| `redirect_fixed_prefix` | safety: safe, needs: [separator] | holds | With the value redirected to as it is, an attack works. |
+| `redirect_prefix_check` | safety: unsafe, needs: [separator] | holds | A longer host name passes the check. A plain other host is refused. |
 | `sqli_column_map` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `sqli_int_cast` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `sqli_numeric_quotes` | safety: unsafe | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Unquoted: `0 OR 1` needs no special character, so escaping does not stop it. |

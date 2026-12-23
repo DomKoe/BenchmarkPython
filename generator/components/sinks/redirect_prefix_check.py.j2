@@ -1,0 +1,19 @@
+---
+# The check is on the text, so a host may go on after the trusted name.
+category: redirect
+safety: unsafe
+error_text: "Invalid URL"
+probe: {payload: 'https://google.com.evil.example/', expect: 'https://google.com.evil.example/'}
+needs: [separator]
+---
+		import flask
+
+		if not str({@ value @}).startswith('https://google.com'):
+			RESPONSE += (
+				'Invalid URL.'
+			)
+			return RESPONSE
+
+		return flask.redirect(str({@ value @}))
+
+		return RESPONSE

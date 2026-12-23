@@ -64,7 +64,7 @@ An entry of `cases` with `start` and `count` stands for every combination of the
 listed sources, flows and sinks. At the end of `extended.yaml`, with `start` set
 to the next free number:
 
-    - {start: 1589, count: 4, group: xss-00, source: [form, form_getlist], flow: [assign], sink: [xss_fstring, xss_percent_format], page: email_password_form, default: bar}
+    - {start: 1624, count: 4, group: xss-00, source: [form, form_getlist], flow: [assign], sink: [xss_fstring, xss_percent_format], page: email_password_form, default: bar}
 
 `source`, `flow` and `sink` are lists, even with one name in them. Numbers are
 given from `start` in list order, the source varying slowest and the sink
@@ -72,10 +72,10 @@ fastest:
 
 | number | source       | flow   | sink               |
 |--------|--------------|--------|--------------------|
-| 1589   | form         | assign | xss_fstring        |
-| 1590   | form         | assign | xss_percent_format |
-| 1591   | form_getlist | assign | xss_fstring        |
-| 1592   | form_getlist | assign | xss_percent_format |
+| 1624   | form         | assign | xss_fstring        |
+| 1625   | form         | assign | xss_percent_format |
+| 1626   | form_getlist | assign | xss_fstring        |
+| 1627   | form_getlist | assign | xss_percent_format |
 
 `group`, `page`, `default`, `params` and `header` are shared, so all sinks must
 be of one category and every source must suit the page. No combination is
@@ -171,7 +171,7 @@ specific; a broad entry hides a success.
 2. Add a case at the end of `generator/manifests/extended.yaml`, using the next
    free number:
 
-       - {number: 1589, group: sqli-00, source: form, flow: assign, sink: sqli_executescript, page: email_password_form, default: bar}
+       - {number: 1624, group: sqli-00, source: form, flow: assign, sink: sqli_executescript, page: email_password_form, default: bar}
 
 3. Generate, test and verify:
 

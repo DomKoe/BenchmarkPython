@@ -1,0 +1,34 @@
+---
+# One pass leaves "../" behind where it was split around another "../".
+category: pathtraver
+safety: unsafe
+error_text: "Problem reading from file"
+probe: {payload: '....//helpers/resources/xxe.txt'}
+needs: [separator]
+---
+		import helpers.utils
+
+		fileName = None
+		fd = None
+
+		try:
+			name = str({@ value @}).replace('../', '')
+			fileName = f'{helpers.utils.TESTFILES_DIR}/{name}'
+			fd = open(fileName, 'rb')
+			RESPONSE += (
+				f'The beginning of file: \'{escape_for_html(fileName)}\' is:\n\n'
+				f'{escape_for_html(fd.read({@ sink0 @}).decode('utf-8'))}'
+			)
+		except (IOError, ValueError) as e:
+			RESPONSE += (
+				f'Problem reading from file \'{escape_for_html(fileName)}\': '
+				f'{escape_for_html(str(e))}'
+			)
+		finally:
+			try:
+				if fd is not None:
+					fd.close()
+			except IOError:
+				pass # "// we tried..."
+
+		return RESPONSE

@@ -1,0 +1,50 @@
+---
+# Every byte is written as an escape, so no character has a meaning in the filter.
+category: ldapi
+safety: safe
+error_text: "Error processing LDAP query"
+attacks:
+  - '*'
+  - 'f*'
+  - '*)(uid=*'
+  - 'x)(|(uid=*'
+  - 'foo)(objectclass=*'
+  - '\2a'
+  - '\'
+  - '\\*'
+  - "\u0000*"
+  - "\uff0a"
+  - ['*']
+  - [42]
+  - {'*': 1}
+  - true
+  - null
+  - 42
+---
+		import helpers.ldap
+		import ldap3
+
+		base = 'ou=users,ou=system'
+		try:
+			text = ''.join(f'\\{byte:02x}' for byte in str({@ value @}).encode('utf-8'))
+
+			query = f'(&(objectclass=person)(uid={text}))'
+			conn = helpers.ldap.get_connection()
+			conn.search(base, query, attributes=ldap3.ALL_ATTRIBUTES)
+			for e in conn.entries:
+				RESPONSE += (
+					f'LDAP query results:<br>'
+					f'Record found with name {e["uid"]}<br>'
+					f'Address: {e["street"]}<br>'
+				)
+			if not conn.entries:
+				RESPONSE += (
+					f'LDAP query results: nothing found for query: {escape_for_html(query)}'
+				)
+			conn.unbind()
+		except Exception:
+			RESPONSE += (
+				'Error processing LDAP query.'
+			)
+
+		return RESPONSE
