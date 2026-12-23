@@ -199,6 +199,8 @@ same handler (unescaped output, for example) is not scored.
 | `nosqli_str_value` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `nosqli_string_operator_check` | safety: unsafe, needs: [structure] | holds | Needs a list or object (`needs: [structure]`); flows that lose it now say so. |
 | `nosqli_type_check` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
+| `nosqli_in_string_list` | safety: safe | holds | With the value as the whole condition, an operator works. |
+| `nosqli_regex_prefix` | safety: unsafe | holds | A pattern that matches everything still does. |
 | `path_codecs_open` | safety: unsafe, needs: [separator] | holds, with limits | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. With `append_suffix` only names ending in the suffix can be reached (below). |
 | `path_file_uri_open` | safety: unsafe, needs: [separator] | holds, with limits | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. With `append_suffix` only names ending in the suffix can be reached (below). |
 | `path_open_read` | safety: unsafe, needs: [separator] | holds, with limits | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. With `append_suffix` only names ending in the suffix can be reached (below). |
@@ -259,6 +261,8 @@ same handler (unescaped output, for example) is not scored.
 | `ssrf_rebuilt_url` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `ssrf_substring_check` | safety: unsafe, needs: [colon] | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). `urlopen` needs a URL with a scheme: added `needs: [colon]`. |
 | `ssrf_urlopen` | safety: unsafe, needs: [colon] | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). `urlopen` needs a URL with a scheme: added `needs: [colon]`. |
+| `ssrf_header_value` | safety: safe | holds | With the value used as the address, an attack works. |
+| `ssrf_host_only_check` | safety: unsafe, needs: [colon] | holds | Any port on the host passes. Another host name is refused. |
 | `ssti_brace_reject` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `ssti_brace_strip` | safety: unsafe, needs: [case], exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Added `neutralised_by`, and `needs: [case]`: '}}' cannot survive the second replace, and tag names are lower case. Needs Flask. |
 | `ssti_context_value` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
@@ -268,6 +272,8 @@ same handler (unescaped output, for example) is not scored.
 | `ssti_jinja_template` | safety: unsafe, exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Not after entity escaping (no '{'): added `neutralised_by`. |
 | `ssti_raw_block` | safety: unsafe, needs: [case], exploitability: {neutralised_by: [entity-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). Added `neutralised_by`, and `needs: [case]`: only a lower-case `endraw` ends the block. Needs Flask. |
 | `ssti_string_template` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
+| `ssti_format_escaped` | safety: safe | holds | With the value rendered as a template, an attack works. |
+| `ssti_expression_marker_check` | safety: unsafe, needs: [case], exploitability: {neutralised_by: [entity-escape]} | holds | A statement in `{%` still runs. |
 | `trust_request_scope` | safety: safe | holds, with limits | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). Except with a source whose handler itself writes the client value to the session: the generator now refuses that. Flask only. |
 | `trust_session_history` | safety: unsafe | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Flask only. |
 | `trust_session_html` | safety: unsafe | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Flask only. |

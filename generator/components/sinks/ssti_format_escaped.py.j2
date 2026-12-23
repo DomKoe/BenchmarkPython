@@ -1,0 +1,14 @@
+---
+# No template engine reads the value: it is formatted into a fixed string.
+category: ssti
+safety: safe
+error_text: Template failed
+---
+		import markupsafe
+
+		try:
+			RESPONSE += '<p>Hello {}</p>'.format(markupsafe.escape(str({@ value @})))
+		except Exception:
+			RESPONSE += 'Template failed.'
+
+		return RESPONSE

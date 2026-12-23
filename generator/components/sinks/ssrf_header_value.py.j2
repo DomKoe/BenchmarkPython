@@ -1,0 +1,23 @@
+---
+# The address is fixed; the value only travels as a header of the request.
+category: ssrf
+safety: safe
+error_text: ["Request failed"]
+---
+		import urllib.parse
+		import urllib.request
+		import helpers.outbound
+		import helpers.utils
+
+		try:
+			outgoing = urllib.request.Request(helpers.outbound.SERVICE + '/status',
+				headers={'X-Note': urllib.parse.quote(str({@ value @}))})
+			with helpers.outbound.direct.open(outgoing, timeout=3) as answer:
+				content = answer.read(200).decode('utf-8', 'replace')
+		except Exception:
+			RESPONSE += 'Request failed.'
+			return RESPONSE
+
+		RESPONSE += helpers.utils.escape_for_html(content)
+
+		return RESPONSE

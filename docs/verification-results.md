@@ -68,7 +68,7 @@ that works contradicts it.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 94 |
+| Confirmed | 121 |
 | Contradicted | 0 |
 | Not verifiable | 0 |
 
@@ -81,7 +81,7 @@ Not exercised through `data/benchmark-crawler-experimental.xml`: 6.
 
 None.
 
-Safe cases confirmed by observing what the sink receives: 6.
+Safe cases confirmed by observing what the sink receives: 8.
 
 ## FastAPI suite 0.1
 
@@ -125,7 +125,7 @@ the run.
 | Suite | Cases compared | Confirmed | Not verifiable |
 |---|---|---|---|
 | extended | 1,674 | 1,667 | 7 |
-| experimental | 94 | 94 | 0 |
+| experimental | 121 | 121 | 0 |
 | fastapi | 297 | 297 | 0 |
 
 Not probed: 00657.

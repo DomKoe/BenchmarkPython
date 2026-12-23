@@ -1,0 +1,20 @@
+---
+# The list holds one string, so nothing in it is read as an operator.
+category: nosqli
+safety: safe
+error_text: ["Query failed"]
+probe: {payload: {$ne: null}}
+---
+		import helpers.db_mongo
+		import helpers.utils
+
+		try:
+			found = list(helpers.db_mongo.users().find({'username': {'$in': [str({@ value @})]}}))
+		except Exception:
+			RESPONSE += 'Query failed.'
+			return RESPONSE
+
+		for user in found:
+			RESPONSE += helpers.utils.escape_for_html(user['username']) + ' '
+
+		return RESPONSE
