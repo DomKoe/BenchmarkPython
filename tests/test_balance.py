@@ -8,7 +8,7 @@ from conftest import ROOT, expected_results
 from generator.build import load_categories, manifest_path, results_name
 from generator.model import load_components, load_manifest, meta
 
-MIN_COMBINATIONS = 60
+MIN_COMBINATIONS = 80
 MIN_SINKS = 3
 SHARE = (0.25, 0.60)
 # the smaller suites: distinct combinations per category

@@ -5,7 +5,7 @@ without network access.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 1,757 |
+| Confirmed | 1,769 |
 | Contradicted | 0 |
 | Not verifiable | 8 |
 
@@ -32,12 +32,13 @@ Components without a confirmed case of either label: `sources/header_flag`,
 Every confirmed vulnerable case is replayed using only its entry in
 `data/benchmark-crawler-http.xml`, built the way the BenchmarkUtils crawler
 builds requests ([crawler-results.md](crawler-results.md) compares this with
-the real crawler). Not exercised: 18.
+the real crawler). Not exercised: 19.
 
 - The case reads a file upload, which the BenchmarkUtils crawler cannot send;
   see [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28): 01235,
   01245, 01255, 01265, 01275, 01281, 01289, 01297, 01307, 01309, 01311, 01313,
   01315, 01317, 01319, 01321, 01630, 01645.
+- not listed in verify/expected.yaml: 01769.
 
 ## Not verifiable
 
@@ -124,7 +125,7 @@ the run.
 
 | Suite | Cases compared | Confirmed | Not verifiable |
 |---|---|---|---|
-| extended | 1,764 | 1,757 | 7 |
+| extended | 1,776 | 1,769 | 7 |
 | experimental | 121 | 121 | 0 |
 | fastapi | 356 | 356 | 0 |
 

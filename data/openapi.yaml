@@ -38356,3 +38356,247 @@ paths:
             text/html: {}
     x-uiTemplate: UI_HTML_post_getHeader.code
 
+  /securecookie-00/BenchmarkTest01766:
+    get:
+      operationId: doget_1766
+      parameters:
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: BenchmarkTest01766
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_01.code
+
+  /securecookie-00/BenchmarkTest01767:
+    post:
+      operationId: doheader_1767
+      parameters:
+      - in: header
+        name: BenchmarkTest01767
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /securecookie-00/BenchmarkTest01768:
+    post:
+      operationId: doheader_1768
+      parameters:
+      - in: header
+        name: Referer
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /securecookie-00/BenchmarkTest01769:
+    post:
+      operationId: doupload_1769
+      requestBody:
+        description: File upload
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01769:
+                  type: string
+                  format: binary
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_upload.code
+
+  /securecookie-00/BenchmarkTest01770:
+    post:
+      operationId: dopost_1770
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+                email:
+                  type: string
+                BenchmarkTest01770:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_01.code
+
+  /securecookie-00/BenchmarkTest01771:
+    post:
+      operationId: dopost_1771
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01771:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterValues.code
+
+  /securecookie-00/BenchmarkTest01772:
+    post:
+      operationId: dojson_1772
+      requestBody:
+        description: JSON request body
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01772:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_json.code
+
+  /securecookie-00/BenchmarkTest01773:
+    post:
+      operationId: doheader_1773
+      parameters:
+      - in: header
+        name: X-BenchmarkTest01773-Flag
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /securecookie-00/BenchmarkTest01774:
+    post:
+      operationId: doheader_1774
+      parameters:
+      - in: header
+        name: Referer
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getHeader.code
+
+  /securecookie-00/BenchmarkTest01775:
+    post:
+      operationId: dopostNames_1775
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                answer:
+                  type: string
+                whatever:
+                  type: string
+                  default: BenchmarkTest01775
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterNames.code
+
+  /securecookie-00/BenchmarkTest01776:
+    get:
+      operationId: doget_1776
+      parameters:
+      - in: query
+        name: password
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: username
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: BenchmarkTest01776
+        required: true
+        schema:
+          type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_get_01.code
+
+  /securecookie-00/BenchmarkTest01777:
+    post:
+      operationId: dopost_1777
+      requestBody:
+        description: Form POST parameters in request body
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                BenchmarkTest01777:
+                  type: string
+      responses:
+        default:
+          description: default response
+          content:
+            text/html: {}
+    x-uiTemplate: UI_HTML_post_getParameterMap.code
+

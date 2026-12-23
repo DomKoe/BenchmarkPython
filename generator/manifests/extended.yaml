@@ -561,3 +561,15 @@ text: act like this is conf data', params: {}, header: added}
 - {number: 1763, group: ldapi-00, source: header_items_loop, flow: closure_discard, sink: ldapi_uid_filter, page: ajax_header, default: 'Ms Bar', params: {}, header: added}
 - {number: 1764, group: redirect-00, source: header_items_loop, flow: assign, sink: redirect_fixed_prefix, page: ajax_header, default: 'http://localhost:5000/', params: {}, header: added}
 - {number: 1765, group: cmdi-00, source: header_items_loop, flow: function_relay, sink: cmdi_positional, page: ajax_header, default: ECHOOO, params: {}, header: added}
+- {number: 1766, group: securecookie-00, source: query_string, flow: decorator_relay, sink: cookie_insecure, page: login_form_get, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1767, group: securecookie-00, source: header_items_loop, flow: generator_relay, sink: cookie_secure_omitted, page: ajax_header, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1768, group: securecookie-00, source: referer, flow: function_relay, sink: cookie_insecure, page: ajax_referer, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1769, group: securecookie-00, source: upload_param, flow: class_field, sink: cookie_secure_omitted, page: upload_form, default: '0', params: {sink0: '1000'}, header: added}
+- {number: 1770, group: securecookie-00, source: path_segment, flow: closure_relay, sink: cookie_secure_omitted, page: email_password_form, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1771, group: securecookie-00, source: form, flow: async_await, sink: cookie_insecure, page: select_form, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1772, group: securecookie-00, source: json_body_param, flow: module_relay, sink: cookie_simplecookie_secure, page: json_post, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1773, group: securecookie-00, source: wsgi_environ_param, flow: async_await, sink: cookie_secure, page: ajax_header_environ, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1774, group: securecookie-00, source: referer_getlist, flow: class_field, sink: cookie_simplecookie_secure, page: ajax_referer, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1775, group: securecookie-00, source: form_key_name, flow: decorator_relay, sink: cookie_secure, page: ajax_parameter_name, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1776, group: securecookie-00, source: args_getlist, flow: generator_relay, sink: cookie_simplecookie_secure, page: login_form_get, default: whatever, params: {sink0: '1000'}, header: added}
+- {number: 1777, group: securecookie-00, source: wrapper_form, flow: module_relay, sink: cookie_secure, page: checkbox_form, default: whatever, params: {sink0: '1000'}, header: added}
