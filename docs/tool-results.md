@@ -15,6 +15,9 @@ verify/score.sh
 the [Semgrep Rules License v1.0](https://semgrep.dev/legal/rules-license): check
 that it covers your use, and what you do with the results, before using the flag.
 
+Rates by source, flow and sink are in [tool-breakdown.md](tool-breakdown.md), a
+copy of the `breakdown.md` the script writes without `--semgrep`.
+
 Raw output, scorecards, `summary.md`, `disagreements.csv` and `sample.csv` are
 written to `verify/out/tools/`, which is not committed. The script is run on
 demand, not in CI.

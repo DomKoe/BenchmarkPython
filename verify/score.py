@@ -5,7 +5,8 @@ Usage: python3 verify/score.py verify/out/tools
 The counts come from the per-case CSV files the BenchmarkUtils scorer writes.
 They are checked against the expected results and against an independent reading
 of the tools' own output; any difference, unscanned file or scan error stops the
-run. Semgrep is summarised only if it was run. Writes summary.md, disagreements.csv and sample.csv next to the input.
+run. Semgrep is summarised only if it was run. Writes summary.md, breakdown.md, disagreements.csv and
+sample.csv next to the input.
 
 Only the standard library is used.
 '''
@@ -200,14 +201,55 @@ def sample(disagreements):
     return chosen
 
 
+KINDS = ('sources', 'flows', 'sinks')
+
+
+def by_component(expected, flagged, components, kind):
+    '''(name, TP, FN, FP, TN) for each source, flow or sink.'''
+    index = KINDS.index(kind)
+    names = {}
+    for case in expected:
+        names.setdefault(components[case][index], []).append(case)
+    return [(name, *counts(cases, expected, flagged)) for name, cases in sorted(names.items())]
+
+
+def rate(part, whole):
+    return f'{percent(part, whole)} ({part}/{whole})' if whole else 'n/a'
+
+
+def breakdown(verdicts, expected, components):
+    '''The report by component. verdicts: {tool: {case: reported}}, over all suites.'''
+    missing = sorted(expected.keys() - components.keys())
+    if missing:
+        sys.exit(f'no metadata for {missing[:5]}')
+    lines = ['# Tool results by source, flow and sink', '',
+             f'Written by `verify/score.py` from a run over {len(expected)} cases of the three '
+             'suites together. Do not edit; see [tool-results.md](tool-results.md) for the run '
+             'and for how a case is scored.', '',
+             'TPR is the share of vulnerable cases reported, FPR the share of safe cases '
+             'reported. A source or flow is used in several categories, so its rates mix them; '
+             'the rates by sink are the cleanest comparison. Small counts say little.', '']
+    for tool, flagged in verdicts.items():
+        for kind in KINDS:
+            lines += [f'## {tool}, by {kind[:-1]}', '',
+                      f'| {kind[:-1].title()} | TPR | FPR |', '|---|---|---|']
+            lines += [f'| `{name}` | {rate(tp, tp + fn)} | {rate(fp, fp + tn)} |'
+                      for name, tp, fn, fp, tn in by_component(expected, flagged, components, kind)]
+            lines.append('')
+    return '\n'.join(lines)
+
+
 def main():
     work = Path(sys.argv[1])
     summary, disagreements = [], []
+    cases, components, verdicts = {}, {}, {}
     for suite, code in SUITES.items():
         directory = work / suite
         expected = expected_results(directory)
         files = {number(p.name) for p in (directory / 'src' / code).glob('BenchmarkTest*.py')}
         assert files == expected.keys(), suite
+        cases.update(expected)
+        components.update({row[0]: tuple(row[1:]) for row in read_csv(directory / 'metadata.csv')})
         for tool, read in tools_run(directory):
             _, version, found = read(directory / 'raw', files)
             flagged = scored(directory, tool, expected)
@@ -215,6 +257,7 @@ def main():
             differ = [n for n in expected if own[n] != flagged[n]]
             if differ:
                 sys.exit(f'{suite} {tool}: the scorer differs from the raw output for {differ[:5]}')
+            verdicts.setdefault(tool, {}).update(flagged)
             summary += [f'### {tool} {version}, {suite} suite ({len(expected)} cases)', '']
             summary += table(expected, flagged, found) + ['']
             summary += [f'Findings the scorer ignores for {tool}, {suite} suite:', '']
@@ -224,6 +267,7 @@ def main():
                     rules = ' '.join(sorted({r.rsplit('.', 1)[-1] for r, c in found.get(name, ())}))
                     disagreements.append((tool, suite, category, name,
                                           'false positive' if flagged[name] else 'false negative', rules))
+    (work / 'breakdown.md').write_text(breakdown(verdicts, cases, components), encoding='utf-8')
     (work / 'summary.md').write_text('\n'.join(summary), encoding='utf-8')
     for filename, rows in (('disagreements.csv', disagreements), ('sample.csv', sample(disagreements))):
         with (work / filename).open('w', newline='', encoding='utf-8') as handle:
