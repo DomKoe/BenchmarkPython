@@ -81,3 +81,30 @@ def test_semgrep_is_summarised_only_if_it_ran(tmp_path):
     assert [tool for tool, _ in score.tools_run(tmp_path)] == ['Bandit']
     (tmp_path / 'raw' / 'semgrep.json').write_text('{}')
     assert [tool for tool, _ in score.tools_run(tmp_path)] == ['Bandit', 'Semgrep']
+
+
+EXPECTED = {f'c{n}': ('sqli', n < 3, 89) for n in range(1, 5)}       # c1, c2 vulnerable
+COMPONENTS = {'c1': ('form', 'assign', 's1'), 'c2': ('form', 'relay', 's1'),
+              'c3': ('args', 'assign', 's1'), 'c4': ('args', 'assign', 's2')}
+FLAGGED = {'c1': True, 'c2': False, 'c3': True, 'c4': False}
+
+
+def test_rates_are_grouped_by_each_component():
+    assert score.by_component(EXPECTED, FLAGGED, COMPONENTS, 'sources') == [
+        ('args', 0, 0, 1, 1), ('form', 1, 1, 0, 0)]
+    assert score.by_component(EXPECTED, FLAGGED, COMPONENTS, 'flows') == [
+        ('assign', 1, 0, 1, 1), ('relay', 0, 1, 0, 0)]
+    assert score.by_component(EXPECTED, FLAGGED, COMPONENTS, 'sinks') == [
+        ('s1', 1, 1, 1, 0), ('s2', 0, 0, 0, 1)]
+
+
+def test_the_breakdown_gives_no_rate_where_there_is_no_case():
+    text = score.breakdown({'Bandit': FLAGGED}, EXPECTED, COMPONENTS)
+    assert '| `relay` | 0.0% (0/1) | n/a |' in text
+    assert '## Bandit, by flow' in text and '4 cases' in text
+
+
+def test_a_case_without_metadata_stops_the_run():
+    with pytest.raises(SystemExit, match='c4'):
+        score.breakdown({'Bandit': FLAGGED}, EXPECTED,
+                        {k: v for k, v in COMPONENTS.items() if k != 'c4'})
