@@ -1,0 +1,5 @@
+---
+{taint: preserves}
+---
+		pairs = [('a', 'safe'), ('b', param)]
+		bar = [item for label, item in pairs if label == 'b'][0]

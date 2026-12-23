@@ -1,0 +1,13 @@
+---
+{taint: preserves}
+---
+		def passthrough(function):
+			def wrapped(*args):
+				return function(*args)
+			return wrapped
+		
+		@passthrough
+		def read(value):
+			return value
+		
+		bar = read(param)

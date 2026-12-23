@@ -1,0 +1,9 @@
+---
+{taint: drops}
+---
+		def produced():
+			yield 'safe'
+			yield param
+		
+		values = produced()
+		bar = next(values)

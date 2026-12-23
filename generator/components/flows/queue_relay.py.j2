@@ -1,0 +1,9 @@
+---
+{taint: preserves}
+---
+		import queue
+		waiting = queue.Queue()
+		waiting.put('safe')
+		waiting.put(param)
+		waiting.get()
+		bar = waiting.get()
