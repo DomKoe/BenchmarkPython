@@ -1546,3 +1546,8 @@ BenchmarkTest01544,redirect,false,601
 BenchmarkTest01545,redirect,false,601
 BenchmarkTest01546,redirect,false,601
 BenchmarkTest01547,redirect,false,601
+BenchmarkTest01548,sqli,false,89
+BenchmarkTest01549,sqli,false,89
+BenchmarkTest01550,xxe,false,611
+BenchmarkTest01551,redirect,false,601
+BenchmarkTest01552,redirect,false,601

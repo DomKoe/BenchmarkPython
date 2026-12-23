@@ -319,3 +319,9 @@ cases:
 - {number: 1545, group: redirect-00, source: form, flow: module_relay, sink: redirect_target_map, page: select_form, default: home, params: {}, header: added}
 - {number: 1546, group: redirect-00, source: args, flow: slice_concatenation, sink: redirect_target_map, page: login_form_get, default: home, params: {flow0: '77191'}, header: added}
 - {number: 1547, group: redirect-00, source: wrapper_query, flow: function_relay, sink: redirect_target_map, page: login_form_get, default: home, params: {}, header: added}
+# 01461, 01462, 01493, 01542 and 01543 with a constant the sink accepts.
+- {number: 1548, group: sqli-00, source: query_string, flow: copy_before_append_value, sink: sqli_numeric_quotes, page: login_form_get, default: '1', params: {flow0: '12238', constant: '1'}, header: added}
+- {number: 1549, group: sqli-00, source: form_getlist, flow: function_constant_value, sink: sqli_numeric_quotes, page: ajax_parameter, default: '1', params: {constant: '1'}, header: added}
+- {number: 1550, group: xxe-00, source: header, flow: copy_before_append_value, sink: xxe_lxml_resolve_entities, page: ajax_header, default: <t>hello</t>, params: {flow0: '35165', constant: <t>constant</t>}, header: added}
+- {number: 1551, group: redirect-00, source: query_string, flow: copy_before_append_value, sink: redirect_leading_slash, page: login_form_get, default: /benchmark/, params: {flow0: '12566', constant: /benchmark/}, header: added}
+- {number: 1552, group: redirect-00, source: form_getlist, flow: if_constant_safe_value, sink: redirect_leading_slash, page: ajax_parameter, default: /benchmark/, params: {constant: /benchmark/}, header: added}

@@ -110,14 +110,17 @@ same handler (unescaped output, for example) is not scored.
 | `config_read_safe` | taint: drops | holds | The sink gets a constant. No safe-labelled pair with any flow was exploited through it (pairs); the boundary flows are also tested with many values. |
 | `config_read_tainted` | taint: preserves, cannot_carry: [structure] | corrected | Raises on non-text: added `cannot_carry: [structure]`. A '%' must be written '%%'; the SSTI attacks work written so. |
 | `copy_before_append` | taint: drops | holds | The sink gets a constant. No safe-labelled pair with any flow was exploited through it (pairs); the boundary flows are also tested with many values. |
+| `copy_before_append_value` | taint: drops | holds | As `copy_before_append`, with a constant given by the manifest. |
 | `dict_overwritten_safe` | taint: drops | holds | The sink gets a constant. No safe-labelled pair with any flow was exploited through it (pairs); the boundary flows are also tested with many values. |
 | `dict_read_tainted` | taint: preserves | holds | Returns the same object for lists, objects and booleans (test). |
 | `direct` | taint: preserves | holds, with limits | Hands `param` to the sink. Only for sources that assign `param` (B6 below). |
 | `esapi_escape` | taint: preserves, transform: [html-escape, entity-escape], cannot_carry: [separator, colon, newline, structure] | corrected | Only letters, digits, space and `,.-_` survive; a list is joined, an object raises: added `cannot_carry: [separator, colon, newline, structure]` and the transform `entity-escape`. The entities contain '&', '#' and ';', which still inject into an unquoted shell command. |
 | `function_constant` | taint: drops, helper: function_constant | holds | The sink gets a constant. No safe-labelled pair with any flow was exploited through it (pairs); the boundary flows are also tested with many values. |
+| `function_constant_value` | taint: drops, helper: function_constant_value | holds | As `function_constant`, with a constant given by the manifest. |
 | `function_relay` | taint: preserves, helper: function_relay | holds | Returns the same object for lists, objects and booleans (test). |
 | `html_escape` | taint: preserves, transform: html-escape, cannot_carry: [structure] | corrected | Raises on non-text: added `cannot_carry: [structure]`. Leaves no quote or '<', so quoted SQL, XPath and JSON and XML sinks now declare `neutralised_by`. |
 | `if_constant_safe` | taint: drops | holds | The sink gets a constant. No safe-labelled pair with any flow was exploited through it (pairs); the boundary flows are also tested with many values. |
+| `if_constant_safe_value` | taint: drops | holds | As `if_constant_safe`, with a constant given by the manifest. |
 | `list_pop_safe` | taint: drops | holds | The sink gets a constant. No safe-labelled pair with any flow was exploited through it (pairs); the boundary flows are also tested with many values. |
 | `list_pop_tainted` | taint: preserves | holds | Returns the same object for lists, objects and booleans (test). |
 | `markupsafe_escape` | taint: preserves, transform: [html-escape, markup], cannot_carry: [structure] | corrected | Turns anything into `Markup` text: added `cannot_carry: [structure]` and the transform `markup`, which undoes `shlex.quote` (`cmdi_quote_word`). |
@@ -365,15 +368,15 @@ XPath (no lower-case operator needed).
   together, and `sink0` must be the flag the source sets.
 - A source with an `async` handler cannot use a flow that calls `asyncio.run`.
 
-One is still not refused: a shared sink that imports Flask (session,
-`flask.render_template_string`) in the FastAPI suite; `tests/test_fastapi.py`
-catches this.
+A shared sink whose code needs Flask is refused in the FastAPI suite when it is
+built.
 
 ## Recorded, not changed
 
 - Cases 01461, 01462, 01493, 01542 and 01543 are safe because the flow replaces
   the value with a constant that the sink rejects or cannot process, so every
   request ends on an error path (see
-  [verification-results.md](verification-results.md)).
+  [verification-results.md](verification-results.md)). Cases 01548 to 01552 are
+  the same with a constant the sink accepts.
 - `cookie_secure` and `fastapi_cookie_secure` print "secure flag set to false"
   while setting it to true.

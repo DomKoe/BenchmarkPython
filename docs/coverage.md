@@ -8,7 +8,7 @@ it is more than one. A combination that is not listed has no case.
 
 ## extended
 
-1547 cases, 1545 distinct combinations of source, flow and sink; 41 sources, 34 flows, 102 sinks.
+1552 cases, 1550 distinct combinations of source, flow and sink; 41 sources, 37 flows, 102 sinks.
 
 | Sink | Source | Flows |
 |---|---|---|
@@ -418,8 +418,8 @@ it is more than one. A combination that is not listed has no case.
 | `redirect_direct` | `query_string` | `assign` |
 | `redirect_leading_slash` | `args` | `class_field`, `match_tainted` |
 | `redirect_leading_slash` | `form` | `assign` |
-| `redirect_leading_slash` | `form_getlist` | `if_constant_safe` |
-| `redirect_leading_slash` | `query_string` | `copy_before_append` |
+| `redirect_leading_slash` | `form_getlist` | `if_constant_safe`, `if_constant_safe_value` |
+| `redirect_leading_slash` | `query_string` | `copy_before_append`, `copy_before_append_value` |
 | `redirect_leading_slash` | `wrapper_form` | `dict_read_tainted` |
 | `redirect_target_map` | `args` | `slice_concatenation` |
 | `redirect_target_map` | `form` | `module_relay` |
@@ -477,10 +477,10 @@ it is more than one. A combination that is not listed has no case.
 | `sqli_numeric_quotes` | `args` | `class_field` |
 | `sqli_numeric_quotes` | `cookie` | `dict_read_tainted` |
 | `sqli_numeric_quotes` | `form` | `assign` |
-| `sqli_numeric_quotes` | `form_getlist` | `function_constant`, `function_relay` |
+| `sqli_numeric_quotes` | `form_getlist` | `function_constant`, `function_constant_value`, `function_relay` |
 | `sqli_numeric_quotes` | `header` | `function_relay` |
 | `sqli_numeric_quotes` | `json_body_param` | `match_tainted` |
-| `sqli_numeric_quotes` | `query_string` | `copy_before_append` |
+| `sqli_numeric_quotes` | `query_string` | `copy_before_append`, `copy_before_append_value` |
 | `sqli_numeric_quotes` | `wrapper_form` | `superstring_slice` |
 | `sqli_parameterised` | `args` | `class_field`, `direct` |
 | `sqli_parameterised` | `args_getlist` | `base64_round_trip` |
@@ -923,7 +923,7 @@ it is more than one. A combination that is not listed has no case.
 | `xxe_lxml_resolve_entities` | `args` | `class_field` |
 | `xxe_lxml_resolve_entities` | `cookie` | `dict_read_tainted` |
 | `xxe_lxml_resolve_entities` | `form` | `assign` |
-| `xxe_lxml_resolve_entities` | `header` | `copy_before_append` |
+| `xxe_lxml_resolve_entities` | `header` | `copy_before_append`, `copy_before_append_value` |
 | `xxe_lxml_resolve_entities` | `json_body_param` | `match_tainted` |
 
 ## experimental
