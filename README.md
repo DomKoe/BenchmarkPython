@@ -90,15 +90,19 @@ The application is deliberately vulnerable: anyone who can reach it can run comm
 
 It serves `https://127.0.0.1:8443/` with a certificate made for that run. Stop it with Ctrl-C or `docker stop owasp-benchmark-python`; the container and its network are then removed, and the image stays. The application runs as an unprivileged user with the debugger off, all capabilities dropped, `no-new-privileges`, limits on memory and processes, no host mounts, and on a network of its own. The port is published on `127.0.0.1` only. Inside the container the application listens on `0.0.0.0`.
 
+Two options change what runs, and can be combined:
+
+* `--fastapi` serves the FastAPI application in the place of the Flask one.
+* `--offline` blocks every connection the application would open to the internet, your local network or this host. It needs Docker Engine 28 or newer. The application then sits on an internal network with no address on the host, and a second container forwards the port to it.
+
 **What this does not isolate:**
 
-* **Outbound connections are allowed.** Code run in the container can reach the internet, your local network, and services on this host that listen on more than loopback. To see whether the internet is reachable, run this while the Benchmark is up; it prints `200` if it is:
+* **Outbound connections are allowed without `--offline`.** Code run in the container can reach the internet, your local network, and services on this host that listen on more than loopback. To see whether the internet is reachable, run this while the Benchmark is up; it prints `200` if it is, and fails with `--offline`:
 
   ```shell
   docker exec owasp-benchmark-python python -c "import urllib.request; print(urllib.request.urlopen('https://example.com', timeout=5).status)"
   ```
 
-  Blocking this takes a firewall rule on the host, or a machine without a network.
 * **This machine can reach it.** That includes every local user, and any container using the host's network. Docker Engine older than 28.0.0 can also let hosts on the same network segment reach a port published on loopback.
 * **It shares the host's kernel,** and the root filesystem of the container is not read-only. For a stronger boundary, run it in a virtual machine.
 
@@ -112,14 +116,13 @@ The SSRF cases' permitted destination is a backend on loopback that is not part 
 
 ## FastAPI suite
 
-The same kinds of flaw in a second framework: 297 cases from 10001 in `testcode_fastapi/`, in thirteen categories the BenchmarkUtils scorer already knows, with `expectedresults-fastapi-0.1.csv`, `data/benchmark-crawler-fastapi.xml` and `data/openapi-fastapi.yaml`. Score it on its own; the main results do not list these cases. It has its own application, `app_fastapi.py`; the Flask application does not serve it. No ASGI server is among the requirements, so install uvicorn, then run from the repository root:
+The same kinds of flaw in a second framework: 297 cases from 10001 in `testcode_fastapi/`, in thirteen categories the BenchmarkUtils scorer already knows, with `expectedresults-fastapi-0.1.csv`, `data/benchmark-crawler-fastapi.xml` and `data/openapi-fastapi.yaml`. Score it on its own; the main results do not list these cases. It has its own application, `app_fastapi.py`; the Flask application does not serve it. With `requirements.txt` installed, run it from the repository root (or in a container with `./runContainer.sh --fastapi`):
 
 ```shell
-pip install uvicorn
 python app_fastapi.py
 ```
 
-It serves `https://localhost:8443/benchmark/fastapi-sqli-Index.html` (and the other categories) on loopback only, with a certificate made for that run, so a browser warns about it. The Flask application uses the same port: run one at a time. `h11` is held at 0.14.0 because the `mitmproxy` in `requirements-tools.txt` allows no newer one; that version has a request smuggling flaw behind a proxy ([CVE-2025-43859](https://github.com/advisories/GHSA-vqfr-h8mv-ghfj)). `verify/run.sh` also uses it, under the uvicorn pinned in `verify/requirements.txt`, to serve the app on loopback inside a container without network access.
+It serves `https://localhost:8443/benchmark/fastapi-sqli-Index.html` (and the other categories) on loopback only, with a certificate made for that run, so a browser warns about it. The Flask application uses the same port: run one at a time. `h11` is held at 0.14.0 because the `mitmproxy` in `requirements-tools.txt` allows no newer one; that version has a request smuggling flaw behind a proxy ([CVE-2025-43859](https://github.com/advisories/GHSA-vqfr-h8mv-ghfj)). `verify/run.sh` also uses it, under the pinned uvicorn, to serve the app on loopback inside a container without network access.
 
 `verify/run.sh` checks the labels in process through Starlette's test client, and again against the app served by uvicorn on loopback inside its container.
 

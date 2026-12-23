@@ -59,7 +59,6 @@ def redirected():
 if __name__ == '__main__':
     import tempfile
 
-    # An ASGI server is not among the requirements; install uvicorn to serve the app.
     import uvicorn
     from werkzeug.serving import make_ssl_devcert
 
@@ -67,4 +66,5 @@ if __name__ == '__main__':
     # cases set secure cookies for localhost, so plain HTTP would not do.
     with tempfile.TemporaryDirectory() as folder:
         certificate, key = make_ssl_devcert(os.path.join(folder, 'benchmark'), host='localhost')
-        uvicorn.run(app, host='127.0.0.1', port=8443, ssl_certfile=certificate, ssl_keyfile=key)
+        # Loopback, unless runContainer.sh says that this is inside its container.
+        uvicorn.run(app, host=os.environ.get('BENCHMARK_HOST', '127.0.0.1'), port=8443, ssl_certfile=certificate, ssl_keyfile=key)

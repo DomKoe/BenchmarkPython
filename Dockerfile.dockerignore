@@ -1,10 +1,13 @@
 # Only what the application reads goes into the image.
 *
 !app.py
+!app_fastapi.py
+!scripts/relay.py
 !requirements.txt
 !helpers
 !templates
 !testcode
 !testcode_experimental
+!testcode_fastapi
 !testfiles
 **/__pycache__
