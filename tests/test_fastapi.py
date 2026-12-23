@@ -489,10 +489,11 @@ def test_report_has_a_section_for_the_suite():
 @pytest.mark.parametrize('sink', ['cookie_secure', 'redirect_direct', 'ssti_flask_concat'])
 def test_the_build_refuses_a_shared_sink_that_needs_flask(tmp_path, sink):
     category = load_components().get('sinks', sink).meta['category']
+    extra = ", params: {sink0: '1000'}" if sink == 'cookie_secure' else ''
     manifest = tmp_path / 'mixed.yaml'
     manifest.write_text(
         "release: {suite: fastapi, framework: fastapi, version: '0.1', date: '2026-12-22'}\n"
         f"cases:\n- {{number: 10001, group: {category}-00, source: fastapi_query, flow: assign, "
-        f"sink: {sink}, page: checkbox_form, sink0: '1000'}}\n")
+        f"sink: {sink}, page: checkbox_form{extra}}}\n")
     with pytest.raises(ValueError, match=f'BenchmarkTest10001: sink {sink} needs Flask'):
         build(manifest)
