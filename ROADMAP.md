@@ -4,7 +4,8 @@ Independent fork of OWASP Benchmark for Python. Design:
 [docs/superpowers/specs/2026-12-22-open-generator-design.md](docs/superpowers/specs/2026-12-22-open-generator-design.md)
 
 Milestones are completed in order. No dates are set. All three are complete; FastAPI was chosen for 3.4.
-Open: [case 657](https://github.com/DomKoe/BenchmarkPython/issues/32) and [upload reach](https://github.com/DomKoe/BenchmarkPython/issues/28).
+Open: [case 657](https://github.com/DomKoe/BenchmarkPython/issues/32).
+Accepted limit: crawlers cannot send [file uploads](https://github.com/DomKoe/BenchmarkPython/issues/28).
 
 | Milestone | Release | Feature | Done when |
 |---|---|---|---|

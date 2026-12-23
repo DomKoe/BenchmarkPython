@@ -1,4 +1,5 @@
 """Assemble every artefact of a suite from its manifest."""
+import re
 from pathlib import Path
 
 from generator.categories import load_categories
@@ -6,6 +7,10 @@ from generator.model import ROOT, label, load_components, load_manifest
 from generator.render import render_case, render_module, render_page, render_text
 
 TEMPLATES = ROOT / 'templates'
+
+
+# Names that only mean something inside a Flask application.
+FLASK = re.compile(r'\b(flask|make_response|render_template(_string)?|werkzeug)\b')
 
 
 def _template(name):
@@ -97,6 +102,9 @@ def build(manifest, library=None):
         # A sink that names no framework is shared.
         if sink.get('framework') not in (None, framework):
             raise ValueError(f'{case.name}: sink {case.sink} is for another framework')
+        # Some shared sinks only run under Flask, which shows in their code.
+        if framework and FLASK.search(library.get('sinks', case.sink).body):
+            raise ValueError(f'{case.name}: sink {case.sink} needs Flask')
         for kind, name in (('sources', case.source), ('flows', case.flow)):
             helper = library.get(kind, name).meta.get('helper')
             module = helper and library.get('helpers', helper).meta.get('module')
