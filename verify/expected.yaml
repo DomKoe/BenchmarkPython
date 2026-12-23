@@ -106,6 +106,9 @@ fastapi:
     BenchmarkTest10207: *path
     BenchmarkTest10230: *path
     BenchmarkTest10255: *path
+    BenchmarkTest10303: *path
+    BenchmarkTest10314: *path
+    BenchmarkTest10331: *path
     BenchmarkTest10032: &fastapiupload >-
       The case reads a file upload, which the BenchmarkUtils crawler cannot send;
       see [issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28).

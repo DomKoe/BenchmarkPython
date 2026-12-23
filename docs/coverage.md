@@ -1235,7 +1235,7 @@ it is more than one. A combination that is not listed has no case.
 
 ## fastapi
 
-297 cases, 296 distinct combinations of source, flow and sink; 14 sources, 17 flows, 45 sinks.
+356 cases, 355 distinct combinations of source, flow and sink; 14 sources, 19 flows, 63 sinks.
 
 | Sink | Source | Flows |
 |---|---|---|
@@ -1307,16 +1307,29 @@ it is more than one. A combination that is not listed has no case.
 | `deser_yaml_safe_load` | `fastapi_query_params` | `match_safe` |
 | `deser_yaml_safe_load` | `fastapi_request_json` | `function_relay` |
 | `deser_yaml_safe_load` | `fastapi_upload` | `class_field` |
+| `hash_algorithm_table` | `fastapi_body_field` | `function_relay` |
 | `hash_md5` | `fastapi_form` | `slice_concatenation` |
 | `hash_md5` | `fastapi_form_list` | `dict_read_tainted` |
 | `hash_md5` | `fastapi_header` | `async_await` |
 | `hash_md5` | `fastapi_query` | `base64_round_trip` |
+| `hash_new_sha384` | `fastapi_body_any` | `assign` |
+| `hash_new_sha384` | `fastapi_header` | `if_constant_safe` |
+| `hash_new_sha512` | `fastapi_body_any` | `assign` |
+| `hash_new_sha512` | `fastapi_cookie` | `if_constant_safe` |
+| `hash_new_sha512` | `fastapi_header` | `queue_relay` |
+| `hash_pbkdf2_sha256` | `fastapi_body_any` | `assign` |
+| `hash_pbkdf2_sha256` | `fastapi_query` | `function_relay` |
 | `hash_sha1` | `fastapi_body_any` | `function_relay` |
 | `hash_sha1` | `fastapi_cookie` | `direct` |
 | `hash_sha1` | `fastapi_path` | `assign` |
 | `hash_sha1` | `fastapi_query_list` | `class_field` |
+| `hash_sha384` | `fastapi_body_any` | `assign` |
+| `hash_sha384` | `fastapi_body_field` | `queue_relay` |
+| `hash_sha384` | `fastapi_header` | `function_relay` |
 | `hash_sha512` | `fastapi_body_any` | `assign` |
 | `hash_sha512` | `fastapi_body_field` | `base64_round_trip` |
+| `hash_sha512` | `fastapi_form` | `closure_relay` |
+| `hash_sha512` | `fastapi_path` | `if_constant_safe` |
 | `hash_sha512` | `fastapi_query_params` | `slice_concatenation` |
 | `hash_sha512` | `fastapi_request_json` | `module_relay` |
 | `hash_sha512` | `fastapi_upload` | `dict_read_tainted` |
@@ -1393,15 +1406,25 @@ it is more than one. A combination that is not listed has no case.
 | `fastapi_redirect_target_map` | `fastapi_query` | `dict_read_tainted` |
 | `fastapi_redirect_target_map` | `fastapi_query_list` | `direct` |
 | `fastapi_redirect_target_map` | `fastapi_request_json` | `copy_before_append` |
-| `fastapi_cookie_insecure` | `fastapi_body_field` | `function_relay` |
+| `fastapi_cookie_insecure` | `fastapi_body_field` | `function_relay`, `queue_relay` |
+| `fastapi_cookie_insecure` | `fastapi_cookie` | `if_constant_safe` |
+| `fastapi_cookie_insecure` | `fastapi_form` | `function_relay` |
 | `fastapi_cookie_insecure` | `fastapi_form_list` | `module_relay` |
+| `fastapi_cookie_insecure` | `fastapi_header` | `closure_relay` |
+| `fastapi_cookie_insecure` | `fastapi_path` | `if_constant_safe` |
+| `fastapi_cookie_insecure` | `fastapi_query` | `queue_relay` |
 | `fastapi_cookie_insecure` | `fastapi_query_params` | `class_field` |
 | `fastapi_cookie_insecure` | `fastapi_upload` | `assign` |
 | `fastapi_cookie_secure` | `fastapi_body_any` | `assign` |
-| `fastapi_cookie_secure` | `fastapi_cookie` | `async_await` |
-| `fastapi_cookie_secure` | `fastapi_form` | `base64_round_trip` |
-| `fastapi_cookie_secure` | `fastapi_header` | `slice_concatenation` |
-| `fastapi_cookie_secure` | `fastapi_query` | `dict_read_tainted` |
+| `fastapi_cookie_secure` | `fastapi_cookie` | `async_await`, `if_constant_safe` |
+| `fastapi_cookie_secure` | `fastapi_form` | `base64_round_trip`, `closure_relay` |
+| `fastapi_cookie_secure` | `fastapi_header` | `queue_relay`, `slice_concatenation` |
+| `fastapi_cookie_secure` | `fastapi_path` | `function_relay` |
+| `fastapi_cookie_secure` | `fastapi_query` | `dict_read_tainted`, `function_relay` |
+| `sqli_backslash_quotes` | `fastapi_form` | `if_constant_safe` |
+| `sqli_backslash_quotes` | `fastapi_header` | `queue_relay` |
+| `sqli_backslash_quotes` | `fastapi_path` | `function_relay` |
+| `sqli_backslash_quotes` | `fastapi_query` | `closure_relay` |
 | `sqli_column_map` | `fastapi_body_any` | `assign`, `slice_concatenation` |
 | `sqli_column_map` | `fastapi_cookie` | `dict_read_tainted` |
 | `sqli_column_map` | `fastapi_header` | `module_relay` |
@@ -1415,6 +1438,8 @@ it is more than one. A combination that is not listed has no case.
 | `sqli_int_cast` | `fastapi_query` | `class_field` |
 | `sqli_int_cast` | `fastapi_query_params` | `assign` |
 | `sqli_int_cast` | `fastapi_upload` | `async_await` |
+| `sqli_numeric_quotes` | `fastapi_body_field` | `closure_relay` |
+| `sqli_numeric_quotes` | `fastapi_form` | `closure_relay`, `if_constant_safe` |
 | `sqli_parameterised` | `fastapi_body_any` | `assign` |
 | `sqli_parameterised` | `fastapi_body_field` | `direct` |
 | `sqli_parameterised` | `fastapi_form_list` | `function_relay` |
@@ -1429,20 +1454,37 @@ it is more than one. A combination that is not listed has no case.
 | `sqli_quoted_literal` | `fastapi_path` | `base64_round_trip` |
 | `sqli_quoted_literal` | `fastapi_query_list` | `function_constant` |
 | `sqli_string_format` | `fastapi_body_any` | `if_constant_safe` |
-| `sqli_string_format` | `fastapi_cookie` | `module_relay` |
+| `sqli_string_format` | `fastapi_body_field` | `function_relay` |
+| `sqli_string_format` | `fastapi_cookie` | `closure_relay`, `module_relay` |
 | `sqli_string_format` | `fastapi_form` | `function_relay` |
 | `sqli_string_format` | `fastapi_header` | `class_field` |
 | `sqli_string_format` | `fastapi_int_query` | `base64_round_trip` |
 | `sqli_string_format` | `fastapi_path` | `dict_read_tainted` |
-| `sqli_string_format` | `fastapi_query` | `assign` |
+| `sqli_string_format` | `fastapi_query` | `assign`, `queue_relay` |
+| `rand_random_choices` | `fastapi_body_field` | `closure_relay` |
+| `rand_random_getrandbits` | `fastapi_form` | `if_constant_safe` |
+| `rand_random_normalvariate` | `fastapi_query` | `queue_relay` |
+| `rand_random_randbytes` | `fastapi_path` | `queue_relay` |
+| `rand_random_randint` | `fastapi_header` | `closure_relay` |
+| `rand_random_random` | `fastapi_cookie` | `function_relay` |
 | `rand_random_random` | `fastapi_form` | `assign` |
 | `rand_random_random` | `fastapi_form_list` | `async_await` |
 | `rand_random_random` | `fastapi_header` | `function_relay` |
 | `rand_random_random` | `fastapi_query` | `direct` |
+| `rand_secrets_randbelow` | `fastapi_body_any` | `assign` |
+| `rand_secrets_randbelow` | `fastapi_path` | `function_relay` |
+| `rand_secrets_randbits` | `fastapi_body_any` | `assign` |
+| `rand_secrets_randbits` | `fastapi_cookie` | `if_constant_safe` |
+| `rand_secrets_token_bytes` | `fastapi_body_any` | `assign` |
+| `rand_secrets_token_bytes` | `fastapi_form` | `queue_relay` |
 | `rand_secrets_token_hex` | `fastapi_body_any` | `assign`, `dict_read_tainted` |
 | `rand_secrets_token_hex` | `fastapi_cookie` | `class_field` |
 | `rand_secrets_token_hex` | `fastapi_path` | `module_relay` |
 | `rand_secrets_token_hex` | `fastapi_query_list` | `base64_round_trip` |
+| `rand_systemrandom_randint` | `fastapi_body_any` | `assign` |
+| `rand_systemrandom_randint` | `fastapi_body_field` | `closure_relay` |
+| `rand_uuid4` | `fastapi_body_any` | `assign` |
+| `rand_uuid4` | `fastapi_query` | `closure_relay` |
 | `xpath_lxml_concat` | `fastapi_body_field` | `base64_round_trip` |
 | `xpath_lxml_concat` | `fastapi_form_list` | `function_constant` |
 | `xpath_lxml_concat` | `fastapi_pattern_form` | `direct` |
@@ -1465,37 +1507,42 @@ it is more than one. A combination that is not listed has no case.
 | `xpath_lxml_variables` | `fastapi_path` | `dict_read_tainted` |
 | `xpath_lxml_variables` | `fastapi_query` | `assign` |
 | `xss_concat` | `fastapi_body_field` | `copy_before_append` |
+| `xss_concat` | `fastapi_cookie` | `if_constant_safe` |
 | `xss_concat` | `fastapi_path` | `assign` |
 | `xss_concat` | `fastapi_pattern_form` | `base64_round_trip` |
 | `xss_concat` | `fastapi_query_list` | `class_field` |
 | `xss_concat` | `fastapi_request_json` | `function_relay`, `module_relay` |
 | `xss_concat` | `fastapi_upload` | `dict_read_tainted` |
-| `xss_dict_format` | `fastapi_body_field` | `function_constant` |
+| `xss_dict_format` | `fastapi_body_field` | `function_constant`, `if_constant_safe` |
 | `xss_dict_format` | `fastapi_path` | `slice_concatenation` |
 | `xss_dict_format` | `fastapi_pattern_form` | `class_field` |
 | `xss_dict_format` | `fastapi_query_list` | `async_await`, `direct` |
 | `xss_dict_format` | `fastapi_request_json` | `assign` |
 | `xss_dict_format` | `fastapi_upload` | `function_relay` |
 | `xss_fstring` | `fastapi_cookie` | `config_read_safe` |
-| `xss_fstring` | `fastapi_form` | `assign` |
+| `xss_fstring` | `fastapi_form` | `assign`, `if_constant_safe` |
 | `xss_fstring` | `fastapi_form_list` | `async_await` |
 | `xss_fstring` | `fastapi_header` | `function_relay` |
 | `xss_fstring` | `fastapi_int_query` | `class_field` |
 | `xss_fstring` | `fastapi_query` | `direct` |
 | `xss_fstring` | `fastapi_query_params` | `slice_concatenation` |
 | `xss_percent_format` | `fastapi_body_field` | `if_constant_safe` |
+| `xss_percent_format` | `fastapi_header` | `if_constant_safe` |
 | `xss_percent_format` | `fastapi_path` | `module_relay` |
 | `xss_percent_format` | `fastapi_pattern_form` | `direct` |
 | `xss_percent_format` | `fastapi_query_list` | `base64_round_trip` |
 | `xss_percent_format` | `fastapi_request_json` | `dict_read_tainted`, `slice_concatenation` |
 | `xss_percent_format` | `fastapi_upload` | `async_await` |
-| `xss_str_format` | `fastapi_cookie` | `match_safe` |
-| `xss_str_format` | `fastapi_form` | `module_relay` |
+| `xss_str_format` | `fastapi_cookie` | `if_constant_safe`, `match_safe` |
+| `xss_str_format` | `fastapi_form` | `if_constant_safe`, `module_relay` |
 | `xss_str_format` | `fastapi_form_list` | `function_relay` |
 | `xss_str_format` | `fastapi_header` | `dict_read_tainted` |
 | `xss_str_format` | `fastapi_int_query` | `base64_round_trip` |
 | `xss_str_format` | `fastapi_query` | `class_field` |
 | `xss_str_format` | `fastapi_query_params` | `assign` |
+| `xss_unquoted_attribute` | `fastapi_form` | `closure_relay` |
+| `xss_unquoted_attribute` | `fastapi_path` | `if_constant_safe` |
+| `xss_unquoted_attribute` | `fastapi_query` | `if_constant_safe` |
 | `xxe_elementtree` | `fastapi_body_any` | `assign` (2) |
 | `xxe_elementtree` | `fastapi_cookie` | `async_await` |
 | `xxe_elementtree` | `fastapi_header` | `slice_concatenation` |

@@ -1,16 +1,18 @@
-"""Every category of the main suite has enough, varied and mixed cases (issue 23)."""
+"""Every category of every suite has enough, varied and mixed cases (issues 23 and 63)."""
 import collections
 import functools
 
 import pytest
 
-from conftest import expected_results
-from generator.build import load_categories, manifest_path
+from conftest import ROOT, expected_results
+from generator.build import load_categories, manifest_path, results_name
 from generator.model import load_components, load_manifest, meta
 
 MIN_COMBINATIONS = 60
 MIN_SINKS = 3
 SHARE = (0.25, 0.60)
+# the smaller suites: distinct combinations per category
+OTHER_SUITES = {'experimental': 35, 'fastapi': 20}
 
 
 @functools.cache
@@ -51,3 +53,23 @@ def test_vulnerable_share(category):
     cases = by_category()[category]
     share = sum(vulnerable for _, vulnerable, _ in cases) / len(cases)
     assert SHARE[0] <= share <= SHARE[1]
+
+
+@functools.cache
+def suite_categories(suite):
+    release, cases = load_manifest(manifest_path(suite))
+    results = expected_results(ROOT / results_name(release))
+    found = collections.defaultdict(list)
+    for case in cases:
+        category, vulnerable, _ = results[case.name]
+        found[category].append((case, vulnerable))
+    return found
+
+
+@pytest.mark.parametrize('suite', OTHER_SUITES)
+def test_the_other_suites_are_balanced_too(suite):
+    for category, cases in sorted(suite_categories(suite).items()):
+        combinations = {(case.source, case.flow, case.sink) for case, _ in cases}
+        share = sum(vulnerable for _, vulnerable in cases) / len(cases)
+        assert len(combinations) >= OTHER_SUITES[suite], category
+        assert SHARE[0] <= share <= SHARE[1], category
