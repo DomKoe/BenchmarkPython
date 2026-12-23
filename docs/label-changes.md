@@ -25,6 +25,47 @@ reports these cases as not verifiable, with this reason.
 01297 reads the flag from an uploaded file and stays vulnerable: a cross-site
 request can send a file.
 
+## Changed in 0.5: vulnerable to safe
+
+| Case | Source | Reason |
+|---|---|---|
+| 00067 | `cookie` | Another site cannot set a cookie |
+| 00068 | `cookie` | Another site cannot set a cookie |
+| 00450 | `referer` | A browser percent-encodes markup in a `Referer` |
+| 00451 | `referer` | A browser percent-encodes markup in a `Referer` |
+| 00453 | `referer` | A browser percent-encodes markup in a `Referer` |
+| 00495 | `header` | The victim's own request must carry a custom header |
+| 00496 | `header` | The victim's own request must carry a custom header |
+| 00515 | `referer_getlist` | A browser percent-encodes markup in a `Referer` |
+| 00531 | `referer_getlist` | A browser percent-encodes markup in a `Referer` |
+| 00532 | `referer_getlist` | A browser percent-encodes markup in a `Referer` |
+| 00533 | `referer_getlist` | A browser percent-encodes markup in a `Referer` |
+| 00596 | `header_getlist` | The victim's own request must carry a custom header |
+| 00654 | `header_name` | The victim's own request must carry a custom header |
+| 00655 | `header_name` | The victim's own request must carry a custom header |
+| 01178 | `cookie` | Another site cannot set a cookie |
+| 01271 | `session` | The session is filled from a custom header |
+| 01273 | `session_unwrapped` | The session is filled from a custom header |
+| 01277 | `json_body` | Another site cannot send JSON without CORS |
+| 01279 | `wsgi_environ` | The victim's own request must carry a custom header |
+
+The cross-site condition, until then applied to secure cookies only, now covers
+XSS and redirects too (issue 64). The attack has to run in the victim's browser,
+so another site must be able to make that browser send the value. Forms, links
+and file uploads can; custom headers, cookies, a session filled from a header and
+a JSON body cannot. Another site does choose part of the `Referer`, so redirects
+fed by it stay vulnerable, but `<`, `>` and `"` arrive percent-encoded and none
+of these cases decodes them. The verifier reports the changed cases as not
+verifiable, with this reason. No case code changed.
+
+## FastAPI suite 0.2: vulnerable to safe
+
+| Case | Source | Reason |
+|---|---|---|
+| 10089 | `fastapi_header` | The victim's own request must carry a custom header |
+| 10103 | `fastapi_header` | The victim's own request must carry a custom header |
+
+
 ## Headers corrected after attacking the safe sinks: no case changed
 
 Safe cases are now sent a list of attacks (those that are not verifiable are

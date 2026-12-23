@@ -42,10 +42,10 @@ same handler (unescaped output, for example) is not scored.
 | `args` | controllable: true, cannot_carry: [structure] | holds | Delivers its text unchanged to every unsafe sink tried (pairs). Text only: the frameworks give strings here. |
 | `args_getlist` | controllable: true, cannot_carry: [structure] | holds | Delivers its text unchanged to every unsafe sink tried (pairs). Text only: the frameworks give strings here. |
 | `constant_value` | controllable: false, cannot_carry: [structure] | holds | `get_safe_value` returns `bar` whatever is sent. |
-| `cookie` | controllable: true, handler: set_cookie, cannot_carry: [structure] | holds, with limits | Delivers its text unchanged to every unsafe sink tried (pairs). `cross_site` stays at its default, true: part of the open cross-site question. |
+| `cookie` | controllable: true, handler: set_cookie, cannot_carry: [structure], cross_site: false | holds, with limits | Delivers its text unchanged to every unsafe sink tried (pairs). `cross_site: false`: another site cannot set a cookie in the victim's browser. |
 | `fastapi_body_any` | controllable: true, cross_site: false | holds | Fed to every FastAPI sink it is paired with in the pairwise run. FastAPI 0.136 does not parse a body without a JSON content type (checked), so `cross_site: false` holds. |
 | `fastapi_body_field` | controllable: true, cannot_carry: [structure], cross_site: false | holds | Fed to every FastAPI sink it is paired with in the pairwise run. FastAPI 0.136 does not parse a body without a JSON content type (checked), so `cross_site: false` holds. |
-| `fastapi_cookie` | controllable: true, handler: set_cookie, cannot_carry: [structure], cross_site: false | holds, with limits | Fed to every FastAPI sink it is paired with in the pairwise run. `cross_site: false`, while the Flask `cookie` source leaves it true: part of the open cross-site question. |
+| `fastapi_cookie` | controllable: true, handler: set_cookie, cannot_carry: [structure], cross_site: false | holds, with limits | Fed to every FastAPI sink it is paired with in the pairwise run. `cross_site: false`, as for the Flask `cookie` source. |
 | `fastapi_form` | controllable: true, cannot_carry: [structure] | holds | Fed to every FastAPI sink it is paired with in the pairwise run. Text only; unsafe sinks that run under FastAPI receive it unchanged. |
 | `fastapi_form_list` | controllable: true, cannot_carry: [structure] | holds | Fed to every FastAPI sink it is paired with in the pairwise run. Text only; unsafe sinks that run under FastAPI receive it unchanged. |
 | `fastapi_header` | controllable: true, cannot_carry: [newline, structure], cross_site: false | corrected | Fed to every FastAPI sink it is paired with in the pairwise run. A custom header: `cross_site: false`. uvicorn turns a folded line into a space (shown in the container): added `newline` to `cannot_carry`. |
@@ -75,8 +75,8 @@ same handler (unescaped output, for example) is not scored.
 | `path_segment` | controllable: false, cannot_carry: [structure] | holds | The route is fixed, so the segment is always `benchmark`. |
 | `query_string` | controllable: true, cannot_carry: [structure] | holds | Delivers its text unchanged to every unsafe sink tried (pairs). Text only: the frameworks give strings here. |
 | `raw_stream` | controllable: true, cannot_carry: [structure] | holds, with limits | Hands on a stream object, not text. It works only with the `direct` flow and sinks that read a stream (hash, cookie), which is how cases 01194 and 01195 use it. The build refuses other pairings (see B6 below). |
-| `referer` | controllable: true, cannot_carry: [structure] | holds, with limits | Delivers its text unchanged to every unsafe sink tried (pairs). `cross_site` stays true: another site chooses its referrer policy and part of the URL, not the whole value (open question). |
-| `referer_getlist` | controllable: true, cannot_carry: [structure] | holds, with limits | Delivers its text unchanged to every unsafe sink tried (pairs). `cross_site` stays true: another site chooses its referrer policy and part of the URL, not the whole value (open question). |
+| `referer` | controllable: true, cannot_carry: [structure], encodes_markup: true | holds, with limits | Delivers its text unchanged to every unsafe sink tried (pairs). Another site chooses its referrer policy and part of the URL, so a redirect works and markup arrives percent-encoded: `encodes_markup`. |
+| `referer_getlist` | controllable: true, cannot_carry: [structure], encodes_markup: true | holds, with limits | Delivers its text unchanged to every unsafe sink tried (pairs). Another site chooses its referrer policy and part of the URL, so a redirect works and markup arrives percent-encoded: `encodes_markup`. |
 | `session` | controllable: true, handler: session_value_input, cannot_carry: [structure], cross_site: false | corrected | The GET handler copies a header into the session. Added `cross_site: false`. Text only while the secret key is secret (see below). The handler writes the header into the session, so a safe trust boundary case cannot use it; the generator refuses that. |
 | `session_discarded_other_key` | controllable: false, handler: session_tainted_input_safe_constant, cannot_carry: [structure], cross_site: false | corrected | The sink gets another session key, which the server sets to a constant. Added `cross_site: false`. Holds only while the secret key is secret (see below). The handler still writes the header into the session, so it is refused with a safe trust boundary sink. |
 | `session_flag` | controllable: true, handler: session_flag_input, cannot_carry: [structure], cross_site: false | holds, with limits | As `header_flag`, through the session; holds while the secret key is secret. |
@@ -185,10 +185,10 @@ same handler (unescaped output, for example) is not scored.
 | `deser_pickle_module_denylist` | safety: unsafe | holds | Callables outside the refused modules still run. `os.getenv` is refused. |
 | `fastapi_cookie_insecure` | safety: unsafe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
 | `fastapi_cookie_secure` | safety: safe, decides: sink | holds, with limits | Decided by the sink itself; the observed property is checked in every case. The page says "secure flag set to false" while the cookie is set with `Secure`. Released output; recorded only. |
-| `fastapi_redirect_allowlist` | safety: safe, needs: [separator] | holds | Attacked in every case; no attack got through. |
-| `fastapi_redirect_direct` | safety: unsafe, needs: [separator] | holds | Confirmed with every FastAPI source (pairs). |
-| `fastapi_redirect_leading_slash` | safety: unsafe, needs: [separator] | holds | Confirmed with every FastAPI source (pairs). |
-| `fastapi_redirect_target_map` | safety: safe, needs: [separator] | holds | Attacked in every case; no attack got through. |
+| `fastapi_redirect_allowlist` | safety: safe, needs: [separator], needs_cross_site: true | holds | Attacked in every case; no attack got through. |
+| `fastapi_redirect_direct` | safety: unsafe, needs: [separator], needs_cross_site: true | holds | Confirmed with every FastAPI source (pairs). |
+| `fastapi_redirect_leading_slash` | safety: unsafe, needs: [separator], needs_cross_site: true | holds | Confirmed with every FastAPI source (pairs). |
+| `fastapi_redirect_target_map` | safety: safe, needs: [separator], needs_cross_site: true | holds | Attacked in every case; no attack got through. |
 | `hash_md5` | safety: unsafe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
 | `hash_new_md5` | safety: unsafe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
 | `hash_new_sha1` | safety: unsafe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
@@ -254,13 +254,13 @@ same handler (unescaped output, for example) is not scored.
 | `rand_systemrandom_random` | safety: safe, decides: sink | holds | Decided by the sink itself; the observed property is checked in every case. |
 | `rand_uuid4` | safety: safe, decides: sink | holds | No function of `random` is called. |
 | `rand_random_choices` | safety: unsafe, decides: sink | holds | The verifier watches `random.choices`. |
-| `redirect_allowlist` | safety: safe, needs: [separator] | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
-| `redirect_direct` | safety: unsafe, needs: [separator] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. |
-| `redirect_leading_slash` | safety: unsafe, needs: [separator] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. |
-| `redirect_target_map` | safety: safe, needs: [separator] | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
-| `redirect_without_trailing_return` | safety: unsafe, needs: [separator] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. |
-| `redirect_fixed_prefix` | safety: safe, needs: [separator] | holds | With the value redirected to as it is, an attack works. |
-| `redirect_prefix_check` | safety: unsafe, needs: [separator] | holds | A longer host name passes the check. A plain other host is refused. |
+| `redirect_allowlist` | safety: safe, needs: [separator], needs_cross_site: true | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
+| `redirect_direct` | safety: unsafe, needs: [separator], needs_cross_site: true | holds | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. |
+| `redirect_leading_slash` | safety: unsafe, needs: [separator], needs_cross_site: true | holds | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. |
+| `redirect_target_map` | safety: safe, needs: [separator], needs_cross_site: true | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
+| `redirect_without_trailing_return` | safety: unsafe, needs: [separator], needs_cross_site: true | holds | Attack confirmed in the suite and through the flows that keep it (pairs). `needs: [separator]`. |
+| `redirect_fixed_prefix` | safety: safe, needs: [separator], needs_cross_site: true | holds | With the value redirected to as it is, an attack works. |
+| `redirect_prefix_check` | safety: unsafe, needs: [separator], needs_cross_site: true | holds | A longer host name passes the check. A plain other host is refused. |
 | `sqli_column_map` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `sqli_int_cast` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `sqli_numeric_quotes` | safety: unsafe | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Unquoted: `0 OR 1` needs no special character, so escaping does not stop it. |
@@ -312,14 +312,14 @@ same handler (unescaped output, for example) is not scored.
 | `xpath_lxml_variables` | safety: safe, exploitability: {safety: unsafe, needs: [structure]} | holds | Safe by pattern, unsafe for a list or boolean: the earlier override holds; flows that lose structure now say so. |
 | `xpath_lxml_int_cast` | safety: safe | holds | With the text used as it is, an attack works. |
 | `xpath_lxml_double_quotes_removed` | safety: unsafe, exploitability: {neutralised_by: [html-escape]} | holds | A single quote still ends the literal. |
-| `xss_concat` | safety: unsafe, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
-| `xss_dict_format` | safety: unsafe, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
-| `xss_fstring` | safety: unsafe, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
-| `xss_header_value` | safety: safe, neutralised_by: [html-escape] | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
-| `xss_percent_format` | safety: unsafe, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
-| `xss_str_format` | safety: unsafe, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
-| `xss_autoescaped_template` | safety: safe | holds | With the `safe` filter added, an attack works. |
-| `xss_unquoted_attribute` | safety: unsafe | holds | A space starts an event handler. A script element is escaped. |
+| `xss_concat` | safety: unsafe, needs_cross_site: true, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
+| `xss_dict_format` | safety: unsafe, needs_cross_site: true, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
+| `xss_fstring` | safety: unsafe, needs_cross_site: true, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
+| `xss_header_value` | safety: safe, needs_cross_site: true, neutralised_by: [html-escape] | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
+| `xss_percent_format` | safety: unsafe, needs_cross_site: true, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
+| `xss_str_format` | safety: unsafe, needs_cross_site: true, neutralised_by: [html-escape] | holds | Attack confirmed in the suite and through the flows that keep it (pairs). Every escaping flow neutralises them. |
+| `xss_autoescaped_template` | safety: safe, needs_cross_site: true | holds | With the `safe` filter added, an attack works. |
+| `xss_unquoted_attribute` | safety: unsafe, needs_cross_site: true | holds | A space starts an event handler. A script element is escaped. |
 | `xxe_default_parser` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `xxe_elementtree` | safety: safe | holds | Attacked in every case and directly by the verifier; no attack got through any flow (pairs). |
 | `xxe_external_entities_on` | safety: unsafe, needs: [case], exploitability: {neutralised_by: [html-escape]} | corrected | Attack confirmed in the suite and through the flows that keep it (pairs). No DTD without '<' or upper-case keywords: added `neutralised_by` and `needs: [case]`. |
@@ -401,13 +401,14 @@ headers, so a header-fed case of this pair would be not verifiable, whether its
 label is vulnerable (Flask header sources) or safe (`header_name`). No case has
 the pair.
 
-## Cross-site delivery: still open
+## Cross-site delivery
 
-Whether reflected XSS and redirects fed by a header, a cookie, the `Referer` or
-a JSON body are exploitable is not decided here, and nothing is relabelled (see
-the plan's open questions). `cross_site: false` was added to sources whose value
-another site cannot send; only the cookie sinks read it, so no label moves. The
-sources differ: `fastapi_cookie` declares it and `cookie` does not.
+Decided for XSS and redirects (issue 64), as before for secure cookies: a value
+that another site cannot make a victim's browser send does not make a case
+vulnerable. Every `xss` and `redirect` sink declares `needs_cross_site`. Headers,
+cookies, sessions and JSON bodies are `cross_site: false`. Another site does
+choose part of the `Referer`, which a browser percent-encodes: `encodes_markup`
+makes it safe for XSS only.
 
 ## Header names
 

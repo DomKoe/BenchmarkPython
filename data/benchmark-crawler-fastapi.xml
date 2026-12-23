@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<benchmarkSuite testsuite="benchmark" version="0.1">
+<benchmarkSuite testsuite="benchmark" version="0.2">
     <benchmarkTest URL="https://localhost:8443/benchmark/sqli-00/BenchmarkTest10001" tcName="BenchmarkTest10001" tcType="SERVLET">
         <getparam name="password" value=""/>
         <getparam name="username" value=""/>

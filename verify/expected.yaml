@@ -18,6 +18,27 @@ not_verifiable:
   BenchmarkTest01293: *victim
   BenchmarkTest01295: *victim
   BenchmarkTest01299: *victim
+  BenchmarkTest00067: &cross_site >-
+    Another site cannot make a victim send this value as the attack needs it.
+    Labelled safe since 0.5; see [label-changes.md](label-changes.md).
+  BenchmarkTest00068: *cross_site
+  BenchmarkTest00450: *cross_site
+  BenchmarkTest00451: *cross_site
+  BenchmarkTest00453: *cross_site
+  BenchmarkTest00495: *cross_site
+  BenchmarkTest00496: *cross_site
+  BenchmarkTest00515: *cross_site
+  BenchmarkTest00531: *cross_site
+  BenchmarkTest00532: *cross_site
+  BenchmarkTest00533: *cross_site
+  BenchmarkTest00596: *cross_site
+  BenchmarkTest00654: *cross_site
+  BenchmarkTest00655: *cross_site
+  BenchmarkTest01178: *cross_site
+  BenchmarkTest01271: *cross_site
+  BenchmarkTest01273: *cross_site
+  BenchmarkTest01277: *cross_site
+  BenchmarkTest01279: *cross_site
 
 not_reached_by_crawler:
   BenchmarkTest01235: &upload >-
@@ -100,7 +121,11 @@ fastapi:
     BenchmarkTest10246, BenchmarkTest10255, BenchmarkTest10259, BenchmarkTest10267,
     BenchmarkTest10271,
     BenchmarkTest10303, BenchmarkTest10304, BenchmarkTest10314, BenchmarkTest10317, BenchmarkTest10327, BenchmarkTest10331, BenchmarkTest10339]
-  not_verifiable: {}
+  not_verifiable:
+    BenchmarkTest10089: &cross_site_fastapi >-
+      Another site cannot make a victim send this value. Labelled safe since 0.2;
+      see [label-changes.md](label-changes.md).
+    BenchmarkTest10103: *cross_site_fastapi
   not_reached_by_crawler:
     BenchmarkTest10005: &path >-
       The value is the last part of the path, which the crawler file only carries

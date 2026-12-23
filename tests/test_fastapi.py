@@ -61,8 +61,8 @@ def test_the_suite_has_its_own_files():
                                'crawler': 'data/benchmark-crawler-fastapi.xml',
                                'openapi': 'data/openapi-fastapi.yaml',
                                'metadata': 'data/case-metadata-fastapi.csv',
-                               'results': 'expectedresults-fastapi-0.1.csv'}
-    assert results_name(release) == 'expectedresults-fastapi-0.1.csv'
+                               'results': 'expectedresults-fastapi-0.2.csv'}
+    assert results_name(release) == 'expectedresults-fastapi-0.2.csv'
     mine = build(manifest_path('fastapi'))
     for other in ('extended', 'experimental'):
         shared = set(mine) & set(build(manifest_path(other)))
@@ -107,7 +107,6 @@ def test_components_are_only_paired_where_they_work():
             assert case.flow not in ASYNCIO_FLOWS, case.name
         if 'only_categories' in source:
             assert sink['category'] in source['only_categories'], case.name
-        assert not sink.get('needs_cross_site'), case.name
         assert source['framework'] == 'fastapi'
 
 
@@ -483,7 +482,7 @@ def test_report_has_a_section_for_the_suite():
     listed = {'not_verifiable': {}, 'not_reached_by_crawler': {}}
     expected = {**listed, 'experimental': listed, 'fastapi': listed}
     text = render(MARKER, empty, expected, empty, empty)
-    assert '## FastAPI suite 0.1' in text
+    assert '## FastAPI suite 0.2' in text
     assert 'data/benchmark-crawler-fastapi.xml' in text
 
 

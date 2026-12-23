@@ -2,6 +2,7 @@
 # Escaping adds no quotes, so a space starts another attribute.
 category: xss
 safety: unsafe
+needs_cross_site: true
 probe: {payload: 'x onmouseover=PROBE', expect: 'value=x onmouseover=PROBE'}
 ---
 		import html

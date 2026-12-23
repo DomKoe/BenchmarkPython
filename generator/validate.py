@@ -74,7 +74,7 @@ CANNOT_CARRY = _some_of(*CAPABILITIES)
 SCHEMA = {
     'sources': (('controllable', 'send'), {
         'controllable': BOOL, 'send': _one_of(*SENDS), 'cannot_carry': CANNOT_CARRY,
-        'cross_site': BOOL, 'handler': _component('handlers'),
+        'cross_site': BOOL, 'encodes_markup': BOOL, 'handler': _component('handlers'),
         'helper': _component('helpers'), 'framework': _one_of('fastapi'),
         'signature': _texts, 'index_query': BOOL, 'asynchronous': BOOL,
         'only_categories': lambda v, lib: _texts(v, lib) and set(v) <= _categories(),

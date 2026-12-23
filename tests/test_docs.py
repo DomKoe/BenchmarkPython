@@ -35,9 +35,9 @@ def test_links_are_found():
     assert LINK.findall((ROOT / 'README.md').read_text(encoding='utf-8'))
 
 
-@pytest.mark.parametrize('results', ['expectedresults-0.4.csv',
+@pytest.mark.parametrize('results', ['expectedresults-0.5.csv',
                                      'expectedresults-experimental-0.1.csv',
-                                     'expectedresults-fastapi-0.1.csv'])
+                                     'expectedresults-fastapi-0.2.csv'])
 def test_the_readme_table_counts_the_cases(results):
     labels = [line.split(',')[2] == 'true'
               for line in (ROOT / results).read_text(encoding='utf-8').splitlines()

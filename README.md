@@ -12,9 +12,9 @@ The benchmark is a Python web application made of many small test cases, each la
 
 | Suite | Version | Cases (vulnerable / not) | Numbers | Code | Expected results |
 |---|---|---|---|---|---|
-| Main (Flask) | 0.4 | 1,777 (672 / 1,105) | 1–1777 | `testcode/` | `expectedresults-0.4.csv` |
+| Main (Flask) | 0.5 | 1,781 (657 / 1,124) | 1–1781 | `testcode/` | `expectedresults-0.5.csv` |
 | Experimental (Flask) | 0.1 | 241 (89 / 152) | 5001–5241 | `testcode_experimental/` | `expectedresults-experimental-0.1.csv` |
-| FastAPI | 0.1 | 356 (148 / 208) | 10001–10356 | `testcode_fastapi/` | `expectedresults-fastapi-0.1.csv` |
+| FastAPI | 0.2 | 356 (146 / 210) | 10001–10356 | `testcode_fastapi/` | `expectedresults-fastapi-0.2.csv` |
 
 The first 1,230 cases of the main suite are the baseline, with its own labels in `expectedresults-0.1.csv` (452 / 778). Score the file that matches what you scanned.
 
@@ -53,10 +53,10 @@ A case is vulnerable when the sink is unsafe, the client controls the value, the
 
 ## Verification and its limits
 
-`verify/run.sh` (needs Docker) probes the cases in a container without network access. The committed report, [docs/verification-results.md](docs/verification-results.md), has no contradicted label: main suite 1,769 confirmed and 8 not verifiable, experimental 241 confirmed, FastAPI 356 confirmed. Read these with the following in mind:
+`verify/run.sh` (needs Docker) probes the cases in a container without network access. The committed report, [docs/verification-results.md](docs/verification-results.md), has no contradicted label: main suite 1,754 confirmed and 27 not verifiable, experimental 241 confirmed, FastAPI 354 confirmed. Read these with the following in mind:
 
 * **The probes are finite.** A safe case that is confirmed withstood the listed values; that does not show that no other attack exists. Some safe cases are confirmed only by observing what the sink receives. Browser and crawler behaviour is modelled, and NoSQL is probed against `mongomock`.
-* **Cross-site delivery is an open question** for XSS and redirects fed by headers, cookies or JSON bodies (the `Referer` included). Those labels do not decide it.
+* **XSS and redirects must be deliverable from another site.** A case fed by a header, a cookie, a session or a JSON body is labelled safe, although a flaw elsewhere (such as a permissive CORS policy) could make it exploitable. A browser percent-encodes markup in the `Referer`, so it counts for redirects only.
 * **[Case 657](https://github.com/DomKoe/BenchmarkPython/issues/32) is undetermined.** It is labelled vulnerable, but no label for it is established.
 * **Sessions are taken to be unforgeable.** Some safe labels rest on session values that only the server sets. `app.py` makes a new `app.secret_key` at every start, so a session cookie does not survive a restart.
 * **Crawlers do not reach every case.** The BenchmarkUtils crawler cannot send file uploads ([issue 28](https://github.com/DomKoe/BenchmarkPython/issues/28)); see [docs/crawler-results.md](docs/crawler-results.md).
@@ -119,7 +119,7 @@ The SSRF cases' permitted destination is a backend on loopback that is not part 
 
 ## FastAPI suite
 
-The same kinds of flaw in a second framework: 356 cases from 10001 in `testcode_fastapi/`, in thirteen categories the BenchmarkUtils scorer already knows, with `expectedresults-fastapi-0.1.csv`, `data/benchmark-crawler-fastapi.xml` and `data/openapi-fastapi.yaml`. Score it on its own; the main results do not list these cases. It has its own application, `app_fastapi.py`; the Flask application does not serve it. With `requirements.txt` installed, run it from the repository root (or in a container with `./runContainer.sh --fastapi`):
+The same kinds of flaw in a second framework: 356 cases from 10001 in `testcode_fastapi/`, in thirteen categories the BenchmarkUtils scorer already knows, with `expectedresults-fastapi-0.2.csv`, `data/benchmark-crawler-fastapi.xml` and `data/openapi-fastapi.yaml`. Score it on its own; the main results do not list these cases. It has its own application, `app_fastapi.py`; the Flask application does not serve it. With `requirements.txt` installed, run it from the repository root (or in a container with `./runContainer.sh --fastapi`):
 
 ```shell
 python app_fastapi.py

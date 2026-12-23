@@ -1,5 +1,5 @@
 ---
-{category: redirect, safety: safe, error_text: ["Invalid URL", "Error parsing URL"], needs: [separator]}
+{category: redirect, safety: safe, needs_cross_site: true, error_text: ["Invalid URL", "Error parsing URL"], needs: [separator]}
 ---
 		import flask
 		import urllib.parse

@@ -2,6 +2,7 @@
 # The check is on the text, so a host may go on after the trusted name.
 category: redirect
 safety: unsafe
+needs_cross_site: true
 error_text: "Invalid URL"
 probe: {payload: 'https://google.com.evil.example/', expect: 'https://google.com.evil.example/'}
 needs: [separator]

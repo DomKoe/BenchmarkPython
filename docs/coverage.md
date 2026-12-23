@@ -8,7 +8,7 @@ it is more than one. A combination that is not listed has no case.
 
 ## extended
 
-1777 cases, 1775 distinct combinations of source, flow and sink; 47 sources, 48 flows, 130 sinks.
+1781 cases, 1779 distinct combinations of source, flow and sink; 47 sources, 48 flows, 130 sinks.
 
 | Sink | Source | Flows |
 |---|---|---|
@@ -487,7 +487,7 @@ it is more than one. A combination that is not listed has no case.
 | `redirect_allowlist` | `query_string` | `dict_read_tainted` |
 | `redirect_allowlist` | `wrapper_form` | `async_await` |
 | `redirect_direct` | `args` | `config_read_safe`, `direct`, `list_pop_safe`, `match_safe`, `module_constant`, `module_relay` |
-| `redirect_direct` | `args_getlist` | `closure_discard`, `function_constant`, `function_relay`, `slice_concatenation` |
+| `redirect_direct` | `args_getlist` | `closure_discard`, `closure_relay`, `function_constant`, `function_relay`, `slice_concatenation` |
 | `redirect_direct` | `constant_value` | `match_safe`, `ternary_constant_safe`, `thing_factory` |
 | `redirect_direct` | `cookie` | `base64_round_trip`, `dict_read_tainted`, `direct` |
 | `redirect_direct` | `form_getlist` | `assign`, `ternary_constant_safe` |
@@ -504,7 +504,7 @@ it is more than one. A combination that is not listed has no case.
 | `redirect_leading_slash` | `args` | `class_field`, `match_tainted` |
 | `redirect_leading_slash` | `args_dict` | `direct` |
 | `redirect_leading_slash` | `args_getlist` | `comprehension_discard` |
-| `redirect_leading_slash` | `form` | `assign` |
+| `redirect_leading_slash` | `form` | `assign`, `class_field` |
 | `redirect_leading_slash` | `form_getlist` | `if_constant_safe`, `if_constant_safe_value` |
 | `redirect_leading_slash` | `query_string` | `copy_before_append`, `copy_before_append_value` |
 | `redirect_leading_slash` | `wrapper_form` | `dict_read_tainted` |
@@ -514,6 +514,7 @@ it is more than one. A combination that is not listed has no case.
 | `redirect_prefix_check` | `form_getlist` | `html_escape` |
 | `redirect_prefix_check` | `upload_param` | `ternary_constant_safe` |
 | `redirect_prefix_check` | `values_get` | `assign` |
+| `redirect_prefix_check` | `wrapper_query` | `function_relay` |
 | `redirect_prefix_check` | `wsgi_environ_param` | `dict_overwritten_safe` |
 | `redirect_target_map` | `args` | `slice_concatenation` |
 | `redirect_target_map` | `form` | `module_relay` |
@@ -529,6 +530,7 @@ it is more than one. A combination that is not listed has no case.
 | `redirect_without_trailing_return` | `session_unwrapped_discarded_stored` | `none` |
 | `redirect_without_trailing_return` | `upload` | `none` |
 | `redirect_without_trailing_return` | `upload_discarded` | `none` |
+| `redirect_without_trailing_return` | `values_get` | `module_relay` |
 | `redirect_without_trailing_return` | `wrapper_form` | `async_await`, `async_gather_other` |
 | `redirect_without_trailing_return` | `wsgi_environ` | `none` |
 | `redirect_without_trailing_return` | `wsgi_environ_discarded` | `none` |

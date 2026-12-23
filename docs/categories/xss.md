@@ -18,7 +18,7 @@ The question is whether the client value reaches an HTML response as markup.
 
 - A flow that HTML-escapes the value first makes the unsafe sinks safe.
 - FastAPI sources that only accept an integer, or letters, cannot deliver markup.
-- Whether script fed by a header, a cookie, the `Referer` or a JSON body can be exploited against a victim is an open question. Such labels do not take it into account.
+- Another site must be able to make a victim send the value: a case fed by a header, a cookie, a session or a JSON body is safe. So is one fed by the `Referer`, in which a browser percent-encodes markup.
 
 ## The case around the sink
 

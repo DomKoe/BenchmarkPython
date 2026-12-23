@@ -135,7 +135,12 @@ def source_loses_attack(source, flow, sink):
 
 def victim_cannot_send(source, sink):
     """Must a victim's request carry the attack, and can another site not cause that?"""
-    return bool(sink.get('needs_cross_site')) and not source.get('cross_site', True)
+    if not sink.get('needs_cross_site'):
+        return False
+    # A browser percent-encodes '<', '>', '"' and a space in the address another
+    # site chooses, such as the Referer: a redirect still works, markup does not.
+    encoded = source.get('encodes_markup', False) and sink.get('category') == 'xss'
+    return encoded or not source.get('cross_site', True)
 
 
 def safe_only_by_cross_site(case, library, rule):

@@ -15,7 +15,7 @@ expected results by hand: CI rejects the difference.
 | Folder in `generator/components` | Header fields |
 |---|---|
 | `handlers/` | The GET handler. `stores_client_data` if it writes a client value into the session; a trust boundary case using it cannot be safe. |
-| `sources/` | `controllable`: can the client choose the value? `send`: how the probe delivers it. Optional `handler`, `helper`, `cannot_carry`, `cross_site`, `probe`. |
+| `sources/` | `controllable`: can the client choose the value? `send`: how the probe delivers it. Optional `handler`, `helper`, `cannot_carry`, `cross_site`, `encodes_markup`, `probe`. |
 | `flows/` | `taint`: `preserves` or `drops`. Optional `transform` (a name or a list, such as `html-escape`), `cannot_carry`, `probe_padding`, `helper`. |
 | `helpers/` | Code a source or flow names in `helper`. It is written into the case's module; with `module: <name>` it is generated once as `helpers/generated/<name>.py`, which the component imports. Names and literals that reach generated code must not hint at the label. |
 | `sinks/` | `category`, `safety`: `safe` or `unsafe`. Optional `decides`, `neutralised_by`, `undone_by` (transforms that make a safe sink unsafe), `undone_probe` (probe values used then), `probe`, `error_text`, `success_text`, `rejects_all`, `needs`, `needs_cross_site`, `raises`, `attacks` (further values a safe sink's cases are sent; any that works contradicts the label; `@root` and `{case}` are filled in). |
@@ -40,7 +40,11 @@ fields to the rule. The baseline does not set it, so 0.1 never changes.
   the case is safe.
 - `needs_cross_site: true` (sink): the attack only harms the person sending the
   request. With a source marked `cross_site: false`, which another site cannot
-  make a browser send, the case is safe.
+  make a browser send, the case is safe. Every `xss` and `redirect` sink
+  declares it.
+- `encodes_markup: true` (source): another site chooses the value, but the
+  browser percent-encodes `<`, `>` and `"` in it. With `needs_cross_site`, the
+  `xss` cases are safe.
 - `exploitability:` (any component): fields that replace the header's own under
   this rule only, for example `exploitability: {safety: safe}`.
 
@@ -64,7 +68,7 @@ An entry of `cases` with `start` and `count` stands for every combination of the
 listed sources, flows and sinks. At the end of `extended.yaml`, with `start` set
 to the next free number:
 
-    - {start: 1778, count: 4, group: xss-00, source: [form, form_getlist], flow: [assign], sink: [xss_fstring, xss_percent_format], page: email_password_form, default: bar}
+    - {start: 1782, count: 4, group: xss-00, source: [form, form_getlist], flow: [assign], sink: [xss_fstring, xss_percent_format], page: email_password_form, default: bar}
 
 `source`, `flow` and `sink` are lists, even with one name in them. Numbers are
 given from `start` in list order, the source varying slowest and the sink
@@ -72,10 +76,10 @@ fastest:
 
 | number | source       | flow   | sink               |
 |--------|--------------|--------|--------------------|
-| 1778   | form         | assign | xss_fstring        |
-| 1779   | form         | assign | xss_percent_format |
-| 1780   | form_getlist | assign | xss_fstring        |
-| 1781   | form_getlist | assign | xss_percent_format |
+| 1782   | form         | assign | xss_fstring        |
+| 1783   | form         | assign | xss_percent_format |
+| 1784   | form_getlist | assign | xss_fstring        |
+| 1785   | form_getlist | assign | xss_percent_format |
 
 `group`, `page`, `default`, `params` and `header` are shared, so all sinks must
 be of one category and every source must suit the page. No combination is
@@ -171,7 +175,7 @@ specific; a broad entry hides a success.
 2. Add a case at the end of `generator/manifests/extended.yaml`, using the next
    free number:
 
-       - {number: 1778, group: sqli-00, source: form, flow: assign, sink: sqli_executescript, page: email_password_form, default: bar}
+       - {number: 1782, group: sqli-00, source: form, flow: assign, sink: sqli_executescript, page: email_password_form, default: bar}
 
 3. Generate, test and verify:
 

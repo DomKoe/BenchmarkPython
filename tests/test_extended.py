@@ -11,7 +11,9 @@ from test_baseline import meaning, original
 
 ADDED = range(1231, 1301)
 # Every label that differs from the pattern rule. Reasons: docs/label-changes.md
-CHANGED = {1291, 1293, 1295, 1299}
+CHANGED = {1291, 1293, 1295, 1299,
+           67, 68, 450, 451, 453, 495, 496, 515, 531, 532, 533,
+           596, 654, 655, 1178, 1271, 1273, 1277, 1279}
 
 
 def rows(text):

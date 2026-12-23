@@ -1,13 +1,13 @@
-# Verification results, extended suite 0.4
+# Verification results, extended suite 0.5
 
 Produced with `verify/run.sh`: every case is sent a probe inside a container
 without network access.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 1,769 |
+| Confirmed | 1,754 |
 | Contradicted | 0 |
-| Not verifiable | 8 |
+| Not verifiable | 27 |
 
 ## Components
 
@@ -41,6 +41,10 @@ the real crawler). Not exercised: 19.
 
 ## Not verifiable
 
+- Another site cannot make a victim send this value as the attack needs it.
+  Labelled safe since 0.5; see [label-changes.md](label-changes.md): 00067,
+  00068, 00450, 00451, 00453, 00495, 00496, 00515, 00531, 00532, 00533, 00596,
+  00654, 00655, 01178, 01271, 01273, 01277, 01279.
 - It reads an HTTP header name, whose letter case the server changes, and this
   probe's payload needs that case. It is labelled vulnerable; whether an attack
   is possible is undetermined: 00657.
@@ -85,7 +89,7 @@ None.
 
 Safe cases confirmed by observing what the sink receives: 8.
 
-## FastAPI suite 0.1
+## FastAPI suite 0.2
 
 The second framework, served by `app_fastapi.py`, verified in the same run and
 gated on its own list. Requests go through Starlette's test client; see "Over
@@ -94,9 +98,9 @@ of its category and its sink.
 
 | Outcome | Cases |
 |---|---|
-| Confirmed | 356 |
+| Confirmed | 354 |
 | Contradicted | 0 |
-| Not verifiable | 0 |
+| Not verifiable | 2 |
 
 Not exercised through `data/benchmark-crawler-fastapi.xml`: 26.
 
@@ -110,7 +114,8 @@ Not exercised through `data/benchmark-crawler-fastapi.xml`: 26.
 
 ### Not verifiable
 
-None.
+- Another site cannot make a victim send this value. Labelled safe since 0.2;
+  see [label-changes.md](label-changes.md): 10089, 10103.
 
 Safe cases confirmed by observing what the sink receives: 24.
 
@@ -126,9 +131,9 @@ the run.
 
 | Suite | Cases compared | Confirmed | Not verifiable |
 |---|---|---|---|
-| extended | 1,776 | 1,769 | 7 |
+| extended | 1,780 | 1,754 | 26 |
 | experimental | 241 | 241 | 0 |
-| fastapi | 356 | 356 | 0 |
+| fastapi | 356 | 354 | 2 |
 
 Not probed: 00657.
 
