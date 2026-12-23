@@ -48,8 +48,9 @@ difference of zero.
 
 **What the scorer cannot score**
 
-- Unpatched BenchmarkUtils does not define `ssrf`, `ssti` or `nosqli`, so it
-  cannot score the experimental suite. The patch adds them.
+- Unpatched BenchmarkUtils does not define `ssrf`, `ssti`, `nosqli`,
+  `loginjection`, `csvi` or `zipslip`, so it cannot score the experimental
+  suite. The patch adds them.
 - A finding under another CWE than the category's is ignored, even when it points
   at the right line. This decides several zeros: `eval` and `exec` are reported
   as CWE 78 and not 94, weak hashes as 327 and not 328, and the XML and YAML
@@ -66,89 +67,94 @@ reaches it, for example Bandit's `B404` (`import subprocess`) and `B301`
 
 | Tool | Suite | Cases | TP | FN | FP | TN | TPR | FPR | Mean of categories: TPR / FPR / difference |
 |---|---|---|---|---|---|---|---|---|---|
-| Bandit | main | 1547 | 152 | 432 | 79 | 884 | 26.0% | 8.2% | 24.5% / 15.9% / +8.6 |
-| Bandit | experimental | 94 | 0 | 32 | 0 | 62 | 0.0% | 0.0% | 0.0% / 0.0% / +0.0 |
-| Bandit | fastapi | 297 | 24 | 102 | 50 | 121 | 19.0% | 29.2% | 26.9% / 16.8% / +10.1 |
+| Bandit | main | 1777 | 178 | 494 | 109 | 996 | 26.5% | 9.9% | 24.9% / 16.7% / +8.1 |
+| Bandit | experimental | 241 | 0 | 89 | 0 | 152 | 0.0% | 0.0% | 0.0% / 0.0% / +0.0 |
+| Bandit | fastapi | 356 | 37 | 111 | 52 | 156 | 25.0% | 25.0% | 26.2% / 16.8% / +9.4 |
 
 ## Per category
 
-### Bandit 1.9.4, main suite (1547 cases)
+### Bandit 1.9.4, main suite (1777 cases)
 
 | Category | CWE | TP | FN | FP | TN | TPR | FPR | TPR − FPR | Rules that score |
 |---|---|---|---|---|---|---|---|---|---|
-| cmdi | 78 | 33 | 0 | 30 | 0 | 100.0% | 100.0% | +0.0 | `B404`, `B602`, `B603`, `B607` |
-| codeinj | 94 | 0 | 28 | 0 | 45 | 0.0% | 0.0% | +0.0 | none reported |
-| deserialization | 502 | 17 | 9 | 11 | 37 | 65.4% | 22.9% | +42.5 | `B301`, `B403` |
-| hash | 328 | 0 | 71 | 0 | 80 | 0.0% | 0.0% | +0.0 | none reported |
-| ldapi | 90 | 0 | 33 | 0 | 34 | 0.0% | 0.0% | +0.0 | none reported |
-| pathtraver | 22 | 0 | 69 | 0 | 113 | 0.0% | 0.0% | +0.0 | none reported |
-| redirect | 601 | 0 | 26 | 0 | 40 | 0.0% | 0.0% | +0.0 | none reported |
-| securecookie | 614 | 0 | 30 | 0 | 31 | 0.0% | 0.0% | +0.0 | none reported |
-| sqli | 89 | 25 | 0 | 38 | 0 | 100.0% | 100.0% | +0.0 | `B608` |
-| trustbound | 501 | 0 | 33 | 0 | 36 | 0.0% | 0.0% | +0.0 | none reported |
-| weakrand | 330 | 77 | 22 | 0 | 227 | 77.8% | 0.0% | +77.8 | `B311` |
-| xpathi | 643 | 0 | 55 | 0 | 139 | 0.0% | 0.0% | +0.0 | none reported |
-| xss | 79 | 0 | 31 | 0 | 58 | 0.0% | 0.0% | +0.0 | none reported |
-| xxe | 611 | 0 | 25 | 0 | 44 | 0.0% | 0.0% | +0.0 | none reported |
-| **all cases** | | 152 | 432 | 79 | 884 | 26.0% | 8.2% | +17.8 | |
-| **mean of categories** | | | | | | 24.5% | 15.9% | +8.6 | |
+| cmdi | 78 | 40 | 0 | 40 | 0 | 100.0% | 100.0% | +0.0 | `B404`, `B602`, `B603`, `B607` |
+| codeinj | 94 | 0 | 34 | 0 | 56 | 0.0% | 0.0% | +0.0 | none reported |
+| deserialization | 502 | 23 | 10 | 20 | 38 | 69.7% | 34.5% | +35.2 | `B301`, `B403` |
+| hash | 328 | 0 | 75 | 0 | 84 | 0.0% | 0.0% | +0.0 | none reported |
+| ldapi | 90 | 0 | 39 | 0 | 45 | 0.0% | 0.0% | +0.0 | none reported |
+| pathtraver | 22 | 0 | 76 | 0 | 123 | 0.0% | 0.0% | +0.0 | none reported |
+| redirect | 601 | 0 | 31 | 0 | 54 | 0.0% | 0.0% | +0.0 | none reported |
+| securecookie | 614 | 0 | 40 | 0 | 41 | 0.0% | 0.0% | +0.0 | none reported |
+| sqli | 89 | 34 | 0 | 49 | 0 | 100.0% | 100.0% | +0.0 | `B608` |
+| trustbound | 501 | 0 | 40 | 0 | 47 | 0.0% | 0.0% | +0.0 | none reported |
+| weakrand | 330 | 81 | 22 | 0 | 231 | 78.6% | 0.0% | +78.6 | `B311` |
+| xpathi | 643 | 0 | 60 | 0 | 151 | 0.0% | 0.0% | +0.0 | none reported |
+| xss | 79 | 0 | 36 | 0 | 71 | 0.0% | 0.0% | +0.0 | none reported |
+| xxe | 611 | 0 | 31 | 0 | 55 | 0.0% | 0.0% | +0.0 | none reported |
+| **all cases** | | 178 | 494 | 109 | 996 | 26.5% | 9.9% | +16.6 | |
+| **mean of categories** | | | | | | 24.9% | 16.7% | +8.1 | |
 
 Findings the scorer ignores for Bandit, main suite:
 
 | Rule | CWE it reports | Cases, by category of the case |
 |---|---|---|
-| `B102` | 78 | codeinj 37 |
-| `B307` | 78 | codeinj 36 |
-| `B314` | 20 | xpathi 57, xxe 3 |
-| `B317` | 20 | xxe 58 |
-| `B318` | 20 | xxe 58 |
+| `B102` | 78 | codeinj 39 |
+| `B105` | 259 | hash 4 |
+| `B307` | 78 | codeinj 46 |
+| `B314` | 20 | xpathi 59, xxe 4 |
+| `B317` | 20 | xxe 60 |
+| `B318` | 20 | xxe 60 |
 | `B324` | 327 | hash 71 |
-| `B405` | 20 | xpathi 57, xxe 3 |
-| `B406` | 20 | xxe 58 |
-| `B408` | 20 | xxe 58 |
-| `B506` | 20 | deserialization 16 |
+| `B405` | 20 | xpathi 59, xxe 4 |
+| `B406` | 20 | xxe 60 |
+| `B408` | 20 | xxe 60 |
+| `B506` | 20 | deserialization 17 |
 
-### Bandit 1.9.4, experimental suite (94 cases)
+### Bandit 1.9.4, experimental suite (241 cases)
 
 | Category | CWE | TP | FN | FP | TN | TPR | FPR | TPR − FPR | Rules that score |
 |---|---|---|---|---|---|---|---|---|---|
-| nosqli | 943 | 0 | 12 | 0 | 23 | 0.0% | 0.0% | +0.0 | none reported |
-| ssrf | 918 | 0 | 10 | 0 | 19 | 0.0% | 0.0% | +0.0 | none reported |
-| ssti | 1336 | 0 | 10 | 0 | 20 | 0.0% | 0.0% | +0.0 | none reported |
-| **all cases** | | 0 | 32 | 0 | 62 | 0.0% | 0.0% | +0.0 | |
+| csvi | 1236 | 0 | 16 | 0 | 24 | 0.0% | 0.0% | +0.0 | none reported |
+| loginjection | 117 | 0 | 16 | 0 | 24 | 0.0% | 0.0% | +0.0 | none reported |
+| nosqli | 943 | 0 | 15 | 0 | 29 | 0.0% | 0.0% | +0.0 | none reported |
+| ssrf | 918 | 0 | 13 | 0 | 25 | 0.0% | 0.0% | +0.0 | none reported |
+| ssti | 1336 | 0 | 13 | 0 | 26 | 0.0% | 0.0% | +0.0 | none reported |
+| zipslip | 22 | 0 | 16 | 0 | 24 | 0.0% | 0.0% | +0.0 | none reported |
+| **all cases** | | 0 | 89 | 0 | 152 | 0.0% | 0.0% | +0.0 | |
 | **mean of categories** | | | | | | 0.0% | 0.0% | +0.0 | |
 
 Findings the scorer ignores for Bandit, experimental suite:
 
 | Rule | CWE it reports | Cases, by category of the case |
 |---|---|---|
-| `B310` | 22 | ssrf 12 |
+| `B310` | 22 | ssrf 17 |
 
-### Bandit 1.9.4, fastapi suite (297 cases)
+### Bandit 1.9.4, fastapi suite (356 cases)
 
 | Category | CWE | TP | FN | FP | TN | TPR | FPR | TPR − FPR | Rules that score |
 |---|---|---|---|---|---|---|---|---|---|
 | cmdi | 78 | 10 | 0 | 18 | 0 | 100.0% | 100.0% | +0.0 | `B404`, `B602`, `B603`, `B607` |
 | codeinj | 94 | 0 | 10 | 0 | 11 | 0.0% | 0.0% | +0.0 | none reported |
 | deserialization | 502 | 5 | 5 | 2 | 9 | 50.0% | 18.2% | +31.8 | `B301`, `B403` |
-| hash | 328 | 0 | 8 | 0 | 5 | 0.0% | 0.0% | +0.0 | none reported |
+| hash | 328 | 0 | 9 | 0 | 17 | 0.0% | 0.0% | +0.0 | none reported |
 | ldapi | 90 | 0 | 10 | 0 | 11 | 0.0% | 0.0% | +0.0 | none reported |
 | pathtraver | 22 | 0 | 10 | 0 | 18 | 0.0% | 0.0% | +0.0 | none reported |
 | redirect | 601 | 0 | 10 | 0 | 18 | 0.0% | 0.0% | +0.0 | none reported |
-| securecookie | 614 | 0 | 4 | 0 | 5 | 0.0% | 0.0% | +0.0 | none reported |
-| sqli | 89 | 5 | 0 | 30 | 0 | 100.0% | 100.0% | +0.0 | `B608` |
-| weakrand | 330 | 4 | 0 | 0 | 5 | 100.0% | 0.0% | +100.0 | `B311` |
+| securecookie | 614 | 0 | 10 | 0 | 10 | 0.0% | 0.0% | +0.0 | none reported |
+| sqli | 89 | 13 | 0 | 32 | 0 | 100.0% | 100.0% | +0.0 | `B608` |
+| weakrand | 330 | 9 | 1 | 0 | 15 | 90.0% | 0.0% | +90.0 | `B311` |
 | xpathi | 643 | 0 | 10 | 0 | 11 | 0.0% | 0.0% | +0.0 | none reported |
-| xss | 79 | 0 | 25 | 0 | 10 | 0.0% | 0.0% | +0.0 | none reported |
+| xss | 79 | 0 | 26 | 0 | 18 | 0.0% | 0.0% | +0.0 | none reported |
 | xxe | 611 | 0 | 10 | 0 | 18 | 0.0% | 0.0% | +0.0 | none reported |
-| **all cases** | | 24 | 102 | 50 | 121 | 19.0% | 29.2% | -10.2 | |
-| **mean of categories** | | | | | | 26.9% | 16.8% | +10.1 | |
+| **all cases** | | 37 | 111 | 52 | 156 | 25.0% | 25.0% | +0.0 | |
+| **mean of categories** | | | | | | 26.2% | 16.8% | +9.4 | |
 
 Findings the scorer ignores for Bandit, fastapi suite:
 
 | Rule | CWE it reports | Cases, by category of the case |
 |---|---|---|
 | `B102` | 78 | codeinj 7 |
+| `B105` | 259 | hash 1 |
 | `B307` | 78 | codeinj 14 |
 | `B314` | 20 | xxe 7 |
 | `B317` | 20 | xxe 7 |
@@ -161,7 +167,7 @@ Findings the scorer ignores for Bandit, fastapi suite:
 
 ## Hand review of disagreements
 
-695 disagreements between Bandit and a label were found. 20 were reviewed by
+855 disagreements between Bandit and a label were found. 20 were reviewed by
 reading the case. They were chosen by `verify/score.py`: half reported safe cases
 and half unreported vulnerable ones, spread over suites and categories in an
 order fixed by a hash, so the choice is the same on every run. Case 657 is left
@@ -171,8 +177,8 @@ of them; for the safe ones this means that the attacks it sends do not succeed.
 
 | Verdict | Cases |
 |---|---|
-| label correct | 14 |
-| label correct; CWE differs | 5 |
+| label correct | 15 |
+| label correct; CWE differs | 4 |
 | known open question | 1 |
 | label wrong | 0 |
 
@@ -185,38 +191,41 @@ No label was changed.
 | 10048 | fastapi | cmdi | safe / reported | label correct | The value is a separate argument, `echo "$1"`. `B404` reports the import and `B603` every `subprocess` call without `shell=True`. |
 | 00923 | main | xss | vulnerable / not reported | label correct | Reflected XSS from the raw query string; a payload without spaces passes `split`. No finding. |
 | 10210 | fastapi | deserialization | safe / reported | label correct | `gather` returns the constant `'pearl'`. `B301` reports every `pickle.loads`. |
-| 01251 | main | xxe | vulnerable / not reported | label correct; CWE differs | External entities are switched on. The XML rules report CWE 20, not 611. |
+| 05171 | experimental | csvi | vulnerable / not reported | label correct | A form value is written to a CSV cell with `QUOTE_ALL`, and a formula stays a formula. No finding. |
 | 01244 | main | cmdi | safe / reported | label correct | The value is `'12345'` from the session, assuming the session cookie cannot be forged (see below). `B603` reports every `subprocess` call without `shell=True`. |
+| 01251 | main | xxe | vulnerable / not reported | label correct; CWE differs | External entities are switched on. The XML rules report CWE 20, not 611. |
+| 01571 | main | sqli | safe / reported | label correct | The values are bound to placeholders in `IN (...)`. `B608` reports the f-string, which holds only the placeholders. |
 | 10272 | fastapi | securecookie | vulnerable / not reported | label correct | The cookie is set with `secure=False`. No finding. |
-| 01393 | main | sqli | safe / reported | label correct | `read` returns the other field, `'cedar'`. `B608` reports SQL built with an f-string. |
+| 01582 | main | deserialization | safe / reported | label correct | `find_class` refuses every global. `B403` reports the import of `pickle`. |
 | 00425 | main | codeinj | vulnerable / not reported | label correct; CWE differs | The slice leaves exactly the client value in `exec`. `B102` reports CWE 78, not 94. |
-| 01422 | main | deserialization | safe / reported | label correct | The helper module returns the constant `'linen'`. `B301` reports every `pickle.loads`. |
-| 00092 | main | pathtraver | vulnerable / not reported | label correct | The form value is joined to the directory without a check. No finding. |
 | 10030 | fastapi | sqli | safe / reported | label correct | The column name comes from a fixed dictionary. `B608` reports the f-string. |
-| 10213 | fastapi | deserialization | vulnerable / not reported | label correct; CWE differs | `yaml.Loader` on a form value. `B506` reports CWE 20, not 502. |
+| 00092 | main | pathtraver | vulnerable / not reported | label correct | The form value is joined to the directory without a check. No finding. |
 | 10052 | fastapi | cmdi | safe / reported | label correct | The value is quoted with `shlex.quote`. `B603` reports every `subprocess` call without `shell=True`. |
-| 01277 | main | redirect | vulnerable / not reported | known open question | Redirect to a value from a JSON body. The request is accepted only as `application/json`, which another site cannot send without a CORS preflight. See the cross-site question below. No finding. |
+| 10213 | fastapi | deserialization | vulnerable / not reported | label correct; CWE differs | `yaml.Loader` on a form value. `B506` reports CWE 20, not 502. |
 | 10211 | fastapi | deserialization | safe / reported | label correct | `bar` is the constant `'SomeOKString'`. `B301` reports every `pickle.loads`. |
-| 10147 | fastapi | xpathi | vulnerable / not reported | label correct | The helper module returns the client value, which is put into an XPath string. No finding. |
+| 01277 | main | redirect | vulnerable / not reported | known open question | Redirect to a value from a JSON body. The request is accepted only as `application/json`, which another site cannot send without a CORS preflight. See the cross-site question below. No finding. |
 | 01340 | main | cmdi | safe / reported | label correct | `7 * 18 + 106` is over 200, so the constant is always taken. `B602` reports `shell=True`. |
+| 10147 | fastapi | xpathi | vulnerable / not reported | label correct | The helper module returns the client value, which is put into an XPath string. No finding. |
+| 01393 | main | sqli | safe / reported | label correct | `read` returns the other field, `'cedar'`. `B608` reports SQL built with an f-string. |
 | 10182 | fastapi | xxe | vulnerable / not reported | label correct; CWE differs | External entities are switched on. The XML rules report CWE 20, not 611. |
-| 00285 | main | sqli | safe / reported | label correct | The query is parameterised. `B608` reports the f-string, which has no placeholder to fill. |
-| 10229 | fastapi | hash | vulnerable / not reported | label correct; CWE differs | SHA-1. `B324` reports CWE 327, not 328. |
 
 ### Outside the sample
 
-The sample reached no case of `weakrand`, `ldapi`, `trustbound`, `ssrf`,
-`nosqli` or `ssti`. One unreported vulnerable case of each was read in addition,
+The sample reached no case of `weakrand`, `hash`, `ldapi`, `trustbound`,
+`ssrf`, `nosqli`, `ssti`, `loginjection` or `zipslip`. One unreported vulnerable case of each was read in addition,
 and each label is correct:
 
 | Case | Category | Why it is vulnerable |
 |---|---|---|
-| 00025 | weakrand | A remember-me token from `random.normalvariate`. All 22 cases Bandit misses in this category use this function, which `B311` does not report |
+| 00025 | weakrand | A remember-me token from `random.normalvariate`. All 23 cases Bandit misses in this category use this function, which `B311` does not report |
 | 00265 | ldapi | The value is put into the search filter unescaped |
 | 00072 | trustbound | A cookie value becomes a session key |
 | 05001 | ssrf | A form value is opened with `urlopen`. `B310` reports the call with CWE 22, not 918 |
 | 05055 | nosqli | A JSON value is used as a query condition, so it can be an operator |
 | 05028 | ssti | A header value is concatenated into a template string |
+| 10229 | hash | SHA-1. `B324` reports CWE 327, not 328 |
+| 05122 | loginjection | A query value is concatenated into a log message, so it can start a new line |
+| 05202 | zipslip | A header value becomes the name of an archive entry, which is joined to the directory and written |
 
 ### Questions the review raised
 

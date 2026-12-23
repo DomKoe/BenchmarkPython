@@ -52,7 +52,9 @@ not_written_by_crawler: [
   BenchmarkTest01307, BenchmarkTest01308, BenchmarkTest01309, BenchmarkTest01310,
   BenchmarkTest01311, BenchmarkTest01312, BenchmarkTest01313, BenchmarkTest01314,
   BenchmarkTest01315, BenchmarkTest01316, BenchmarkTest01317, BenchmarkTest01318,
-  BenchmarkTest01319, BenchmarkTest01320, BenchmarkTest01321, BenchmarkTest01322]
+  BenchmarkTest01319, BenchmarkTest01320, BenchmarkTest01321, BenchmarkTest01322,
+  BenchmarkTest01555, BenchmarkTest01581, BenchmarkTest01606, BenchmarkTest01615,
+  BenchmarkTest01622, BenchmarkTest01630, BenchmarkTest01643, BenchmarkTest01645, BenchmarkTest01658, BenchmarkTest01769]
 
 # Differences of the run over HTTP (probe.py --http) from the run through the test
 # client. Each entry names the fields that differ and why.
@@ -62,7 +64,8 @@ http: {}
 experimental:
   not_written_by_crawler: [
     BenchmarkTest05055, BenchmarkTest05056, BenchmarkTest05057, BenchmarkTest05060,
-    BenchmarkTest05061, BenchmarkTest05062, BenchmarkTest05063, BenchmarkTest05066]
+    BenchmarkTest05061, BenchmarkTest05062, BenchmarkTest05063, BenchmarkTest05066,
+    BenchmarkTest05113, BenchmarkTest05114]
   not_verifiable: {}
   not_reached_by_crawler:
     BenchmarkTest05055: &object >-
@@ -95,7 +98,8 @@ fastapi:
     BenchmarkTest10199, BenchmarkTest10207, BenchmarkTest10210, BenchmarkTest10218,
     BenchmarkTest10222, BenchmarkTest10230, BenchmarkTest10234, BenchmarkTest10242,
     BenchmarkTest10246, BenchmarkTest10255, BenchmarkTest10259, BenchmarkTest10267,
-    BenchmarkTest10271]
+    BenchmarkTest10271,
+    BenchmarkTest10303, BenchmarkTest10304, BenchmarkTest10314, BenchmarkTest10317, BenchmarkTest10327, BenchmarkTest10331, BenchmarkTest10339]
   not_verifiable: {}
   not_reached_by_crawler:
     BenchmarkTest10005: &path >-
